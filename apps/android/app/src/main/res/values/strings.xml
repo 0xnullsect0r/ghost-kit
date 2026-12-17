@@ -50,7 +50,7 @@
         <item quantity="one">%1$d device of interest nearby · %2$d alerts so far</item>
         <item quantity="other">%1$d devices of interest nearby · %2$d alerts so far</item>
     </plurals>
-    <string name="alert_title">%1$s %2$s nearby</string>
+    <string name="alert_title">%1$s: %2$s</string>
     <string name="alert_body">%1$d%% sure %2$s</string>
     <string name="alert_following_title">A %1$s tracker seems to be travelling with you</string>
     <string name="alert_patrol_title">Likely patrol vehicle (%1$d%%)</string>
@@ -89,7 +89,7 @@
     <string name="sheet_drone_pos">Drone at %1$s, %2$d m up</string>
     <string name="sheet_signal">Signal, last 5 minutes</string>
     <string name="sheet_graph_desc">Signal strength graph, now %1$d dBm</string>
-    <string name="sheet_seen">Heard %1$d times, strongest %2$d dBm. Address: %3$s</string>
+    <string name="sheet_seen">Heard %1$d×, strongest %2$d dBm. Address: %3$s</string>
     <string name="sheet_private_address">private (changes over time)</string>
     <string name="sheet_watchlist">Watchlist</string>
     <string name="sheet_ignore">Ignore it</string>
@@ -128,4 +128,46 @@
     <string name="set_about">About</string>
     <string name="about_version">Ghost Kit %1$s</string>
     <string name="about_body">Open source (AGPL-3.0). No telemetry. Tap for the source code.</string>
+
+    <string name="mark_real">Real</string>
+    <string name="mark_false">False alarm</string>
+    <string name="sheet_mark_help">False alarm mutes this kind of signal within 150 m of here; Real remembers it as known (and keeps a camera on the map).</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_continue">Continue</string>
+    <string name="set_spots">Learned spots</string>
+    <string name="set_spots_empty">None yet. Mark alerts Real or False, or pass the same harmless signal on 3 separate trips and Ghost Kit mutes it there by itself.</string>
+    <string name="spot_real">Marked real: known here</string>
+    <plurals name="spot_muted">
+        <item quantity="one">You muted it here · muted %d time</item>
+        <item quantity="other">You muted it here · muted %d times</item>
+    </plurals>
+    <plurals name="spot_auto_muted">
+        <item quantity="one">Learned after 3 trips · muted %d time</item>
+        <item quantity="other">Learned after 3 trips · muted %d times</item>
+    </plurals>
+    <string name="set_data">Your data</string>
+    <string name="set_data_body">Everything is encrypted on this phone. Raw scans are deleted after 30 days; pins expire 7 days after their last detection.</string>
+    <string name="data_share_pins">Share pins with a friend</string>
+    <plurals name="data_share_pins_sub">
+        <item quantity="one">%d pin as a map file (no scan history)</item>
+        <item quantity="other">%d pins as a map file (no scan history)</item>
+    </plurals>
+    <string name="data_export">Back up (encrypted)</string>
+    <string name="data_export_sub">Pins, learned spots and watchlist in a .gkx file locked with a passphrase.</string>
+    <string name="data_import">Restore a backup</string>
+    <string name="data_import_sub">From a .gkx file. Merges with what\'s here.</string>
+    <string name="data_wipe">Wipe everything</string>
+    <string name="data_wipe_title">Wipe everything?</string>
+    <string name="data_wipe_body">Deletes every detection, pin, learned spot, the watchlist, your settings and the encryption key. This can\'t be undone.</string>
+    <string name="data_wipe_confirm">Wipe</string>
+    <string name="pass_title_export">Choose a passphrase</string>
+    <string name="pass_title_import">Backup passphrase</string>
+    <string name="pass_body">At least 8 characters. Without it the backup can\'t be opened, by anyone.</string>
+    <string name="pass_label">Passphrase</string>
+    <string name="pass_again">Again</string>
+    <string name="data_done_export">Backup saved.</string>
+    <string name="data_done_import">Restored %1$d items.</string>
+    <string name="data_failed_import">Couldn\'t open that backup. Wrong passphrase, or not a Ghost Kit backup.</string>
+    <string name="action_remove_for">Remove %1$s</string>
+    <string name="action_undo_for">Undo the mute of %1$s</string>
 </resources>

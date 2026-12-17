@@ -33,6 +33,11 @@ import dev.nullsect0r.ghostkit.data.Settings
 import dev.nullsect0r.ghostkit.ui.icon
 import dev.nullsect0r.ghostkit.ui.label
 import dev.nullsect0r.ghostkit.ui.theme.Banner
+import dev.nullsect0r.ghostkit.ui.theme.GkTextField
+import dev.nullsect0r.ghostkit.core.memory.LearnedSpot
+import dev.nullsect0r.ghostkit.core.memory.SpotOrigin
+import dev.nullsect0r.ghostkit.core.memory.SpotState
+import androidx.compose.ui.res.pluralStringResource
 import dev.nullsect0r.ghostkit.ui.theme.ButtonKind
 import dev.nullsect0r.ghostkit.ui.theme.GkButton
 import dev.nullsect0r.ghostkit.ui.theme.LabelRule
@@ -47,14 +52,26 @@ data class BondedDevice(val address: String, val name: String)
 
 data class SettingsActions(
     val update: ((Settings) -> Settings) -> Unit = {},
+    val removeWatch: (String) -> Unit = {},
+    val undoSpot: (String) -> Unit = {},
+    val removeSpot: (String) -> Unit = {},
+    val exportBackup: (CharArray) -> Unit = {},
+    val importBackup: (CharArray) -> Unit = {},
+    val sharePins: () -> Unit = {},
+    val wipe: () -> Unit = {},
     val bonded: () -> List<BondedDevice> = { emptyList() },
     val requestBackgroundLocation: () -> Unit = {},
     val openSource: () -> Unit = {},
 )
 
 @Composable
-fun SettingsScreen(s: Settings, hasBackgroundLocation: Boolean, version: String, actions: SettingsActions, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    s: Settings, hasBackgroundLocation: Boolean, version: String, actions: SettingsActions, modifier: Modifier = Modifier,
+    watchlist: List<WatchlistEntry> = emptyList(), spots: List<LearnedSpot> = emptyList(), pins: Int = 0,
+) {
     var pickCar by remember { mutableStateOf(false) }
+    var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
+    var confirmWipe by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<Category?>(null) }
     val up = actions.update
     Column(modifier.fillMaxSize().background(Tokens.ink).verticalScroll(rememberScrollState())) {
@@ -95,12 +112,43 @@ fun SettingsScreen(s: Settings, hasBackgroundLocation: Boolean, version: String,
         Rule()
 
         LabelRule(stringResource(R.string.set_watchlist), Modifier.padding(horizontal = Tokens.space3))
-        if (s.watchlist.isEmpty()) Text(stringResource(R.string.set_watchlist_empty), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
-        s.watchlist.forEach { w ->
+        if (watchlist.isEmpty()) Text(stringResource(R.string.set_watchlist_empty), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        watchlist.forEach { w ->
             ListRow(w.label, subtitle = stringResource(if (w.action == WatchlistEntry.Action.IGNORE) R.string.watch_ignore else R.string.watch_always)) {
-                GkButton(stringResource(R.string.action_remove), { up { it.copy(watchlist = it.watchlist - w) } }, kind = ButtonKind.GHOST, dense = true)
+                val d = stringResource(R.string.action_remove_for, w.label)
+                GkButton(stringResource(R.string.action_remove), { actions.removeWatch(w.id) }, Modifier.semantics { contentDescription = d }, kind = ButtonKind.GHOST, dense = true)
             }
         }
+        Rule()
+
+        LabelRule(stringResource(R.string.set_spots), Modifier.padding(horizontal = Tokens.space3))
+        val shown = spots.filter { it.state == SpotState.MUTED || it.state == SpotState.CONFIRMED }.sortedByDescending { it.lastPass }
+        if (shown.isEmpty()) Text(stringResource(R.string.set_spots_empty), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        shown.forEach { sp ->
+            val what = when {
+                sp.state == SpotState.CONFIRMED -> stringResource(R.string.spot_real)
+                sp.origin == SpotOrigin.AUTO -> pluralStringResource(R.plurals.spot_auto_muted, sp.mutedCount, sp.mutedCount)
+                else -> pluralStringResource(R.plurals.spot_muted, sp.mutedCount, sp.mutedCount)
+            }
+            ListRow(sp.label.ifEmpty { sp.signalKey }, subtitle = what, icon = sp.category.icon()) {
+                val name = sp.label.ifEmpty { sp.signalKey }
+                if (sp.state == SpotState.MUTED) {
+                    val d = stringResource(R.string.action_undo_for, name)
+                    GkButton(stringResource(R.string.action_undo), { actions.undoSpot(sp.id) }, Modifier.semantics { contentDescription = d }, kind = ButtonKind.GHOST, dense = true)
+                } else {
+                    val d = stringResource(R.string.action_remove_for, name)
+                    GkButton(stringResource(R.string.action_remove), { actions.removeSpot(sp.id) }, Modifier.semantics { contentDescription = d }, kind = ButtonKind.GHOST, dense = true)
+                }
+            }
+        }
+        Rule()
+
+        LabelRule(stringResource(R.string.set_data), Modifier.padding(horizontal = Tokens.space3))
+        Text(stringResource(R.string.set_data_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        ListRow(stringResource(R.string.data_share_pins), subtitle = pluralStringResource(R.plurals.data_share_pins_sub, pins, pins), onClick = actions.sharePins)
+        ListRow(stringResource(R.string.data_export), subtitle = stringResource(R.string.data_export_sub), onClick = { passFor = "export" })
+        ListRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), onClick = { passFor = "import" })
+        GkButton(stringResource(R.string.data_wipe), { confirmWipe = true }, Modifier.fillMaxWidth().padding(Tokens.space3), kind = ButtonKind.DANGER)
         Rule()
 
         LabelRule(stringResource(R.string.set_tips), Modifier.padding(horizontal = Tokens.space3))
@@ -109,6 +157,18 @@ fun SettingsScreen(s: Settings, hasBackgroundLocation: Boolean, version: String,
         Rule()
         LabelRule(stringResource(R.string.set_about), Modifier.padding(horizontal = Tokens.space3))
         ListRow(stringResource(R.string.about_version, version), subtitle = stringResource(R.string.about_body), onClick = actions.openSource)
+    }
+    passFor?.let { which ->
+        PassphraseDialog(confirm = which == "export", onDone = { p -> passFor = null; if (which == "export") actions.exportBackup(p) else actions.importBackup(p) }, onCancel = { passFor = null })
+    }
+    if (confirmWipe) {
+        AlertDialog(
+            onDismissRequest = { confirmWipe = false }, containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape,
+            title = { Text(stringResource(R.string.data_wipe_title), style = Type.h3, color = Tokens.bone) },
+            text = { Text(stringResource(R.string.data_wipe_body), style = Type.body, color = Tokens.paper) },
+            confirmButton = { TextButton({ confirmWipe = false; actions.wipe() }) { Text(stringResource(R.string.data_wipe_confirm), style = Type.control, color = Tokens.danger) } },
+            dismissButton = { TextButton({ confirmWipe = false }) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
+        )
     }
     if (pickCar) {
         val list = remember { actions.bonded() }
@@ -127,6 +187,26 @@ fun SettingsScreen(s: Settings, hasBackgroundLocation: Boolean, version: String,
             dismissButton = { TextButton({ pickCar = false }) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
         )
     }
+}
+
+@Composable
+private fun PassphraseDialog(confirm: Boolean, onDone: (CharArray) -> Unit, onCancel: () -> Unit) {
+    var a by remember { mutableStateOf("") }
+    var b by remember { mutableStateOf("") }
+    val ok = a.length >= 8 && (!confirm || a == b)
+    AlertDialog(
+        onDismissRequest = onCancel, containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape,
+        title = { Text(stringResource(if (confirm) R.string.pass_title_export else R.string.pass_title_import), style = Type.h3, color = Tokens.bone) },
+        text = {
+            Column {
+                Text(stringResource(R.string.pass_body), style = Type.small, color = Tokens.paper)
+                GkTextField(a, { a = it }, label = stringResource(R.string.pass_label), password = true)
+                if (confirm) GkTextField(b, { b = it }, label = stringResource(R.string.pass_again), password = true)
+            }
+        },
+        confirmButton = { TextButton({ onDone(a.toCharArray()) }, enabled = ok) { Text(stringResource(R.string.action_continue), style = Type.control, color = if (ok) Tokens.accentBright else Tokens.muted) } },
+        dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
+    )
 }
 
 @Composable private fun onOff(b: Boolean) = stringResource(if (b) R.string.common_on else R.string.common_off)

@@ -14,6 +14,7 @@ import dev.nullsect0r.ghostkit.MainActivity
 import dev.nullsect0r.ghostkit.R
 import dev.nullsect0r.ghostkit.graph
 import dev.nullsect0r.ghostkit.scan.Permissions
+import kotlinx.coroutines.launch
 
 /** The chosen car's Bluetooth connects: Drive. Disconnects: back after 5 minutes. */
 class CarBluetoothReceiver : BroadcastReceiver() {
@@ -64,4 +65,28 @@ object Resume {
     }
 
     fun dismiss(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).cancel(ID)
+}
+
+/** Real / False from an alert notification. */
+class MarkReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val key = intent.getStringExtra(KEY) ?: return
+        val real = intent.getBooleanExtra(REAL, false)
+        val g = ctx.graph
+        val m = g.recent[key] ?: return
+        val done = goAsync()
+        g.scope.launch {
+            try { g.memory.mark(m.classification, m.at, real, m.pinId) } finally { done.finish() }
+        }
+        ctx.getSystemService(NotificationManager::class.java).cancel(intent.getIntExtra(ID, 0))
+    }
+
+    companion object {
+        private const val KEY = "key"; private const val REAL = "real"; private const val ID = "id"
+        fun intent(ctx: Context, key: String, notificationId: Int, real: Boolean): PendingIntent = PendingIntent.getBroadcast(
+            ctx, notificationId * 2 + if (real) 1 else 0,
+            Intent(ctx, MarkReceiver::class.java).putExtra(KEY, key).putExtra(REAL, real).putExtra(ID, notificationId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
 }

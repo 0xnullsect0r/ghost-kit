@@ -74,6 +74,7 @@ data class LiveActions(
     val resume: () -> Unit = {},
     val fix: (String) -> Unit = {},
     val watch: (LiveDevice, WatchlistEntry.Action) -> Unit = { _, _ -> },
+    val mark: (LiveDevice, Boolean) -> Unit = { _, _ -> },
 )
 
 /**
@@ -132,7 +133,7 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { open = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape) {
-            DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null })
+            DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null }, onMark = { r -> actions.mark(sel, r); open = null })
         }
     }
 }
@@ -177,7 +178,7 @@ private fun summary(d: LiveDevice, nowMs: Long): String {
 }
 
 @Composable
-fun DeviceSheet(d: LiveDevice, nowMs: Long, onWatch: (WatchlistEntry.Action) -> Unit) {
+fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onWatch: (WatchlistEntry.Action) -> Unit) {
     val c = d.latest
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,6 +191,11 @@ fun DeviceSheet(d: LiveDevice, nowMs: Long, onWatch: (WatchlistEntry.Action) -> 
         }
         Text(stringResource(R.string.sheet_confidence, (c.confidence * 100).roundToInt()), style = Type.body, color = Tokens.bone)
         Text(stringResource(if (c.alertable) R.string.sheet_evidence else R.string.sheet_supporting), style = Type.small, color = Tokens.paper)
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+            GkButton(stringResource(R.string.mark_real), { onMark(true) }, Modifier.weight(1f), dense = true)
+            GkButton(stringResource(R.string.mark_false), { onMark(false) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
+        }
+        Text(stringResource(R.string.sheet_mark_help), style = Type.small, color = Tokens.label)
         LabelRule(stringResource(R.string.sheet_why))
         c.hits.forEach { h ->
             Text(h.reason, style = Type.small, color = Tokens.bone)

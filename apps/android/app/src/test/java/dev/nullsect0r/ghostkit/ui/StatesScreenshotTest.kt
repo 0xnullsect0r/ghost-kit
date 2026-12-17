@@ -15,6 +15,11 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
 import dev.nullsect0r.ghostkit.core.Radio
+import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+import dev.nullsect0r.ghostkit.core.memory.LearnedSpot
+import dev.nullsect0r.ghostkit.core.memory.SpotOrigin
+import dev.nullsect0r.ghostkit.core.memory.SpotState
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.Classifier
@@ -40,6 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 
 const val PHONE = "w411dp-h891dp-xxhdpi"
 const val PHONE_TALL = "w411dp-h1800dp-xxhdpi"
+const val PHONE_XTALL = "w411dp-h3000dp-xxhdpi"
 
 /** Every designed state as a screenshot, each one also through Google's Accessibility Test Framework (PLAN §10). */
 @OptIn(ExperimentalRoborazziApi::class)
@@ -103,8 +109,16 @@ class StatesScreenshotTest {
     @Config(qualifiers = PHONE_TALL)
     @Test fun droneSheet() = shot("drone-sheet") { DeviceSheet(devices[2], now) {} }
 
-    @Config(qualifiers = PHONE_TALL)
+    @Config(qualifiers = PHONE_XTALL)
     @Test fun settings() = shot("settings") {
-        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon"), false, "0.1.0", SettingsActions())
+        val spots = listOf(
+            LearnedSpot("1", 45.5, -122.6, signalKey = "hikvision", category = Category.CAMERA, label = "Hikvision · IP camera / recorder",
+                state = SpotState.MUTED, origin = SpotOrigin.AUTO, lastPass = now, mutedCount = 12),
+            LearnedSpot("2", 45.5, -122.6, signalKey = "flock-oui-wifi", category = Category.ALPR, label = "Flock Safety · ALPR camera",
+                state = SpotState.CONFIRMED, origin = SpotOrigin.MANUAL, lastPass = now),
+        )
+        val watch = listOf(WatchlistEntry("w", "Apple · AirTag (mine)", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE))
+        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon"), false, "0.1.0", SettingsActions(),
+            watchlist = watch, spots = spots, pins = 7)
     }
 }

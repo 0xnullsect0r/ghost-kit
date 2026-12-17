@@ -2,6 +2,22 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M4: data, learned spots, pins, privacy (2026-12-17)
+
+- `data`: Room on SQLCipher, the 32-byte key wrapped by an AES-GCM Android Keystore key (checked on the emulator: the
+  file starts with random bytes, not "SQLite format 3"). Observations hold a daily-salted HMAC of the device, the
+  vendor prefix and a coarse place, never a MAC; they and trips go after 30 days (daily WorkManager job + app start).
+- `core/memory`: pins merge same-category detections within 100 m (200 m for police vehicles) and expire 7 days after
+  the last one (time-travel tests: a day-6 detection renews, day 7 + 1 min expires, confirmed fixed pins persist);
+  learned spots (150 m, per signal): False mutes, Real confirms, auto-mute after 3 distinct trips (never for police
+  gear, never after a Real), undo that never relearns, 90-day decay for auto spots, "muted N times".
+- Real / False on every alert notification and in the live sheet; learned spots and watchlist in Settings with undo
+  and remove; encrypted `.gkx` backup (PBKDF2 + AES-GCM) and restore; pins shared as GeoJSON in Blindspot's feed
+  schema (a contract test parses it with Blindspot's own parser); "Wipe everything" (database, key, settings,
+  caches, work, notifications) verified on the emulator.
+- Debug builds take `adb shell am broadcast -n dev.nullsect0r.ghostkit/.DebugInject --es kind bodycam|airtag|drone|flock`
+  to exercise alerts on an emulator; used to check alert → Real/False → muted spot → silence end to end.
+
 ## M3: scanner and background service (2026-12-17)
 
 - `scan`: BLE (one long-running scan, start-rate guard, signature-derived ScanFilters screen-off, extended

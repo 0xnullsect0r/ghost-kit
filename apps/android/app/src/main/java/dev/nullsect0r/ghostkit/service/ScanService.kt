@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import dev.nullsect0r.ghostkit.Marked
 
 /**
  * The background scanner (PLAN §5.4): a foreground service of type connectedDevice|location with a persistent
@@ -55,6 +57,7 @@ class ScanService : Service() {
             Log.w(TAG, "startForeground refused: $e")
             stopSelf(); return START_NOT_STICKY
         }
+        Resume.dismiss(this)
         if (jobs.isEmpty()) observe()
         return START_STICKY
     }
@@ -75,7 +78,15 @@ class ScanService : Service() {
             scope.launch {
                 g.scanner.events.collect { e ->
                     when (e) {
-                        is PipelineEvent.Detected -> (e.decision as? Decision.Alert)?.let { alertsToday++; g.notifier.alert(e.key, e.classification, it) }
+                        is PipelineEvent.Detected -> {
+                            // Stored first (encrypted), so the alert's Real/False knows its pin.
+                            val mode = g.drive.effective(g.settings.now.mode).name.lowercase()
+                            val pin = withContext(Dispatchers.IO) {
+                                runCatching { g.memory.record(e.key, e.classification, e.decision, e.at, g.scanner.location.accuracyM, mode, g.settings.now.alerts.minConfidence) }.getOrNull()
+                            }
+                            g.remember(e.key, Marked(e.classification, e.at, pin, e.classification.advert.timeMs))
+                            (e.decision as? Decision.Alert)?.let { alertsToday++; g.notifier.alert(e.key, e.classification, it) }
+                        }
                         is PipelineEvent.Patrol -> g.notifier.patrol(e.estimate)
                         is PipelineEvent.Following -> g.notifier.following(e.alert, e.classification)
                     }

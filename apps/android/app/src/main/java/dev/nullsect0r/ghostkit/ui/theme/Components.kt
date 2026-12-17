@@ -295,6 +295,7 @@ fun GkTextField(
     singleLine: Boolean = true,
     label: String? = null,
     interaction: MutableInteractionSource = remember { MutableInteractionSource() },
+    password: Boolean = false,
 ) {
     val focused by interaction.collectIsFocusedAsState()
     Column(modifier) {
@@ -309,7 +310,8 @@ fun GkTextField(
                 BasicTextField(
                     value, onChange, singleLine = singleLine, textStyle = Type.body.copy(color = T.bone),
                     cursorBrush = SolidColor(T.accentBright), interactionSource = interaction,
-                    keyboardOptions = KeyboardOptions(imeAction = imeAction),
+                    keyboardOptions = KeyboardOptions(imeAction = imeAction, keyboardType = if (password) androidx.compose.ui.text.input.KeyboardType.Password else androidx.compose.ui.text.input.KeyboardType.Text),
+                    visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
                     keyboardActions = KeyboardActions(onAny = { onIme() }),
                     modifier = Modifier.fillMaxWidth().semantics { if (label == null) contentDescription = placeholder },
                 )

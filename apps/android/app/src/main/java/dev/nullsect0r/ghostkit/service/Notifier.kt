@@ -63,10 +63,10 @@ class Notifier(private val ctx: Context) {
     fun alert(key: String, c: Classification, d: Decision.Alert) {
         if (!Permissions.notifications(ctx)) return
         val pct = (c.confidence * 100).roundToInt()
-        val title = ctx.getString(R.string.alert_title, c.vendor, c.device.replaceFirstChar { it.lowercase() })
+        val title = ctx.getString(R.string.alert_title, c.vendor, c.device)
         val trend = when (d.trend) { Trend.CLOSER -> ctx.getString(R.string.trend_closer); Trend.FARTHER -> ctx.getString(R.string.trend_farther); else -> "" }
         val body = ctx.getString(R.string.alert_body, pct, trend).trim() + "\n" + d.reason
-        post(key.hashCode(), channel(c.category), title, body, sound = d.sound)
+        post(key.hashCode(), channel(c.category), title, body, sound = d.sound, markKey = key)
         if (d.haptic) vibrate(pattern(c.category))
     }
 
@@ -83,7 +83,7 @@ class Notifier(private val ctx: Context) {
     fun cancel(id: Int) = nm.cancel(id)
 
     @SuppressLint("MissingPermission")
-    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean) {
+    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean, markKey: String? = null) {
         if (!Permissions.notifications(ctx)) return
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(id, NotificationCompat.Builder(ctx, channel)
@@ -92,6 +92,13 @@ class Notifier(private val ctx: Context) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setSilent(!sound).setAutoCancel(true).setContentIntent(open)
+            .apply {
+                // Real / False right on the alert (PLAN §7): False mutes this signal at this spot.
+                if (markKey != null) {
+                    addAction(0, ctx.getString(R.string.mark_real), MarkReceiver.intent(ctx, markKey, id, real = true))
+                    addAction(0, ctx.getString(R.string.mark_false), MarkReceiver.intent(ctx, markKey, id, real = false))
+                }
+            }
             .build())
     }
 

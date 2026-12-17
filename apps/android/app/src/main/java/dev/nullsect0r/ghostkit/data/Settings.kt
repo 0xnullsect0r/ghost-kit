@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dev.nullsect0r.ghostkit.core.alert.AlertSettings
-import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,10 +28,9 @@ data class Settings(
     /** The car's Bluetooth: connecting it switches to Drive; disconnecting returns 5 minutes later. */
     val carAddress: String? = null,
     val carName: String? = null,
-    val watchlist: List<WatchlistEntry> = emptyList(),
 )
 
-private val Context.store by preferencesDataStore("settings")
+internal val Context.store by preferencesDataStore("settings")
 private val KEY = stringPreferencesKey("settings_json")
 
 /** Settings as one JSON document in DataStore; [now] is always current (read synchronously by the scanner). */

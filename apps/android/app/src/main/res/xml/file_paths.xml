@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the share folder in the cache: pin files the user chose to share. -->
+<paths><cache-path name="share" path="share/" /></paths>

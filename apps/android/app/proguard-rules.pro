@@ -5,3 +5,5 @@
 -keepclasseswithmembers class **$$serializer { *; }
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
+# SQLCipher JNI
+-keep class net.zetetic.database.** { *; }

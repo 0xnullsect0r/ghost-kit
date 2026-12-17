@@ -33,6 +33,11 @@ import dev.nullsect0r.ghostkit.ui.settings.SettingsScreen
 import dev.nullsect0r.ghostkit.ui.theme.GhostKitTheme
 import kotlinx.coroutines.delay
 import java.util.UUID
+import kotlinx.coroutines.launch
+import dev.nullsect0r.ghostkit.data.Db
+import dev.nullsect0r.ghostkit.data.DbKey
+import dev.nullsect0r.ghostkit.data.Gkx
+import dev.nullsect0r.ghostkit.data.PinFeed
 
 class MainActivity : ComponentActivity() {
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -40,6 +45,23 @@ class MainActivity : ComponentActivity() {
         startScanning()
     }
     private val backgroundLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var pendingPass: CharArray? = null
+    private val exportTo = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val p = pendingPass ?: return@registerForActivityResult; pendingPass = null
+        if (uri != null) graph.scope.launch {
+            val ok = runCatching { contentResolver.openOutputStream(uri)!!.use { it.write(Gkx.encrypt(graph.memory.backup(), p)) } }.isSuccess
+            p.fill(' ')
+            toast(if (ok) getString(R.string.data_done_export) else getString(R.string.data_failed_import))
+        }
+    }
+    private val importFrom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val p = pendingPass ?: return@registerForActivityResult; pendingPass = null
+        if (uri != null) graph.scope.launch {
+            val n = runCatching { graph.memory.restore(Gkx.decrypt(contentResolver.openInputStream(uri)!!.use { it.readBytes() }, p)) }.getOrNull()
+            p.fill(' ')
+            toast(if (n != null) getString(R.string.data_done_import, n) else getString(R.string.data_failed_import))
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -65,19 +87,33 @@ class MainActivity : ComponentActivity() {
                                 watch = { d, action ->
                                     val label = "${d.latest.vendor} · ${d.latest.device}"
                                     val matcher = WatchlistEntry.Matcher(address = d.latest.advert.address, name = d.latest.advert.name.takeIf { d.latest.advert.address == null })
-                                    g.settings.update { it.copy(watchlist = it.watchlist + WatchlistEntry(UUID.randomUUID().toString(), label, matcher, action)) }
+                                    g.scope.launch { g.memory.addWatch(WatchlistEntry(UUID.randomUUID().toString(), label, matcher, action)) }
+                                },
+                                mark = { d, real ->
+                                    val m = g.recent[d.key]
+                                    g.scope.launch { g.memory.mark(d.latest, m?.at ?: g.scanner.location.here, real, m?.pinId) }
                                 },
                             ), m)
                         },
                         map = { m -> ComingSoon(R.string.tab_map, R.string.home_map_body, m) },
                         guides = { m -> ComingSoon(R.string.tab_guides, R.string.home_guides_body, m) },
                         settings = { m ->
+                            val watch by g.memory.watchlist.collectAsStateWithLifecycle()
+                            val spots by g.memory.spots.collectAsStateWithLifecycle()
+                            val pins by g.memory.pins.collectAsStateWithLifecycle()
                             SettingsScreen(s, Permissions.backgroundLocation(this), BuildConfig.VERSION_NAME, SettingsActions(
                                 update = g.settings::update,
+                                removeWatch = { id -> g.scope.launch { g.memory.removeWatch(id) } },
+                                undoSpot = { id -> g.scope.launch { g.memory.undoSpot(id) } },
+                                removeSpot = { id -> g.scope.launch { g.memory.removeSpot(id) } },
+                                exportBackup = { p -> pendingPass = p; exportTo.launch("ghostkit-${java.time.LocalDate.now()}.gkx") },
+                                importBackup = { p -> pendingPass = p; importFrom.launch(arrayOf("*/*")) },
+                                sharePins = ::sharePins,
+                                wipe = ::wipe,
                                 bonded = ::bonded,
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },
-                            ), m)
+                            ), m, watch, spots.values.toList(), pins.size)
                         },
                     )
                 }
@@ -112,6 +148,35 @@ class MainActivity : ComponentActivity() {
             else -> Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
         }
         if (why == "permission") permissions.launch(Permissions.needed()) else runCatching { startActivity(i) }
+    }
+
+    private fun toast(msg: String) = runOnUiThread { android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }
+
+    /** Pins as a GeoJSON file through the share sheet (PLAN §7 sharing: file to friends, nothing to a server). */
+    private fun sharePins() {
+        val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+        val f = java.io.File(dir, "ghostkit-pins.geojson")
+        f.writeText(PinFeed.write(graph.memory.pins.value.values, System.currentTimeMillis()))
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/geo+json").putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), getString(R.string.data_share_pins)))
+    }
+
+    /** "Wipe everything" (PLAN §7): the database, its key, settings and caches; then a fresh start. */
+    private fun wipe() {
+        ScanService.stop(this)
+        graph.scanner.stop()
+        runCatching { graph.memory.close() }
+        deleteDatabase(Db.NAME)
+        DbKey.delete(this)
+        java.io.File(filesDir, "datastore").deleteRecursively()
+        cacheDir.deleteRecursively()
+        androidx.work.WorkManager.getInstance(this).cancelAllWork()
+        getSystemService(android.app.NotificationManager::class.java).cancelAll()
+        val restart = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        startActivity(restart)
+        finishAffinity()
+        Runtime.getRuntime().exit(0)
     }
 
     @SuppressLint("MissingPermission")

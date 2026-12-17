@@ -129,7 +129,7 @@ class Classifier(db: SignatureDb) {
         }
         if (why.isEmpty()) return null
         val dev = c.sig.device
-        val what = if (dev.startsWith(c.sig.vendor.substringBefore(' '), ignoreCase = true)) dev else "${c.sig.vendor} ${dev.replaceFirstChar { it.lowercase() }}"
+        val what = if (dev.startsWith(c.sig.vendor.substringBefore(' '), ignoreCase = true)) dev else "${c.sig.vendor} ${if (dev.length > 1 && dev[1].isLowerCase()) dev.replaceFirstChar { it.lowercase() } else dev}"
         return "$what: ${why.joinToString(", ")}"
     }
 
