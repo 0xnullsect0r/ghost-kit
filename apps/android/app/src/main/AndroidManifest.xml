@@ -19,6 +19,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- The on-device link to Blindspot: only apps signed with the same key (PLAN §4, docs/spec/app-link.md). -->
+    <permission android:name="dev.nullsect0r.ghostkit.permission.LINK" android:protectionLevel="signature" />
+    <uses-permission android:name="dev.nullsect0r.ghostkit.permission.LINK" />
     <!-- To know whether Blindspot is installed (route hand-off). -->
     <queries><package android:name="dev.nullsect0r.blindspot" /></queries>
 
@@ -56,6 +59,21 @@
         </receiver>
         <!-- WorkManager's foreground service type for map downloads -->
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" tools:node="merge" />
+        <provider
+            android:name=".share.PinProvider"
+            android:authorities="dev.nullsect0r.ghostkit.pins"
+            android:exported="true"
+            android:readPermission="dev.nullsect0r.ghostkit.permission.LINK"
+            android:writePermission="dev.nullsect0r.ghostkit.permission.LINK" />
+        <receiver
+            android:name=".share.BlindspotNavReceiver"
+            android:exported="true"
+            android:permission="dev.nullsect0r.ghostkit.permission.LINK">
+            <intent-filter>
+                <action android:name="dev.nullsect0r.blindspot.NAV_STARTED" />
+                <action android:name="dev.nullsect0r.blindspot.NAV_STOPPED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".service.MarkReceiver" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"

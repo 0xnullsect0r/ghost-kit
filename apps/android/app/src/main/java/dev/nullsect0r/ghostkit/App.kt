@@ -33,6 +33,8 @@ class App : Application(), MemoryHolder {
         }
         graph.reloadCameras()
         graph.refreshDeltas()
+        // Blindspot re-reads the pins whenever they change.
+        graph.scope.launch { graph.memory.pins.collect { dev.nullsect0r.ghostkit.share.BlindspotLink.pinsChanged(this@App) } }
         RetentionWorker.schedule(this)
     }
 }

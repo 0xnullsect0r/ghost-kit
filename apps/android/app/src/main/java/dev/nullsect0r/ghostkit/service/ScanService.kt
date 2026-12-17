@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.nullsect0r.ghostkit.Marked
+import dev.nullsect0r.ghostkit.share.BlindspotLink
 
 /**
  * The background scanner (PLAN §5.4): a foreground service of type connectedDevice|location with a persistent
@@ -85,7 +86,11 @@ class ScanService : Service() {
                                 runCatching { g.memory.record(e.key, e.classification, e.decision, e.at, g.scanner.location.accuracyM, mode, g.settings.now.alerts.minConfidence) }.getOrNull()
                             }
                             g.remember(e.key, Marked(e.classification, e.at, pin, e.classification.advert.timeMs))
-                            (e.decision as? Decision.Alert)?.let { alertsToday++; g.notifier.alert(e.key, e.classification, it) }
+                            (e.decision as? Decision.Alert)?.let {
+                                alertsToday++
+                                g.notifier.alert(e.key, e.classification, it)
+                                BlindspotLink.sendAlert(this@ScanService, e.classification, it, e.at?.lat, e.at?.lon)
+                            }
                         }
                         is PipelineEvent.Patrol -> g.notifier.patrol(e.estimate)
                         is PipelineEvent.Following -> g.notifier.following(e.alert, e.classification)
