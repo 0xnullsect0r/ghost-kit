@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
                             val spots by g.memory.spots.collectAsStateWithLifecycle()
                             val pins by g.memory.pins.collectAsStateWithLifecycle()
                             SettingsScreen(s, Permissions.backgroundLocation(this), BuildConfig.VERSION_NAME, SettingsActions(
-                                update = g.settings::update,
+                                update = { f -> g.settings.update(f); dev.nullsect0r.ghostkit.sigupdate.SignatureUpdates.schedule(this, g.settings.now.signatureUpdates) },
                                 removeWatch = { id -> g.scope.launch { g.memory.removeWatch(id) } },
                                 undoSpot = { id -> g.scope.launch { g.memory.undoSpot(id) } },
                                 removeSpot = { id -> g.scope.launch { g.memory.removeSpot(id) } },
@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },
                                 checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
-                            ), m, watch, spots.values.toList(), pins.size, updText?.first)
+                            ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated)
                         },
                     )
                 }

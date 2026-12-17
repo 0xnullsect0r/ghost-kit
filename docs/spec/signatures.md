@@ -58,3 +58,10 @@ It is used by the hidden-camera sweep only (cameras don't alert by default) and 
 
 See CONTRIBUTING.md. Field captures exported from the app contain the vendor prefix only, never a full address or
 a location.
+
+## Updates between releases
+
+`.github/workflows/signatures.yml` publishes `signatures.json` and `signatures.json.sig` (SHA256withRSA, made with the
+app's release key) to the `signatures-latest` release whenever `signatures/` changes on main. The app fetches them
+weekly on Wi-Fi (Settings → Signature updates, on by default), verifies the signature against its own signing
+certificate, and uses the download from the next start if its `updated` date is newer than the bundled database.

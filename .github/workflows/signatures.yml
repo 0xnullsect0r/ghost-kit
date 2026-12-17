@@ -1,0 +1,54 @@
+# Publishes the signature database between app releases (PLAN §7, §8; docs/spec/signatures.md): on a push to main
+# that changes signatures/, validate, build, sign signatures.json with the app's release key (the app verifies it with
+# its own signing certificate), and replace the assets of the `signatures-latest` release.
+name: signatures
+
+on:
+  push:
+    branches: [main]
+    paths: ["signatures/**", "scripts/build-signatures.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signatures
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Validate and build
+        run: pip install pyyaml && python scripts/build-signatures.py --check
+      - name: Sign with the release key (temp files only, removed at once)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::no release key in secrets"; exit 1; }
+          umask 077
+          t="$RUNNER_TEMP/k"; mkdir -p "$t"
+          echo "$KEYSTORE_B64" | base64 -d > "$t/release.jks"
+          keytool -importkeystore -noprompt -srckeystore "$t/release.jks" -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -srcalias "$ANDROID_KEY_ALIAS" -srckeypass "$ANDROID_KEY_PASSWORD" \
+            -destkeystore "$t/k.p12" -deststoretype PKCS12 -deststorepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
+          openssl pkcs12 -in "$t/k.p12" -nocerts -nodes -passin env:ANDROID_KEYSTORE_PASSWORD -out "$t/key.pem" 2>/dev/null
+          mkdir -p out
+          cp signatures/signatures.json out/signatures.json
+          openssl dgst -sha256 -sign "$t/key.pem" -out out/signatures.json.sig out/signatures.json
+          rm -rf "$t"
+          (cd out && sha256sum -- * > SHA256SUMS)
+      - name: Replace the signatures-latest release assets
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view signatures-latest >/dev/null 2>&1 || gh release create signatures-latest --title "Signature database (latest)" \
+            --notes "The current signatures.json, signed with the app's release key. The app fetches it weekly (opt-out). CC BY-SA 4.0." --latest=false
+          gh release upload signatures-latest out/* --clobber

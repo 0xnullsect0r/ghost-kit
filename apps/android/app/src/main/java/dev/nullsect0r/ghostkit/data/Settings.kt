@@ -33,6 +33,8 @@ data class Settings(
     val radarName: String? = null,
     val esp32Address: String? = null,
     val esp32Name: String? = null,
+    /** Weekly signature-database updates from the public repository (PLAN §7; opt-out). */
+    val signatureUpdates: Boolean = true,
     /** Guide checklist items done (ids from content/guides/checklists). */
     val guideDone: Set<String> = emptySet(),
 )

@@ -74,6 +74,7 @@ fun SettingsScreen(
     s: Settings, hasBackgroundLocation: Boolean, version: String, actions: SettingsActions, modifier: Modifier = Modifier,
     watchlist: List<WatchlistEntry> = emptyList(), spots: List<LearnedSpot> = emptyList(), pins: Int = 0,
     updateStatus: String? = null,
+    signaturesDate: String = "",
 ) {
     var pickCar by remember { mutableStateOf(false) }
     var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
@@ -162,6 +163,9 @@ fun SettingsScreen(
         Text(stringResource(R.string.set_addons_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
         ListRow(stringResource(R.string.addon_radar), subtitle = s.radarName ?: stringResource(R.string.addon_radar_none), icon = Icons.Outlined.Radar, onClick = { pickAddOn = "radar" })
         ListRow(stringResource(R.string.addon_esp32), subtitle = s.esp32Name ?: stringResource(R.string.addon_esp32_none), icon = Icons.Outlined.Sensors, onClick = { pickAddOn = "esp32" })
+        Rule()
+
+        ToggleRow(stringResource(R.string.set_sig_updates), s.signatureUpdates, { v -> up { it.copy(signatureUpdates = v) } }, stringResource(R.string.set_sig_updates_desc, signaturesDate))
         Rule()
 
         LabelRule(stringResource(R.string.set_tips), Modifier.padding(horizontal = Tokens.space3))

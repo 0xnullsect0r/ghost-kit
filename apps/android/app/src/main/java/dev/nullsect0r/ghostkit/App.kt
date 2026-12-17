@@ -36,6 +36,7 @@ open class App : Application(), MemoryHolder {
         // Blindspot re-reads the pins whenever they change.
         graph.scope.launch { graph.memory.pins.collect { dev.nullsect0r.ghostkit.share.BlindspotLink.pinsChanged(this@App) } }
         RetentionWorker.schedule(this)
+        dev.nullsect0r.ghostkit.sigupdate.SignatureUpdates.schedule(this, graph.settings.now.signatureUpdates)
     }
 }
 
@@ -46,7 +47,7 @@ data class Marked(val classification: Classification, val at: LatLon?, val pinId
 class Graph(val app: Application, memoryOverride: Memory? = null) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = SettingsRepo(app, scope)
-    val signatures: SignatureDb by lazy { SignatureDb.bundled() }
+    val signatures: SignatureDb by lazy { dev.nullsect0r.ghostkit.sigupdate.SignatureUpdates.best(app) }
     val classifier by lazy { Classifier(signatures) }
     val db: Db by lazy { Db.open(app) }
     val memory: Memory by lazy { memoryOverride ?: Memory(db) }
