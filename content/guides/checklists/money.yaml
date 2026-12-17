@@ -1,0 +1,87 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Ratings from ../ratings.md (0-5, against mass collection).
+# section: setup (once) | habit (daily) | trip (sensitive-trip protocol) | maintenance
+layer: money
+order: 4
+title: Money and identity
+article: layers/money.md
+summary: Data brokers join everything on your name, number and card. Freeze, opt out, alias, and pay cash where it matters.
+items:
+- id: money-freeze
+  section: setup
+  text: 'Freeze seven files: Equifax, Experian, TransUnion, Innovis, ChexSystems, NCTUE, LexisNexis.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: money-drop
+  section: setup
+  text: 'California: file the DROP request at privacy.ca.gov/drop. Elsewhere, manual opt-outs from the big people-search sites.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: money-prescreen
+  section: setup
+  text: Prescreen opt-out (optoutprescreen.com).
+  rating: 2
+  cost: $0
+  legal: L
+- id: money-aliases
+  section: setup
+  text: 'Email aliases: a new alias for every merchant and account.'
+  rating: 4
+  cost: $0–36/yr
+  legal: L
+- id: money-p2p-private
+  section: setup
+  text: 'Venmo / Cash App: set everything private, including past transactions.'
+  rating: 3
+  cost: $0
+  legal: L
+- id: money-loyalty
+  section: setup
+  text: Quit or delete loyalty programs.
+  rating: 3
+  cost: lost discounts
+  legal: L
+- id: money-safe-at-home
+  section: setup
+  text: If you qualify, enroll in Safe at Home; otherwise consider a private mailbox for accounts that don't need your home
+    address.
+  rating: 5
+  cost: $0
+  legal: L
+- id: money-cash
+  section: habit
+  text: 'Pay cash for revealing purchases. Never split amounts to dodge $10k reporting: that''s structuring, a crime.'
+  rating: 3
+  cost: $0
+  legal: L
+- id: money-alias-number
+  section: habit
+  text: Give the second number and an alias, never your real number or main email.
+  rating: 3
+  cost: $0
+  legal: L
+- id: money-no-ereceipts
+  section: habit
+  text: Decline e-receipts and phone-number lookups at checkout.
+  rating: 3
+  cost: $0
+  legal: L
+- id: money-cash-trip
+  section: trip
+  text: Bring cash; leave the cards home or don't use them.
+  rating: 3
+  cost: $0
+  legal: L
+- id: money-yearly
+  section: maintenance
+  text: 'Yearly: re-file expiring opt-outs and confirm the freezes are still on.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: money-search-self
+  section: maintenance
+  text: 'Quarterly: search your own name on the big people-search sites.'
+  rating: 3
+  cost: time
+  legal: L

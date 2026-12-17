@@ -1,0 +1,57 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Ratings from ../ratings.md (0-5, against mass collection).
+# section: setup (once) | habit (daily) | trip (sensitive-trip protocol) | maintenance
+layer: face
+order: 3
+title: Face and body
+article: layers/face.md
+summary: Face search runs on your photos; cameras re-identify you by clothes and gait. Less online, a plain swap layer, and
+  know your rights.
+items:
+- id: face-audit
+  section: setup
+  text: 'Audit your face online: delete or untag photos, lock old profiles.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: face-optouts
+  section: setup
+  text: File face-search opt-outs where you're eligible (Clearview, PimEyes, FaceCheck).
+  rating: 2
+  cost: $0
+  legal: L
+- id: face-swap-layer
+  section: setup
+  text: 'Stock a swap layer: two plain, common-coloured outer layers and a plain cap.'
+  rating: 3
+  cost: $40–100
+  legal: L
+- id: face-airport
+  section: setup
+  text: 'Know your airport rights: US citizens can decline the CBP and TSA face photo.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: face-no-tags
+  section: habit
+  text: Don't post photos with location, and don't tag people who didn't ask.
+  rating: 4
+  cost: $0
+  legal: L
+- id: face-change-layers
+  section: trip
+  text: Change into the swap layer out of camera view; change back before going home.
+  rating: 3
+  cost: $0
+  legal: L
+- id: face-mask
+  section: trip
+  text: Mask, brim and sunglasses against face ID, where masks are legal (never in Virginia).
+  rating: 3
+  cost: ~$30
+  legal: L*
+- id: face-no-post
+  section: trip
+  text: 'Don''t post about it later: posts get time-matched to the day''s footage.'
+  rating: 3
+  cost: $0
+  legal: L

@@ -1,0 +1,46 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Not part of the ghost score.
+layer: stalker
+order: 6
+title: If someone is tracking you
+article: living.md#4-if-someone-is-tracking-you-stalker-abuser-doxxer
+scored: false
+summary: A stalker, an abuser or a doxxer. Sweep for trackers, take back your accounts, protect your address, and get help.
+items:
+- id: stalker-sweep
+  section: setup
+  text: 'Sweep for trackers: Ghost Kit''s tracker sweep, plus your phone''s own unknown-tracker alerts.'
+  rating: 3
+  cost: $0
+  legal: L
+  action: tracker_sweep
+- id: stalker-car
+  section: setup
+  text: Physically check the car (wheel wells, bumpers, OBD port) and your bags.
+  rating: 3
+  cost: $0
+  legal: L
+- id: stalker-passwords
+  section: setup
+  text: Change passwords from a clean device.
+  rating: 4
+  cost: $0
+  legal: L
+- id: stalker-sharing
+  section: setup
+  text: Review Find My, family sharing, location sharing, and linked car and smart-home apps. Remove devices you don't recognise.
+  rating: 4
+  cost: $0
+  legal: L
+- id: stalker-address
+  section: setup
+  text: Apply for Safe at Home (CA), file people-search removals and the DROP request, freeze your credit.
+  rating: 4
+  cost: $0
+  legal: L
+- id: stalker-help
+  section: setup
+  text: 'Get help: a local DV advocate, or the National DV Hotline (1-800-799-7233), which does tech safety planning.'
+  rating: 5
+  cost: $0
+  legal: L
+  action: call_hotline

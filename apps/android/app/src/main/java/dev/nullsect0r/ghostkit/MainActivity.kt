@@ -39,6 +39,10 @@ import dev.nullsect0r.ghostkit.data.DbKey
 import dev.nullsect0r.ghostkit.data.Gkx
 import dev.nullsect0r.ghostkit.data.PinFeed
 import dev.nullsect0r.ghostkit.packs.PackWorker
+import dev.nullsect0r.ghostkit.ui.guides.GuideActions
+import dev.nullsect0r.ghostkit.ui.guides.GuidePage
+import dev.nullsect0r.ghostkit.ui.guides.GuidesScreen
+import dev.nullsect0r.ghostkit.ui.live.SweepScreen
 import dev.nullsect0r.ghostkit.ui.map.MapActions
 import dev.nullsect0r.ghostkit.ui.map.MapLayers
 import dev.nullsect0r.ghostkit.ui.map.MapScreen
@@ -80,14 +84,22 @@ class MainActivity : ComponentActivity() {
                     Onboarding(onAllow = { permissions.launch(Permissions.needed()) }, onNotNow = { g.settings.update { it.copy(onboarded = true) } })
                 } else {
                     val live by g.scanner.state.collectAsStateWithLifecycle()
+                    var sweep by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<dev.nullsect0r.ghostkit.core.Category?>(null) }
+                    var guidePage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<GuidePage>(GuidePage.Home) }
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+                    sweep?.let { k ->
+                        androidx.activity.compose.BackHandler { sweep = null }
+                        SweepScreen(k, live, now, onBack = { sweep = null })
+                        return@GhostKitTheme
+                    }
                     Shell(
                         detector = { m ->
                             LiveScreen(live, s.mode, s.paused, now, LiveActions(
                                 setMode = { mode -> g.settings.update { it.copy(mode = mode) }; startScanning() },
                                 resume = { g.settings.update { it.copy(paused = false) }; startScanning() },
                                 fix = ::fix,
+                                sweep = { k -> sweep = k },
                                 watch = { d, action ->
                                     val label = "${d.latest.vendor} · ${d.latest.device}"
                                     val matcher = WatchlistEntry.Matcher(address = d.latest.advert.address, name = d.latest.advert.name.takeIf { d.latest.advert.address == null })
@@ -122,7 +134,20 @@ class MainActivity : ComponentActivity() {
                                 startAt = installed.firstOrNull()?.box?.let { b -> dev.nullsect0r.blindspot.core.geo.LatLon((b.south + b.north) / 2, (b.west + b.east) / 2) },
                             )
                         },
-                        guides = { m -> ComingSoon(R.string.tab_guides, R.string.home_guides_body, m) },
+                        guides = { m ->
+                            androidx.activity.compose.BackHandler(enabled = guidePage != GuidePage.Home) { guidePage = GuidePage.Home }
+                            GuidesScreen(g.guides, s.guideDone, guidePage, { guidePage = it }, GuideActions(
+                                toggle = { id, on -> g.settings.update { it.copy(guideDone = if (on) it.guideDone + id else it.guideDone - id) } },
+                                action = { a ->
+                                    when (a) {
+                                        "tracker_sweep" -> sweep = dev.nullsect0r.ghostkit.core.Category.TRACKER
+                                        "camera_sweep" -> sweep = dev.nullsect0r.ghostkit.core.Category.CAMERA
+                                        "call_hotline" -> runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:18007997233"))) }
+                                    }
+                                },
+                                openWeb = { url -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
+                            ), m)
+                        },
                         settings = { m ->
                             val watch by g.memory.watchlist.collectAsStateWithLifecycle()
                             val spots by g.memory.spots.collectAsStateWithLifecycle()

@@ -89,6 +89,33 @@ class StatesScreenshotTest {
         dev.nullsect0r.ghostkit.ui.map.MapScreen(dev.nullsect0r.ghostkit.ui.map.MapLayers(), listOf(dc), emptySet(), emptyMap(), dc, now, dev.nullsect0r.ghostkit.ui.map.MapActions())
     }
 
+    private val guides by lazy { dev.nullsect0r.ghostkit.guides.GuideBundle.bundled() }
+    private val done by lazy { guides.scored.first().items.take(5).map { it.id }.toSet() + guides.scored[3].items.take(3).map { it.id } }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun guides() = shot("guides") {
+        dev.nullsect0r.ghostkit.ui.guides.GuidesScreen(guides, done, dev.nullsect0r.ghostkit.ui.guides.GuidePage.Home, {}, dev.nullsect0r.ghostkit.ui.guides.GuideActions())
+    }
+
+    @Config(qualifiers = PHONE_XTALL)
+    @Test fun guideLayer() = shot("guide-layer") {
+        dev.nullsect0r.ghostkit.ui.guides.GuidesScreen(guides, done, dev.nullsect0r.ghostkit.ui.guides.GuidePage.OfLayer("phone"), {}, dev.nullsect0r.ghostkit.ui.guides.GuideActions())
+    }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun guideStalker() = shot("guide-stalker") {
+        dev.nullsect0r.ghostkit.ui.guides.GuidesScreen(guides, emptySet(), dev.nullsect0r.ghostkit.ui.guides.GuidePage.OfLayer("stalker"), {}, dev.nullsect0r.ghostkit.ui.guides.GuideActions())
+    }
+
+    @Config(qualifiers = PHONE_XTALL)
+    @Test fun guideArticle() = shot("guide-article") {
+        dev.nullsect0r.ghostkit.ui.guides.GuidesScreen(guides, done, dev.nullsect0r.ghostkit.ui.guides.GuidePage.Article("ratings.md"), {}, dev.nullsect0r.ghostkit.ui.guides.GuideActions())
+    }
+
+    @Test fun trackerSweep() = shot("sweep-trackers") {
+        dev.nullsect0r.ghostkit.ui.live.SweepScreen(Category.TRACKER, LiveState(running = true, devices = devices), now, {})
+    }
+
     @Test fun onboarding() = shot("onboarding") { Onboarding({}, {}) }
 
     @Config(qualifiers = PHONE_TALL)

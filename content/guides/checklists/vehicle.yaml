@@ -1,0 +1,75 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Ratings from ../ratings.md (0-5, against mass collection).
+# section: setup (once) | habit (daily) | trip (sensitive-trip protocol) | maintenance
+layer: vehicle
+order: 2
+title: Vehicle and plates
+article: layers/vehicle.md
+summary: Your car reports itself and your plate is read everywhere. Cut the telematics, know where the cameras are, and leave
+  the car home when it matters.
+items:
+- id: vehicle-automaker-optout
+  section: setup
+  text: Opt out of data sharing in the automaker's app or privacy portal.
+  rating: 3
+  cost: $0
+  legal: L
+- id: vehicle-modem
+  section: setup
+  text: Ask the dealer whether the cellular module can be disabled, and what you'd lose (SOS, updates).
+  rating: 4
+  cost: $0–200
+  legal: L
+- id: vehicle-telematics
+  section: setup
+  text: Remove any insurance telematics dongle or app.
+  rating: 3
+  cost: possibly higher premium
+  legal: L
+- id: vehicle-toll-bag
+  section: setup
+  text: Keep the toll transponder in its shield bag except on toll roads.
+  rating: 2
+  cost: $0–10
+  legal: L
+- id: vehicle-plain
+  section: setup
+  text: Take off stickers, decals and racks you don't need.
+  rating: 2
+  cost: $0
+  legal: L
+- id: vehicle-camera-map
+  section: setup
+  text: Get your state's camera map (Ghost Kit's Map tab or Blindspot).
+  rating: 2
+  cost: $0
+  legal: L
+- id: vehicle-route-around
+  section: habit
+  text: Route around mapped cameras when it costs little (Blindspot).
+  rating: 2
+  cost: $0
+  legal: L
+- id: vehicle-garage
+  section: habit
+  text: Park in a garage where you can (repo trucks scan street parking).
+  rating: 2
+  cost: varies
+  legal: L
+- id: vehicle-no-car
+  section: trip
+  text: 'Prefer no car for the trip: transit (cash), bike or walking.'
+  rating: 4
+  cost: low
+  legal: L
+- id: vehicle-plan-route
+  section: trip
+  text: Plan the route at home, not on the phone; pick the lowest-exposure option and memorize it.
+  rating: 2
+  cost: $0
+  legal: L
+- id: vehicle-records
+  section: maintenance
+  text: Join records requests and city-council action on ALPR contracts.
+  rating: 3
+  cost: time
+  legal: L

@@ -75,6 +75,7 @@ data class LiveActions(
     val fix: (String) -> Unit = {},
     val watch: (LiveDevice, WatchlistEntry.Action) -> Unit = { _, _ -> },
     val mark: (LiveDevice, Boolean) -> Unit = { _, _ -> },
+    val sweep: (Category) -> Unit = {},
 )
 
 /**
@@ -104,6 +105,10 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
                     val (text, icon) = problemText(radio, why)
                     Banner(text, icon, tone = Tokens.danger, action = stringResource(R.string.action_fix), onAction = { actions.fix(why) })
                 }
+            }
+            Row(Modifier.padding(top = Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+                GkButton(stringResource(R.string.live_sweep_trackers), { actions.sweep(Category.TRACKER) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
+                GkButton(stringResource(R.string.live_sweep_room), { actions.sweep(Category.CAMERA) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
             }
             if (state.running && !state.hasLocation && !paused) {
                 Text(stringResource(R.string.live_no_location), style = Type.small, color = Tokens.label, modifier = Modifier.padding(top = Tokens.space1))

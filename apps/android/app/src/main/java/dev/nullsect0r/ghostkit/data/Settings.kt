@@ -28,6 +28,8 @@ data class Settings(
     /** The car's Bluetooth: connecting it switches to Drive; disconnecting returns 5 minutes later. */
     val carAddress: String? = null,
     val carName: String? = null,
+    /** Guide checklist items done (ids from content/guides/checklists). */
+    val guideDone: Set<String> = emptySet(),
 )
 
 internal val Context.store by preferencesDataStore("settings")

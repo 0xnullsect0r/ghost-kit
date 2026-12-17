@@ -1,0 +1,74 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Ratings from ../ratings.md (0-5, against mass collection).
+# section: setup (once) | habit (daily) | trip (sensitive-trip protocol) | maintenance
+layer: home
+order: 5
+title: Home and online
+article: layers/home.md
+summary: What's said and watched at home. Offline TVs, no smart speakers, local cameras, and a browser and network you control.
+items:
+- id: home-tv-offline
+  section: setup
+  text: Smart TV never online; stream through a box you control.
+  rating: 5
+  cost: $0
+  legal: L
+- id: home-speakers
+  section: setup
+  text: Smart speakers out.
+  rating: 5
+  cost: $0
+  legal: L
+- id: home-vlan
+  section: setup
+  text: Router you control, IoT devices on a VLAN with no internet, DNS blocking.
+  rating: 4
+  cost: $0–150
+  legal: L
+- id: home-local-cameras
+  section: setup
+  text: Cameras local-only (Frigate or another local recorder), audio off.
+  rating: 5
+  cost: $150–1k
+  legal: L*
+- id: home-nomap
+  section: setup
+  text: Add _nomap to the end of your Wi-Fi name.
+  rating: 2
+  cost: $0
+  legal: L
+- id: home-browser
+  section: setup
+  text: Firefox or Mullvad Browser with uBlock Origin and GPC; Tor Browser for anything sensitive.
+  rating: 4
+  cost: $0
+  legal: L
+- id: home-adp
+  section: setup
+  text: Advanced Data Protection (or the Android equivalent) for backups, knowing what it leaves out.
+  rating: 4
+  cost: $0
+  legal: L
+- id: home-local-llm
+  section: setup
+  text: Sensitive questions go to a local LLM, not a cloud chatbot.
+  rating: 5
+  cost: $0+
+  legal: L
+- id: home-no-cloud-talk
+  section: trip
+  text: 'Don''t talk about it on cloud platforms: Signal with disappearing messages, or nothing.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: home-new-device
+  section: maintenance
+  text: 'On any new device: bring it to the baseline before it joins your home Wi-Fi.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: home-prune-aliases
+  section: maintenance
+  text: 'Quarterly: prune email aliases.'
+  rating: 2
+  cost: $0
+  legal: L

@@ -1,0 +1,105 @@
+# Ghost Kit guide checklist (CC BY-SA 4.0). Ratings from ../ratings.md (0-5, against mass collection).
+# section: setup (once) | habit (daily) | trip (sensitive-trip protocol) | maintenance
+layer: phone
+order: 1
+title: Phone and radios
+article: layers/phone.md
+summary: Your phone is the best tracker you own. Fewer apps, fewer radios, and a phone left home when it matters.
+items:
+- id: phone-grapheneos
+  section: setup
+  text: If you're buying a phone, get a Pixel with GrapheneOS. Otherwise lock down the one you have.
+  rating: 4
+  cost: $300–550
+  legal: L
+- id: phone-prune-apps
+  section: setup
+  text: 'Delete every app you don''t need, ad-supported free apps first: they feed the location-broker supply chain.'
+  rating: 4
+  cost: $0
+  legal: L
+- id: phone-location-perms
+  section: setup
+  text: Location "while using" only, precise off where possible; delete or reset and turn off the advertising ID.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-scanning-off
+  section: setup
+  text: Turn off "Wi-Fi scanning" and "Bluetooth scanning" in location settings.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-forget-wifi
+  section: setup
+  text: Forget saved Wi-Fi networks you no longer use (phones probe for their names).
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-signal
+  section: setup
+  text: Signal with a username, phone number hidden, disappearing messages on by default.
+  rating: 4
+  cost: $0
+  legal: L
+- id: phone-second-number
+  section: setup
+  text: A second number (JMP.chat or prepaid) for merchants, 2FA and people you don't know well.
+  rating: 3
+  cost: ~$5/mo
+  legal: L
+- id: phone-faraday-test
+  section: setup
+  text: 'Test your Faraday bag: phone inside, call it, then scan for its Wi-Fi and Bluetooth. Silence on all three means it
+    passes.'
+  rating: 5
+  cost: $30–80
+  legal: L
+- id: phone-tracker-alerts
+  section: setup
+  text: Turn on unknown-tracker alerts, and let Ghost Kit watch for trackers following you.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-bt-off
+  section: habit
+  text: Bluetooth off when you're not using it; leave the smartwatch home on quiet days.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-wifi-off
+  section: habit
+  text: Don't join unknown Wi-Fi; Wi-Fi off when you're away from home.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-leave-home
+  section: trip
+  text: 'Leave the phone home. Second best: off and in a tested Faraday bag before you leave home, not at the destination.'
+  rating: 5
+  cost: $0
+  legal: L
+- id: phone-burner-discipline
+  section: trip
+  text: If you need a phone there, use one that has never been on with your main phone or at your home, bought with cash.
+  rating: 4
+  cost: $30–100
+  legal: L
+- id: phone-no-logins
+  section: trip
+  text: No logins, no check-ins, no photos, no card payments.
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-quarterly-perms
+  section: maintenance
+  text: 'Quarterly: re-check app permissions.'
+  rating: 3
+  cost: $0
+  legal: L
+- id: phone-bag-monthly
+  section: maintenance
+  text: 'Monthly: check that the Faraday bag still passes.'
+  rating: 5
+  cost: $0
+  legal: L

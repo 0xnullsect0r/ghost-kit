@@ -23,6 +23,7 @@ jobs:
           pip install pyyaml pytest
           python -m pytest -q scripts/
           python scripts/build-signatures.py --check
+          python scripts/build-guides.py --check
 
   android:
     runs-on: ubuntu-latest

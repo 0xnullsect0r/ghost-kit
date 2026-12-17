@@ -2,6 +2,19 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M7: guides (2026-12-17)
+
+- `content/guides/` (CC BY-SA 4.0): the research repo's system of living, ratings, legal notes, threat model and the
+  five layers' sourced notes plus the detection notes, ported with CLI references replaced by the app and nothing from
+  closed-source apps. One checklist per layer (setup, daily habits, sensitive-trip protocol, maintenance), each item
+  with its 0-5 rating, cost and legality, plus an unscored "If someone is tracking you" list.
+- `scripts/build-guides.py` validates checklists and links and bundles everything for the app (CI checks it).
+- `guides` module: the bundle model and the ghost score (rating-weighted completion per layer and overall; tests).
+- App: Guides tab with the overall score, layer checklists with the next most useful step, offline articles (a
+  Markdown renderer; tables become cards on a phone), the legal lines; the anti-stalker list opens a tracker sweep
+  and dials the DV hotline. Tracker sweep and room (hidden-camera) sweep screens with honest limits, also from the
+  Detector tab. Progress stays on the phone.
+
 ## M5: map (2026-12-17)
 
 - MapLibre Native with Blindspot's dark Protomaps style and bundled glyphs. Ghost Kit downloads only each state's
