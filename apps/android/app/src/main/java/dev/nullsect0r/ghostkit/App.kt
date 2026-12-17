@@ -20,7 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
-class App : Application(), MemoryHolder {
+open class App : Application(), MemoryHolder {
     lateinit var graph: Graph
     override val memory: Memory get() = graph.memory
 
@@ -43,13 +43,13 @@ class App : Application(), MemoryHolder {
 data class Marked(val classification: Classification, val at: LatLon?, val pinId: String?, val timeMs: Long)
 
 /** The app's singletons, created once (no DI framework). */
-class Graph(val app: Application) {
+class Graph(val app: Application, memoryOverride: Memory? = null) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = SettingsRepo(app, scope)
     val signatures: SignatureDb by lazy { SignatureDb.bundled() }
     val classifier by lazy { Classifier(signatures) }
     val db: Db by lazy { Db.open(app) }
-    val memory: Memory by lazy { Memory(db) }
+    val memory: Memory by lazy { memoryOverride ?: Memory(db) }
     val scanner by lazy {
         ScanController(app, signatures, DetectionPipeline(
             classifier,

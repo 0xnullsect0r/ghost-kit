@@ -2,6 +2,17 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M9: Android Auto POI app (2026-12-17, code done; Play review pending)
+
+- Play build only: a `CarAppService` in the POI category with a PlaceListMapTemplate of the six nearest recent pins
+  (distance, kind, age), a detail pane with "Navigate" (the car's navigation app via `geo:`, which is Blindspot when
+  it is the default and then avoids pins), refreshed as pins change. Debug builds allow every host for the Desktop
+  Head Unit. A Robolectric test renders the template with the car library's test context.
+- Not done here: car-side alert notifications for "imminent, on the route" items. Those show through Blindspot's
+  navigation screen (M6), which is the primary path; Ghost Kit's POI app stays read-only.
+- Play review of the POI category happens with the first Play submission (M12); if Google rejects it, the Blindspot
+  path still works.
+
 ## M8: Wear OS (2026-12-17)
 
 - `wear` module, same application id (versionCode = 100,000,000 + the phone's, the Aetheris scheme): an alert screen

@@ -242,4 +242,13 @@
     </plurals>
     <string name="live_sweep_room">Sweep a room</string>
     <string name="live_sweep_trackers">Sweep for trackers</string>
+    <string name="car_no_pins">No pins yet. Ghost Kit adds them as it detects things.</string>
+    <string name="car_refresh">Refresh</string>
+    <string name="car_navigate">Navigate</string>
+    <string name="car_fixed">%1$s · fixed · %2$d min ago</string>
+    <string name="car_sighting">%1$s · sighting · %2$d min ago</string>
+    <plurals name="car_seen">
+        <item quantity="one">Detected %d time</item>
+        <item quantity="other">Detected %d times</item>
+    </plurals>
 </resources>

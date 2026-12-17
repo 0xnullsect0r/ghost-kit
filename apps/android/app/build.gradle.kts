@@ -113,6 +113,9 @@ dependencies {
 
     // The watch link, Play build only (PLAN §4: Google services only in the play flavour and the wear module).
     "playImplementation"("com.google.android.gms:play-services-wearable:20.0.1")
+    // Android Auto POI app (play build; AndroidX, no Google services). Guava for the car library's futures.
+    "playImplementation"("androidx.car.app:app:1.7.0")
+    "testPlayImplementation"("androidx.car.app:app-testing:1.7.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
     testImplementation("org.robolectric:robolectric:4.16")

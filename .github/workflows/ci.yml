@@ -42,6 +42,8 @@ jobs:
           key: robolectric-${{ hashFiles('apps/android/app/build.gradle.kts') }}
           restore-keys: robolectric-
       - run: ./gradlew --no-daemon --console=plain :core:test :scan:testDebugUnitTest :data:testDebugUnitTest :guides:testDebugUnitTest :app:testGithubDebugUnitTest :app:lintGithubDebug :wear:lintDebug
+      - name: Android Auto POI app (play build)
+        run: ./gradlew --no-daemon --console=plain :app:testPlayDebugUnitTest --tests 'dev.nullsect0r.ghostkit.car.*'
       - name: Screenshot tests of the designed states (Roborazzi; PNGs in app/src/test/screenshots)
         run: ./gradlew --no-daemon --console=plain :app:verifyRoborazziGithubDebug
       - run: ./gradlew --no-daemon --console=plain :app:assembleGithubRelease :app:bundlePlayRelease :wear:assembleRelease
