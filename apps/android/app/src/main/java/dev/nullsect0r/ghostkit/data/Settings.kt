@@ -1,0 +1,54 @@
+package dev.nullsect0r.ghostkit.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import dev.nullsect0r.ghostkit.core.alert.AlertSettings
+import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+import dev.nullsect0r.ghostkit.core.scan.ScanMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Serializable
+data class Settings(
+    val onboarded: Boolean = false,
+    /** The user's chosen mode (Walk by default). Drive may also be on temporarily: see [driveUntil]. */
+    val mode: ScanMode = ScanMode.WALK,
+    /** Scanning paused from the notification or the app. */
+    val paused: Boolean = false,
+    val alwaysOnFull: Boolean = false,
+    val alerts: AlertSettings = AlertSettings(),
+    /** The car's Bluetooth: connecting it switches to Drive; disconnecting returns 5 minutes later. */
+    val carAddress: String? = null,
+    val carName: String? = null,
+    val watchlist: List<WatchlistEntry> = emptyList(),
+)
+
+private val Context.store by preferencesDataStore("settings")
+private val KEY = stringPreferencesKey("settings_json")
+
+/** Settings as one JSON document in DataStore; [now] is always current (read synchronously by the scanner). */
+class SettingsRepo(private val ctx: Context, private val scope: CoroutineScope) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    private val _flow = MutableStateFlow(runBlocking { load() })
+    val flow: StateFlow<Settings> = _flow
+    val now: Settings get() = _flow.value
+
+    private suspend fun load(): Settings = ctx.store.data.map { p ->
+        p[KEY]?.let { runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull() } ?: Settings()
+    }.first()
+
+    fun update(f: (Settings) -> Settings) {
+        val next = f(_flow.value)
+        _flow.value = next
+        scope.launch { ctx.store.edit { it[KEY] = json.encodeToString(Settings.serializer(), next) } }
+    }
+}

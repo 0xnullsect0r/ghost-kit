@@ -1,0 +1,132 @@
+package dev.nullsect0r.ghostkit.core.detect
+
+import dev.nullsect0r.blindspot.core.geo.LatLon
+import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
+import dev.nullsect0r.ghostkit.core.alert.AlertSettings
+import dev.nullsect0r.ghostkit.core.alert.Decision
+import dev.nullsect0r.ghostkit.core.alert.Trend
+import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+
+/** One device on the live screen. [history] is (time, RSSI), at most one point per second, last 5 minutes. */
+data class LiveDevice(
+    val key: String,
+    val latest: Classification,
+    val firstSeenMs: Long,
+    val lastSeenMs: Long,
+    val bestRssi: Int,
+    val history: List<Pair<Long, Int>>,
+    val trend: Trend,
+    val seen: Int,
+)
+
+sealed interface PipelineEvent {
+    data class Detected(val key: String, val classification: Classification, val decision: Decision, val at: LatLon?) : PipelineEvent
+    data class Patrol(val estimate: PatrolEstimate, val at: LatLon?) : PipelineEvent
+    data class Following(val alert: FollowerAlert, val classification: Classification, val at: LatLon?) : PipelineEvent
+}
+
+/**
+ * Everything between the radios and the UI/notifications (PLAN §5.1), pure Kotlin so it is unit-tested:
+ * classify each advert, keep the live device table, decide alerts, infer patrol vehicles and followers.
+ * Not thread-safe: the scanner feeds it from one thread. The UI reads [snapshot] at most once a second, so a busy
+ * street never re-sorts on every packet.
+ *
+ * [mutedAt] answers "is this signal muted at this spot?" (learned spots, PLAN §7); M4 wires it to the database.
+ */
+class DetectionPipeline(
+    private val classifier: Classifier,
+    private val settings: () -> AlertSettings = { AlertSettings() },
+    private val watchlist: () -> List<WatchlistEntry> = { emptyList() },
+    private val mutedAt: (Classification, LatLon?) -> Boolean = { _, _ -> false },
+    private val policy: AlertPolicy = AlertPolicy(),
+    private val patrol: PatrolInference = PatrolInference(),
+    private val follower: FollowerDetector = FollowerDetector(),
+    private val keepMs: Long = 5 * 60_000,
+) {
+    private class Entry(val key: String, var latest: Classification, val first: Long) {
+        var last = first
+        var best = latest.advert.rssi
+        var seen = 0
+        var trend = Trend.UNKNOWN
+        val history = ArrayDeque<Pair<Long, Int>>()
+        val police = ArrayDeque<Classification>()
+    }
+
+    private val devices = LinkedHashMap<String, Entry>()
+    private var lastPatrolMs = Long.MIN_VALUE / 2
+    private var lastFollowerCheck = Long.MIN_VALUE / 2
+    private val followerAlerted = HashMap<String, Long>()
+
+    /** Devices heard in the last [keepMs] that matched nothing: counted ("N other devices"), never stored. */
+    private val others = HashMap<String, Long>()
+    val unmatched: Long get() = others.size.toLong()
+
+    fun onAdvert(a: Advert, here: LatLon?): List<PipelineEvent> {
+        val c = classifier.classify(a) ?: run { others[a.address ?: a.name ?: "?"] = a.timeMs; return emptyList() }
+        val now = a.timeMs
+        val key = DeviceKey.of(c)
+        val e = devices.getOrPut(key) { Entry(key, c, now) }
+        e.latest = c; e.last = now; e.seen++
+        e.best = maxOf(e.best, a.rssi)
+        if (e.history.isEmpty() || now / 1000 != e.history.last().first / 1000) e.history.addLast(now to a.rssi)
+        while (e.history.isNotEmpty() && now - e.history.first().first > keepMs) e.history.removeFirst()
+
+        val out = ArrayList<PipelineEvent>(2)
+        val d = policy.decide(key, c, settings(), watchlist(), mutedAt(c, here))
+        e.trend = (d as? Decision.Alert)?.trend ?: trendOf(e)
+        out += PipelineEvent.Detected(key, c, d, here)
+
+        if (c.category == Category.POLICE) {
+            e.police.addLast(c)
+            while (e.police.isNotEmpty() && now - e.police.first().advert.timeMs > 60_000) e.police.removeFirst()
+            if (now - lastPatrolMs > 10 * 60_000) {
+                val byDevice = devices.values.filter { it.police.isNotEmpty() }.associate { it.key to it.police.toList() }
+                patrol.infer(byDevice, now)?.let { out += PipelineEvent.Patrol(it, here); lastPatrolMs = now }
+            }
+        }
+        if (c.category == Category.TRACKER && here != null) {
+            follower.observe(key, c.hits.first().signature.id, here, now)
+            if (now - lastFollowerCheck >= 30_000) {
+                lastFollowerCheck = now
+                for (f in follower.evaluate(now)) {
+                    val prev = followerAlerted[f.identity]
+                    if (prev == null || now - prev > 15 * 60_000) {
+                        followerAlerted[f.identity] = now
+                        out += PipelineEvent.Following(f, devices[f.identity]?.latest ?: c, here)
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    private fun trendOf(e: Entry): Trend {
+        val h = e.history.toList().takeLast(20)
+        if (h.size < 4) return Trend.UNKNOWN
+        val half = h.size / 2
+        val old = h.take(half).map { it.second }.average(); val new = h.takeLast(half).map { it.second }.average()
+        return when { new - old >= 4 -> Trend.CLOSER; old - new >= 4 -> Trend.FARTHER; else -> Trend.STEADY }
+    }
+
+    /** Drop devices not heard for [keepMs]. */
+    fun prune(nowMs: Long) {
+        devices.values.removeAll { nowMs - it.last > keepMs }
+        others.values.removeAll { nowMs - it > keepMs }
+    }
+
+    /** The live list: alertable first, then category priority, then likely over unlikely, then the strongest signal. */
+    fun snapshot(nowMs: Long): List<LiveDevice> {
+        prune(nowMs)
+        return devices.values.map {
+            LiveDevice(it.key, it.latest, it.first, it.last, it.best, it.history.toList(), it.trend, it.seen)
+        }.sortedWith(
+            compareByDescending<LiveDevice> { it.latest.alertable }
+                .thenBy { it.latest.category.ordinal }
+                .thenByDescending { it.latest.confidence >= 0.5 }
+                .thenByDescending { it.latest.advert.rssi },
+        )
+    }
+
+    fun clear() { devices.clear(); others.clear() }
+}

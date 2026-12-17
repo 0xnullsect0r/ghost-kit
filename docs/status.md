@@ -2,6 +2,23 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M3: scanner and background service (2026-12-17)
+
+- `scan`: BLE (one long-running scan, start-rate guard, signature-derived ScanFilters screen-off, extended
+  advertising and Coded PHY for Long Range Remote ID), Wi-Fi (passive listener for everyone's scans plus our own
+  within 4 per 2 minutes, stale results dropped, vendor elements for Remote ID), Bluetooth Classic (Drive only),
+  and location from Android's LocationManager (no Google services).
+- `core`: the scan policies per mode (Drive, Walk, Low power, always-on full), rate budgets, alert rules
+  (watchlist ignore/always, category switches, confidence floor, per-category cooldowns, RSSI trend) and the
+  detection pipeline (live table published once a second, patrol and follower events).
+- `app`: a foreground service (connectedDevice|location) with a persistent notification (mode, counts, pause and
+  Drive/Walk actions); car Bluetooth switches the running service to Drive and back 5 min after disconnect;
+  after a reboot it restarts where Android allows it and otherwise offers a one-tap resume. Onboarding with the
+  prominent disclosure, the live screen (filters, threat then proximity order, detail sheet with reasons, sources,
+  signal graph, Remote ID data, watchlist), settings (modes, per-category alerts with sound/vibration, car,
+  watchlist, Wi-Fi throttling tip). Per-kind vibration patterns. Checked on a GMS-free Android 15 emulator: the
+  service runs in the foreground with both types.
+
 ## M2: signatures and classifier (2026-12-17)
 
 - `signatures/signatures.yaml`: 49 sourced signatures across every category: trackers (AirTag and Find My,

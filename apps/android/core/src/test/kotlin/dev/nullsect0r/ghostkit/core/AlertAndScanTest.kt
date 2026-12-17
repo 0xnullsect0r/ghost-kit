@@ -1,0 +1,110 @@
+package dev.nullsect0r.ghostkit.core
+
+import dev.nullsect0r.blindspot.core.geo.Geo
+import dev.nullsect0r.blindspot.core.geo.LatLon
+import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
+import dev.nullsect0r.ghostkit.core.alert.AlertSettings
+import dev.nullsect0r.ghostkit.core.alert.CategoryAlert
+import dev.nullsect0r.ghostkit.core.alert.Decision
+import dev.nullsect0r.ghostkit.core.alert.QuietReason
+import dev.nullsect0r.ghostkit.core.alert.Trend
+import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+import dev.nullsect0r.ghostkit.core.detect.Classifier
+import dev.nullsect0r.ghostkit.core.detect.DetectionPipeline
+import dev.nullsect0r.ghostkit.core.detect.PipelineEvent
+import dev.nullsect0r.ghostkit.core.scan.BleScan
+import dev.nullsect0r.ghostkit.core.scan.RateBudget
+import dev.nullsect0r.ghostkit.core.scan.ScanMode
+import dev.nullsect0r.ghostkit.core.scan.ScanPolicy
+import dev.nullsect0r.ghostkit.core.sig.SignatureDb
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AlertAndScanTest {
+    private val c = Classifier(SignatureDb.bundled())
+    private fun cam(t: Long, rssi: Int = -70) = c.classify(Fixtures.ble("5A:00:00:00:00:01", sd = mapOf("fe6c" to "BWCDEVICE".toByteArray()), rssi = rssi, t = t))!!
+
+    @Test fun alertsThenCoolsDown() {
+        val p = AlertPolicy()
+        assertIs<Decision.Alert>(p.decide("k", cam(0), AlertSettings()))
+        assertEquals(Decision.Quiet(QuietReason.COOLDOWN), p.decide("k", cam(60_000), AlertSettings()))
+        assertIs<Decision.Alert>(p.decide("k", cam(11 * 60_000), AlertSettings()))
+    }
+
+    @Test fun categorySwitchConfidenceFloorAndSupportOnly() {
+        val off = AlertSettings(categories = Category.entries.associateWith { CategoryAlert(false) })
+        assertEquals(Decision.Quiet(QuietReason.CATEGORY_OFF), AlertPolicy().decide("k", cam(0), off))
+        val router = c.classify(Fixtures.cradlepoint)!!
+        assertEquals(Decision.Quiet(QuietReason.LOW_CONFIDENCE), AlertPolicy().decide("r", router, AlertSettings()))
+        val radio = c.classify(Fixtures.motorolaRadio)!!
+        assertEquals(Decision.Quiet(QuietReason.NOT_ALERTABLE), AlertPolicy().decide("m", radio, AlertSettings()))
+        assertEquals(Decision.Quiet(QuietReason.MUTED_SPOT), AlertPolicy().decide("k", cam(0), AlertSettings(), mutedHere = true))
+    }
+
+    @Test fun watchlistIgnoreAndAlwaysAlert() {
+        val mine = WatchlistEntry("1", "My AirTag", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE)
+        val tag = c.classify(Fixtures.airTag)!!
+        assertEquals(Decision.Quiet(QuietReason.WATCHLIST_IGNORED), AlertPolicy().decide("t", tag, AlertSettings(), listOf(mine)))
+        val van = WatchlistEntry("2", "That van", WatchlistEntry.Matcher(signatureId = "motorola-solutions-ble"), WatchlistEntry.Action.ALWAYS_ALERT)
+        val d = AlertPolicy().decide("m", c.classify(Fixtures.motorolaRadio)!!, AlertSettings(), listOf(van))
+        assertIs<Decision.Alert>(d)
+        assertTrue(d.reason.startsWith("On your watchlist (That van)"))
+        assertFalse(WatchlistEntry.Matcher().matches(tag)) // an empty matcher matches nothing
+    }
+
+    @Test fun rssiTrendGettingCloser() {
+        val p = AlertPolicy(cooldownMs = { 0 })
+        var last: Decision? = null
+        for (i in 0 until 8) last = p.decide("k", cam(i * 1000L, -90 + i * 3), AlertSettings())
+        assertEquals(Trend.CLOSER, (last as Decision.Alert).trend)
+    }
+
+    @Test fun scanPolicies() {
+        val walkOff = ScanPolicy.of(ScanMode.WALK, screenOn = false)
+        assertFalse(walkOff.bleUnfiltered) // unfiltered scans are suspended screen-off anyway
+        assertNull(walkOff.wifiIntervalMs)
+        val drive = ScanPolicy.of(ScanMode.DRIVE, screenOn = false)
+        assertEquals(BleScan.LOW_LATENCY, drive.ble)
+        assertEquals(30_000L, drive.wifiIntervalMs)
+        assertTrue(drive.btClassicIntervalMs != null && drive.addOns)
+        assertEquals(drive, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false, alwaysOnFull = true))
+        assertEquals(BleScan.OPPORTUNISTIC, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false).ble)
+    }
+
+    @Test fun budgetsStayUnderAndroidsLimits() {
+        val w = RateBudget.wifi()
+        assertEquals(listOf(true, true, true, true, false), (0 until 5).map { w.tryAcquire(it * 1000L) })
+        assertTrue(w.tryAcquire(120_000))
+        val b = RateBudget.bleStarts()
+        assertEquals(4, (0 until 10).count { b.tryAcquire(it * 100L) })
+    }
+
+    @Test fun pipelineSortsAndDecides() {
+        val p = DetectionPipeline(c)
+        val here = LatLon(45.5, -122.6)
+        p.onAdvert(Fixtures.cradlepoint, here)
+        val ev = p.onAdvert(Fixtures.ble("5A:00:00:00:00:01", sd = mapOf("fe6c" to "BWCDEVICE".toByteArray()), t = 1000), here)
+        assertIs<Decision.Alert>((ev.first() as PipelineEvent.Detected).decision)
+        assertTrue(ev.any { it is PipelineEvent.Patrol }) // a body camera next to a fleet router
+        p.onAdvert(Fixtures.homeRouter, here)
+        assertEquals(1, p.unmatched)
+        val live = p.snapshot(2000)
+        assertEquals(listOf("5A:00:00:00:00:01", "00:30:44:AA:BB:CC"), live.map { it.key })
+        assertTrue(p.snapshot(10 * 60_000).isEmpty()) // pruned after 5 minutes
+    }
+
+    @Test fun pipelineRaisesAFollowerAlertOnce() {
+        val p = DetectionPipeline(c)
+        val home = LatLon(45.5, -122.6)
+        val follows = (0..14).flatMap { i ->
+            val t = i * 60_000L
+            p.onAdvert(Fixtures.ble("D1:22:33:44:55:66", mfg = Fixtures.airTag.manufacturerData, t = t), Geo.destination(home, 90.0, i * 400.0))
+        }.filterIsInstance<PipelineEvent.Following>()
+        assertEquals(1, follows.size)
+        assertEquals("D1:22:33:44:55:66", follows.single().alert.identity)
+    }
+}

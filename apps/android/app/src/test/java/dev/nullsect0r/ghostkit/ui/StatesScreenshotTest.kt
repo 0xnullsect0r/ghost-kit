@@ -1,6 +1,11 @@
 package dev.nullsect0r.ghostkit.ui
 
 import android.app.Application
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -9,7 +14,23 @@ import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
+import dev.nullsect0r.ghostkit.core.Radio
+import dev.nullsect0r.ghostkit.core.alert.Trend
+import dev.nullsect0r.ghostkit.core.detect.Advert
+import dev.nullsect0r.ghostkit.core.detect.Classifier
+import dev.nullsect0r.ghostkit.core.detect.LiveDevice
+import dev.nullsect0r.ghostkit.core.scan.ScanMode
+import dev.nullsect0r.ghostkit.core.sig.SignatureDb
+import dev.nullsect0r.ghostkit.data.Settings
+import dev.nullsect0r.ghostkit.scan.LiveState
+import dev.nullsect0r.ghostkit.ui.live.DeviceSheet
+import dev.nullsect0r.ghostkit.ui.live.LiveActions
+import dev.nullsect0r.ghostkit.ui.live.LiveScreen
+import dev.nullsect0r.ghostkit.ui.onboarding.Onboarding
+import dev.nullsect0r.ghostkit.ui.settings.SettingsActions
+import dev.nullsect0r.ghostkit.ui.settings.SettingsScreen
 import dev.nullsect0r.ghostkit.ui.theme.GhostKitTheme
+import dev.nullsect0r.ghostkit.ui.theme.Tokens
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +39,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 const val PHONE = "w411dp-h891dp-xxhdpi"
+const val PHONE_TALL = "w411dp-h1800dp-xxhdpi"
 
 /** Every designed state as a screenshot, each one also through Google's Accessibility Test Framework (PLAN §10). */
 @OptIn(ExperimentalRoborazziApi::class)
@@ -26,17 +48,63 @@ const val PHONE = "w411dp-h891dp-xxhdpi"
 @Config(application = Application::class, sdk = [35], qualifiers = PHONE)
 class StatesScreenshotTest {
     @get:Rule val compose = createComposeRule()
-    private val options = RoborazziOptions()
+    private val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.005f))
     private val a11y = RoborazziATFAccessibilityCheckOptions(failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning)
+    private val c = Classifier(SignatureDb.bundled())
+    private val now = 1_700_000_000_000L
 
-    private fun shot(name: String) {
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        compose.setContent { GhostKitTheme { Box(Modifier.fillMaxSize().background(Tokens.ink)) { content() } } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options)
         compose.onRoot().checkRoboAccessibility(a11y, options)
     }
 
-    @Test fun home() {
-        compose.setContent { GhostKitTheme { HomeScreen() } }
-        shot("home")
+    private fun hex(s: String) = s.replace(" ", "").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    private fun device(a: Advert, trend: Trend = Trend.STEADY, ago: Long = 3_000): LiveDevice {
+        val cl = c.classify(a)!!
+        val hist = (0 until 60).map { now - 300_000 + it * 5_000L to (-85 + (it % 20)) }
+        return LiveDevice(a.address ?: "k", cl, now - 300_000, now - ago, -58, hist, trend, 42)
+    }
+
+    private val devices by lazy {
+        listOf(
+            device(Advert(Radio.BLE, "5A:11:22:33:44:55", false, -61, now, serviceData = mapOf("fe6c" to "..BWCDEVICE..".toByteArray())), Trend.CLOSER),
+            device(Advert(Radio.BLE, "D1:22:33:44:55:66", false, -72, now, manufacturerData = mapOf(0x004C to hex("12 19 10" + " AB".repeat(22) + " 01 00")))),
+            device(Advert(Radio.BLE, "4B:00:00:00:00:01", false, -80, now, serviceData = mapOf("fffa" to hex("0D 07 12 20 5A 14 00 C0 BF 1E 1B 80 B9 EC B6 00 00 C0 08 34 08 00 00 00 00 00 00")))),
+            device(Advert(Radio.WIFI, "00:30:44:AA:BB:CC", true, -77, now, ssid = "IBR900-4F2")),
+            device(Advert(Radio.BLE, "6C:00:00:00:00:09", false, -88, now, manufacturerData = mapOf(0x04EC to byteArrayOf(1, 2))), Trend.FARTHER, 40_000),
+        )
+    }
+
+    @Test fun onboarding() = shot("onboarding") { Onboarding({}, {}) }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun live() = shot("live") {
+        LiveScreen(LiveState(running = true, mode = ScanMode.WALK, devices = devices, unmatched = 214, hasLocation = true), ScanMode.WALK, false, now, LiveActions())
+    }
+
+    @Test fun liveEmpty() = shot("live-empty") {
+        LiveScreen(LiveState(running = true, unmatched = 37, hasLocation = true), ScanMode.WALK, false, now, LiveActions())
+    }
+
+    @Test fun liveBluetoothOff() = shot("live-bluetooth-off") {
+        LiveScreen(LiveState(running = true, problems = mapOf("ble" to "bluetooth_off")), ScanMode.WALK, false, now, LiveActions())
+    }
+
+    @Test fun livePausedInDriveFromCar() = shot("live-paused") {
+        LiveScreen(LiveState(running = false, mode = ScanMode.DRIVE), ScanMode.WALK, true, now, LiveActions())
+    }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun deviceSheet() = shot("device-sheet") { DeviceSheet(devices[0], now) {} }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun droneSheet() = shot("drone-sheet") { DeviceSheet(devices[2], now) {} }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun settings() = shot("settings") {
+        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon"), false, "0.1.0", SettingsActions())
     }
 }

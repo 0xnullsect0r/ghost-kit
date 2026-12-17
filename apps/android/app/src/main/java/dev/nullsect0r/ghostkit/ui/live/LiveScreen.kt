@@ -1,0 +1,232 @@
+package dev.nullsect0r.ghostkit.ui.live
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BluetoothDisabled
+import androidx.compose.material.icons.outlined.LocationOff
+import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.nullsect0r.ghostkit.R
+import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.alert.Trend
+import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+import dev.nullsect0r.ghostkit.core.detect.LiveDevice
+import dev.nullsect0r.ghostkit.core.scan.ScanMode
+import dev.nullsect0r.ghostkit.scan.LiveState
+import dev.nullsect0r.ghostkit.ui.icon
+import dev.nullsect0r.ghostkit.ui.label
+import dev.nullsect0r.ghostkit.ui.theme.Banner
+import dev.nullsect0r.ghostkit.ui.theme.ButtonKind
+import dev.nullsect0r.ghostkit.ui.theme.Chip
+import dev.nullsect0r.ghostkit.ui.theme.GkButton
+import dev.nullsect0r.ghostkit.ui.theme.LabelRule
+import dev.nullsect0r.ghostkit.ui.theme.Rule
+import dev.nullsect0r.ghostkit.ui.theme.Segmented
+import dev.nullsect0r.ghostkit.ui.theme.StateView
+import dev.nullsect0r.ghostkit.ui.theme.Tokens
+import dev.nullsect0r.ghostkit.ui.theme.Type
+import kotlin.math.roundToInt
+
+/** Callbacks from the live screen; the activity wires them to the graph. */
+data class LiveActions(
+    val setMode: (ScanMode) -> Unit = {},
+    val resume: () -> Unit = {},
+    val fix: (String) -> Unit = {},
+    val watch: (LiveDevice, WatchlistEntry.Action) -> Unit = { _, _ -> },
+)
+
+/**
+ * The live screen (PLAN §5.1): the mode, what's wrong with the radios (with a fix), category filters, and the
+ * devices sorted by threat and then proximity. Tap one for why it matched, its signal history and actions.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier) {
+    var filter by rememberSaveable { mutableStateOf<Category?>(null) }
+    var open by remember { mutableStateOf<String?>(null) }
+    val devices = state.devices.filter { filter == null || it.latest.category == filter }
+    Column(modifier.fillMaxSize().background(Tokens.ink)) {
+        Column(Modifier.padding(horizontal = Tokens.space3).padding(top = Tokens.space3)) {
+            Segmented(
+                listOf(ScanMode.WALK to stringResource(R.string.mode_walk), ScanMode.DRIVE to stringResource(R.string.mode_drive),
+                    ScanMode.LOW_POWER to stringResource(R.string.mode_low_power)),
+                chosenMode, actions.setMode, Modifier.fillMaxWidth(),
+            )
+            if (state.mode != chosenMode && state.running) {
+                Text(stringResource(R.string.live_auto_drive), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(top = Tokens.space2))
+            }
+            Spacer(Modifier.height(Tokens.space2))
+            when {
+                paused -> Banner(stringResource(R.string.live_paused), Icons.Outlined.PauseCircle, action = stringResource(R.string.action_resume), onAction = actions.resume)
+                else -> state.problems.entries.firstOrNull()?.let { (radio, why) ->
+                    val (text, icon) = problemText(radio, why)
+                    Banner(text, icon, tone = Tokens.danger, action = stringResource(R.string.action_fix), onAction = { actions.fix(why) })
+                }
+            }
+            if (state.running && !state.hasLocation && !paused) {
+                Text(stringResource(R.string.live_no_location), style = Type.small, color = Tokens.label, modifier = Modifier.padding(top = Tokens.space1))
+            }
+        }
+        val present = state.devices.map { it.latest.category }.toSet()
+        if (present.size > 1) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.space3, vertical = Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+                Chip(stringResource(R.string.filter_all), color = if (filter == null) Tokens.accentBright else Tokens.paper, onClick = { filter = null })
+                Category.entries.filter { it in present }.forEach { c ->
+                    Chip(stringResource(c.label()), icon = c.icon(), color = if (filter == c) Tokens.accentBright else Tokens.paper, onClick = { filter = if (filter == c) null else c })
+                }
+            }
+        }
+        LabelRule(pluralStringResource(R.plurals.live_count, devices.size, devices.size), Modifier.padding(horizontal = Tokens.space3))
+        if (devices.isEmpty()) {
+            StateView(Icons.Outlined.Sensors, stringResource(R.string.live_empty_title),
+                if (state.running) pluralStringResource(R.plurals.live_empty_body, state.unmatched.toInt(), state.unmatched.toInt())
+                else stringResource(R.string.live_stopped_body))
+        } else {
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(devices, key = { it.key }) { d -> DeviceRow(d, nowMs) { open = d.key }; Rule() }
+            }
+        }
+    }
+    val sel = open?.let { k -> state.devices.firstOrNull { it.key == k } }
+    if (sel != null) {
+        ModalBottomSheet(onDismissRequest = { open = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape) {
+            DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null })
+        }
+    }
+}
+
+@Composable
+private fun problemText(radio: String, why: String) = when (why) {
+    "bluetooth_off" -> stringResource(R.string.problem_bluetooth_off) to Icons.Outlined.BluetoothDisabled
+    "location_off" -> stringResource(R.string.problem_location_off) to Icons.Outlined.LocationOff
+    "permission" -> stringResource(R.string.problem_permission) to Icons.Outlined.LocationOff
+    else -> stringResource(R.string.problem_unsupported, radio) to Icons.Outlined.BluetoothDisabled
+}
+
+@Composable
+fun DeviceRow(d: LiveDevice, nowMs: Long, onClick: () -> Unit) {
+    val c = d.latest
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 64.dp).padding(horizontal = Tokens.space3, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(c.category.icon(), stringResource(c.category.label()), Modifier.size(24.dp), tint = if (c.alertable) Tokens.accentBright else Tokens.label)
+        Spacer(Modifier.width(Tokens.space3))
+        Column(Modifier.weight(1f)) {
+            Text("${c.vendor} · ${c.device}", style = Type.bodyStrong, color = Tokens.bone, maxLines = 2)
+            Text(summary(d, nowMs), style = Type.small, color = Tokens.paper)
+        }
+        Spacer(Modifier.width(Tokens.space2))
+        Text("${(c.confidence * 100).roundToInt()}%", style = Type.num(16.sp),
+            color = if (c.alertable) Tokens.bone else Tokens.label)
+    }
+}
+
+@Composable
+private fun summary(d: LiveDevice, nowMs: Long): String {
+    val ago = ((nowMs - d.lastSeenMs) / 1000).coerceAtLeast(0)
+    val trend = when (d.trend) {
+        Trend.CLOSER -> " · " + stringResource(R.string.trend_closer)
+        Trend.FARTHER -> " · " + stringResource(R.string.trend_farther)
+        else -> ""
+    }
+    val quiet = if (!d.latest.alertable) " · " + stringResource(R.string.live_supporting) else ""
+    return stringResource(R.string.live_row_summary, d.latest.advert.rssi, ago) + trend + quiet
+}
+
+@Composable
+fun DeviceSheet(d: LiveDevice, nowMs: Long, onWatch: (WatchlistEntry.Action) -> Unit) {
+    val c = d.latest
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(c.category.icon(), null, Modifier.size(28.dp), tint = Tokens.accentBright)
+            Spacer(Modifier.width(Tokens.space2))
+            Column {
+                Text(stringResource(c.category.label()).uppercase(), style = Type.label, color = Tokens.label)
+                Text("${c.vendor} · ${c.device}", style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
+            }
+        }
+        Text(stringResource(R.string.sheet_confidence, (c.confidence * 100).roundToInt()), style = Type.body, color = Tokens.bone)
+        Text(stringResource(if (c.alertable) R.string.sheet_evidence else R.string.sheet_supporting), style = Type.small, color = Tokens.paper)
+        LabelRule(stringResource(R.string.sheet_why))
+        c.hits.forEach { h ->
+            Text(h.reason, style = Type.small, color = Tokens.bone)
+            Text(h.signature.source, style = Type.small, color = Tokens.label)
+        }
+        c.drone?.let { dr ->
+            LabelRule(stringResource(R.string.sheet_remote_id))
+            dr.uasId?.let { Text(stringResource(R.string.sheet_uas_id, it), style = Type.small, color = Tokens.bone) }
+            if (dr.lat != null && dr.lon != null) Text(stringResource(R.string.sheet_drone_pos, "%.5f, %.5f".format(dr.lat, dr.lon), dr.heightM?.roundToInt() ?: 0), style = Type.small, color = Tokens.bone)
+        }
+        LabelRule(stringResource(R.string.sheet_signal))
+        SignalGraph(d.history, nowMs, Modifier.fillMaxWidth().height(96.dp))
+        Text(stringResource(R.string.sheet_seen, d.seen, d.bestRssi, c.advert.oui ?: stringResource(R.string.sheet_private_address)), style = Type.small, color = Tokens.paper)
+        LabelRule(stringResource(R.string.sheet_watchlist))
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+            GkButton(stringResource(R.string.sheet_ignore), { onWatch(WatchlistEntry.Action.IGNORE) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
+            GkButton(stringResource(R.string.sheet_always), { onWatch(WatchlistEntry.Action.ALWAYS_ALERT) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
+        }
+        Spacer(Modifier.height(Tokens.space4))
+    }
+}
+
+/** RSSI over the last 5 minutes: -100 dBm at the bottom, -30 at the top. */
+@Composable
+fun SignalGraph(history: List<Pair<Long, Int>>, nowMs: Long, modifier: Modifier = Modifier) {
+    val line = Tokens.accentBright; val grid = Tokens.line
+    val desc = stringResource(R.string.sheet_graph_desc, history.lastOrNull()?.second ?: 0)
+    Canvas(modifier.background(Tokens.ink).semantics { contentDescription = desc }) {
+        for (i in 1..3) drawLine(grid, Offset(0f, size.height * i / 4), Offset(size.width, size.height * i / 4))
+        if (history.size < 2) return@Canvas
+        val span = 5 * 60_000f
+        val p = Path()
+        history.forEachIndexed { i, (t, r) ->
+            val x = size.width * (1 - (nowMs - t).coerceIn(0, span.toLong()) / span)
+            val y = size.height * (1 - ((r + 100).coerceIn(0, 70) / 70f))
+            if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+        }
+        drawPath(p, line, style = Stroke(2.dp.toPx()))
+    }
+}

@@ -5,10 +5,127 @@
     <string name="tab_detector">Detector</string>
     <string name="tab_map">Map</string>
     <string name="tab_guides">Guides</string>
-    <string name="home_status">Early build</string>
-    <string name="home_detector_body">Passive Wi-Fi and Bluetooth scanning for trackers, police gear, drones and surveillance hardware. Not scanning yet in this build.</string>
+    <string name="tab_settings">Settings</string>
     <string name="home_map_body">Your detections, expiring pins and the camera map. Coming in a later build.</string>
     <string name="home_guides_body">Five layers of checklists, rated by what really helps. Coming in a later build.</string>
     <string name="cant_do_title">What a phone can\'t see</string>
-    <string name="cant_do_body">Wi-Fi probe requests (Flock\'s main signal now), radar and lidar, cell-site simulators, cameras that don\'t radiate. Detection is evidence, not proof.</string>
+    <string name="cant_do_body">Wi-Fi probe requests (Flock\'s main signal now), radar and lidar, cell-site simulators, and cameras that don\'t radiate. Phones and trackers change their addresses, so Ghost Kit goes by what they broadcast. Detection is evidence, not proof.</string>
+
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_clear">Clear</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_drive">Drive</string>
+    <string name="action_walk">Walk</string>
+    <string name="action_fix">Fix</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="mode_drive">Drive</string>
+    <string name="mode_walk">Walk</string>
+    <string name="mode_low_power">Low power</string>
+    <string name="mode_drive_desc">Everything at full rate: Bluetooth, Wi-Fi at Android\'s limit, Bluetooth Classic and add-ons. Switches on by itself when your car connects.</string>
+    <string name="mode_walk_desc">Bluetooth in the background, Wi-Fi when the screen is on. Good for carrying all day.</string>
+    <string name="mode_low_power_desc">Only the cheapest Bluetooth scanning. Trackers and Remote ID are still caught, more slowly.</string>
+
+    <string name="cat_tracker">Trackers</string>
+    <string name="cat_police">Police gear</string>
+    <string name="cat_drone">Drones</string>
+    <string name="cat_camera">Cameras</string>
+    <string name="cat_alpr">Plate readers</string>
+    <string name="cat_audio_sensor">Audio sensors</string>
+    <string name="cat_radar">Radar</string>
+    <string name="cat_other">Other</string>
+
+    <string name="channel_group_alerts">Alerts</string>
+    <string name="channel_scanning">Scanning</string>
+    <string name="channel_following">Following you</string>
+    <string name="channel_patrol">Patrol vehicle</string>
+    <string name="channel_resume">Resume scanning</string>
+    <string name="notif_scanning_title">Ghost Kit · %1$s</string>
+    <string name="notif_paused">Paused. Nothing is being scanned.</string>
+    <plurals name="notif_counts">
+        <item quantity="one">%1$d device of interest nearby · %2$d alerts so far</item>
+        <item quantity="other">%1$d devices of interest nearby · %2$d alerts so far</item>
+    </plurals>
+    <string name="alert_title">%1$s %2$s nearby</string>
+    <string name="alert_body">%1$d%% sure %2$s</string>
+    <string name="alert_following_title">A %1$s tracker seems to be travelling with you</string>
+    <string name="alert_patrol_title">Likely patrol vehicle (%1$d%%)</string>
+    <string name="trend_closer">getting closer</string>
+    <string name="trend_farther">moving away</string>
+    <string name="resume_title">Ghost Kit isn\'t scanning</string>
+    <string name="resume_text">Android stopped it after a restart. Tap to resume.</string>
+
+    <string name="live_auto_drive">Drive mode is on because your car is connected.</string>
+    <string name="live_paused">Scanning is paused.</string>
+    <string name="live_no_location">No location yet: detections won\'t get map pins until there is one.</string>
+    <string name="filter_all">All</string>
+    <plurals name="live_count">
+        <item quantity="one">%d device of interest</item>
+        <item quantity="other">%d devices of interest</item>
+    </plurals>
+    <string name="live_empty_title">Nothing of interest nearby</string>
+    <plurals name="live_empty_body">
+        <item quantity="one">Ghost Kit is listening. %1$d other device nearby matched nothing; nothing about it is stored.</item>
+        <item quantity="other">Ghost Kit is listening. %1$d other devices nearby matched nothing; nothing about them is stored.</item>
+    </plurals>
+    <string name="live_stopped_body">Scanning isn\'t running. Allow Bluetooth and location to start it.</string>
+    <string name="live_row_summary">%1$d dBm · %2$d s ago</string>
+    <string name="live_supporting">supporting only</string>
+    <string name="problem_bluetooth_off">Bluetooth is off, so nothing nearby can be heard.</string>
+    <string name="problem_location_off">Location is off. Android needs it on for Wi-Fi scanning.</string>
+    <string name="problem_permission">Ghost Kit doesn\'t have permission to scan.</string>
+    <string name="problem_unsupported">This phone has no %1$s radio.</string>
+
+    <string name="sheet_confidence">%1$d%% sure</string>
+    <string name="sheet_evidence">A match is evidence, not proof.</string>
+    <string name="sheet_supporting">This kind of signal is common, so it never alerts on its own. It only adds weight to other matches.</string>
+    <string name="sheet_why">Why it matched</string>
+    <string name="sheet_remote_id">Remote ID</string>
+    <string name="sheet_uas_id">Drone ID: %1$s</string>
+    <string name="sheet_drone_pos">Drone at %1$s, %2$d m up</string>
+    <string name="sheet_signal">Signal, last 5 minutes</string>
+    <string name="sheet_graph_desc">Signal strength graph, now %1$d dBm</string>
+    <string name="sheet_seen">Heard %1$d times, strongest %2$d dBm. Address: %3$s</string>
+    <string name="sheet_private_address">private (changes over time)</string>
+    <string name="sheet_watchlist">Watchlist</string>
+    <string name="sheet_ignore">Ignore it</string>
+    <string name="sheet_always">Always alert</string>
+    <string name="watch_ignore">Ignored</string>
+    <string name="watch_always">Always alerts</string>
+
+    <string name="onb_detector">Listens for trackers, police gear, drones and surveillance hardware, in your pocket.</string>
+    <string name="onb_map">Detections become pins that expire after 7 days, next to the camera map.</string>
+    <string name="onb_guides">A system of living: checklists rated by what really helps.</string>
+    <string name="disclosure_title">Before you allow anything</string>
+    <string name="disclosure_body">Ghost Kit scans for nearby Bluetooth and Wi-Fi devices in the background, also while the app is closed, and uses your location to put what it finds on your map. Everything stays on this phone, encrypted. Ghost Kit has no account and no server, and it sends nothing anywhere.</string>
+    <string name="disclosure_allow">Allow scanning</string>
+    <string name="disclosure_not_now">Not now</string>
+
+    <string name="set_scanning">Scanning</string>
+    <string name="set_always_on">Always-on full scanning</string>
+    <string name="set_always_on_desc">Drive-level scanning all the time. Uses a lot more battery.</string>
+    <string name="set_paused">Pause scanning</string>
+    <string name="set_car">Your car\'s Bluetooth</string>
+    <string name="set_car_none">Not set. Pick it to switch to Drive mode when it connects.</string>
+    <string name="set_car_empty">No paired devices. Pair your car in Android\'s Bluetooth settings first.</string>
+    <string name="set_car_clear">Don\'t use a car</string>
+    <string name="set_bg_location">To switch to Drive after a restart without opening the app, Android needs location \"all the time\".</string>
+    <string name="set_alerts">Alerts</string>
+    <string name="set_alert_sub">Sound %1$s · vibration %2$s</string>
+    <string name="set_sound">Sound</string>
+    <string name="set_haptic">Vibration</string>
+    <string name="set_customise">Sound and vibration</string>
+    <string name="set_customise_for">Sound and vibration for %1$s</string>
+    <string name="set_watchlist">Watchlist</string>
+    <string name="set_watchlist_empty">Open any device on the Detector tab to ignore it (your own AirTag) or always be alerted.</string>
+    <string name="set_tips">Tips</string>
+    <string name="tip_wifi_title">Faster Wi-Fi scanning</string>
+    <string name="tip_wifi_body">Android limits apps to 4 Wi-Fi scans every 2 minutes. In Developer options, turning off \"Wi-Fi scan throttling\" lets Drive mode scan more often.</string>
+    <string name="set_about">About</string>
+    <string name="about_version">Ghost Kit %1$s</string>
+    <string name="about_body">Open source (AGPL-3.0). No telemetry. Tap for the source code.</string>
 </resources>

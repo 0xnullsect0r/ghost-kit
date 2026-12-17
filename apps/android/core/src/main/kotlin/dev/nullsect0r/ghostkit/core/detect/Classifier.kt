@@ -128,7 +128,9 @@ class Classifier(db: SignatureDb) {
             why += "probe-request fingerprint"
         }
         if (why.isEmpty()) return null
-        return "${c.sig.vendor} ${c.sig.device.replaceFirstChar { it.lowercase() }}: ${why.joinToString(", ")}"
+        val dev = c.sig.device
+        val what = if (dev.startsWith(c.sig.vendor.substringBefore(' '), ignoreCase = true)) dev else "${c.sig.vendor} ${dev.replaceFirstChar { it.lowercase() }}"
+        return "$what: ${why.joinToString(", ")}"
     }
 
     private fun label(u: String) = if (u.length == 4) "0x${u.uppercase()}" else u

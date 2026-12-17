@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// The radios (PLAN §5.1): BLE, Wi-Fi, Bluetooth Classic. Each source turns what Android reports into core Adverts;
+// the classifying, alerting and scheduling logic lives in core.
 android {
     namespace = "dev.nullsect0r.ghostkit.scan"
     compileSdk = 36
@@ -19,6 +21,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     api(project(":core"))
     implementation("androidx.core:core-ktx:1.17.0")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
 }
