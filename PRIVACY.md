@@ -1,0 +1,40 @@
+# Privacy
+
+Ghost Kit has no account, no analytics, no crash reporting and no server. Nothing you do in it leaves your phone
+unless you export or share it yourself.
+
+## What is stored, on your phone only
+
+All of it is in an encrypted database (SQLCipher; the key is wrapped by the Android Keystore).
+
+| Data | Kept for |
+|---|---|
+| Raw scan observations: time, radio, a salted hash of the address (the salt rotates daily), the vendor prefix, the advertised name/UUIDs/company ID, signal strength, a coarse location | **30 days**, then deleted automatically |
+| Detections (what matched, why, how sure) and your Real/False marks | until the pin they belong to expires, or you delete them |
+| Map pins | mobile sightings: **7 days** after the last detection; confirmed fixed cameras: while confirmed |
+| Learned spots (muted or confirmed) | until you remove them; auto-muted spots fade after 90 days without a pass |
+| Trips (start, end, mode) | 30 days |
+| Watchlist, settings, guide progress | until you change or wipe them |
+
+Full MAC addresses are never stored. Location is used only to place pins and learned spots.
+
+**Wipe everything** (Settings) deletes the database, its key and every cache.
+
+## Network
+
+The only network requests Ghost Kit makes:
+
+- downloading map packs (the same offline packs as Blindspot);
+- signature-database updates from this public GitHub repository (signed; can be turned off);
+- the self-updater in the GitHub build (checks this repository's releases);
+- OpenStreetMap, only when you choose to submit a camera, item by item, after a preview.
+
+## Sharing
+
+Off by default. When you turn it on, you can submit confirmed fixed cameras to OpenStreetMap, and share mobile
+sightings with friends as a file or QR code. There is no live crowd-sourced sighting server, by design.
+
+## Other apps
+
+Blindspot (signed with the same key) can read your active pins and live alerts through a signature-protected
+channel on the phone, so it can show them and route around them. No other app can.

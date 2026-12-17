@@ -1,0 +1,113 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+    id("io.github.takahirom.roborazzi")
+}
+
+// Set by CI from the release tag (v1.2.3 -> 1.2.3, code 10203).
+val appVersion = System.getenv("GHOSTKIT_VERSION") ?: "0.1.0"
+val appVersionCode = (System.getenv("GHOSTKIT_VERSION_CODE") ?: "1").toInt()
+// The release key comes from the environment (the same key as Blindspot, PLAN §4); without it, the debug key.
+val keystore = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }
+
+android {
+    namespace = "dev.nullsect0r.ghostkit"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "dev.nullsect0r.ghostkit"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = appVersionCode
+        versionName = appVersion
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "REPO", "\"0xnullsect0r/ghost-kit\"")
+        buildConfigField("String", "SITE", "\"https://ghostkit.aricummings.com\"")
+    }
+
+    // Where the app is installed from (PLAN §1, same as Blindspot):
+    //   github: the APK on GitHub releases, with the in-app self-updater. No Google libraries at all (CI checks).
+    //   play:   the Google Play bundle. Google libraries only where the plan allows them (Wear Data Layer).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") { dimension = "store"; buildConfigField("String", "STORE", "\"github\"") }
+        create("play") { dimension = "store"; buildConfigField("String", "STORE", "\"play\"") }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+    }
+
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (keystore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }
+
+    packaging {
+        resources.excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Screenshot tests of the designed states (PLAN §10), JVM-only (Robolectric). Recorded PNGs are committed here:
+//   record: ./gradlew :app:recordRoborazziGithubDebug    verify: ./gradlew :app:verifyRoborazziGithubDebug
+roborazzi { outputDir.set(layout.projectDirectory.dir("src/test/screenshots")) }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+dependencies {
+    implementation(project(":core"))
+    implementation(project(":scan"))
+    implementation(project(":data"))
+    implementation(project(":guides"))
+    val bom = platform("androidx.compose:compose-bom:2025.12.00")
+    implementation(bom)
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.12.4")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    implementation("androidx.navigation:navigation-compose:2.9.5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation(kotlin("test"))
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    val roborazzi = "1.82.0"
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:$roborazzi")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:$roborazzi")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-accessibility-check:$roborazzi")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

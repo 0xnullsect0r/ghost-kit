@@ -1,0 +1,48 @@
+name: New signature
+description: Propose a way to recognise a kind of device (tracker, police gear, drone, camera, ...)
+labels: [signature]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every signature needs a **public source**. No full MAC addresses, no locations, nothing that identifies a person.
+        Never copy from closed-source detector apps (see CONTRIBUTING.md, clean-room rule).
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [tracker, police, drone, camera, alpr, audio_sensor, radar, other]
+    validations: { required: true }
+  - type: input
+    id: vendor
+    attributes: { label: Vendor / device, placeholder: "e.g. Axon Body 4" }
+    validations: { required: true }
+  - type: dropdown
+    id: radio
+    attributes:
+      label: Radio
+      options: [ble, wifi, btc, rid, esp32]
+    validations: { required: true }
+  - type: textarea
+    id: match
+    attributes:
+      label: What to match
+      description: OUI prefix, BLE name pattern, service UUID, company ID + payload, SSID pattern, Wi-Fi IE ...
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source URL, description: "IEEE OUI record, FCC ID filing, vendor manual, published research, ..." }
+    validations: { required: true }
+  - type: textarea
+    id: capture
+    attributes:
+      label: Field capture (optional)
+      description: Paste the JSON snippet exported from Ghost Kit (MACs are already cut to the OUI, no location).
+      render: json
+  - type: checkboxes
+    id: cleanroom
+    attributes:
+      label: Clean room
+      options:
+        - label: This did not come from a closed-source detector app's code or data.
+          required: true

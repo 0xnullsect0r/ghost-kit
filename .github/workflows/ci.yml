@@ -1,0 +1,50 @@
+# Every push and pull request: guards, core + app tests, screenshots, both flavours built, no-GMS check.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the clean-room guard checks the whole history
+      - name: Clean-room path guard (no APK/DEX/AAB, nothing under re/, ever)
+        run: scripts/check-clean-room.sh
+      - name: Style guard (colours, fonts, radii only in ui/theme; tokens match the brand)
+        run: scripts/check-style.sh
+
+  android:
+    runs-on: ubuntu-latest
+    needs: guards
+    defaults: { run: { working-directory: apps/android } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Robolectric's Android jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('apps/android/app/build.gradle.kts') }}
+          restore-keys: robolectric-
+      - run: ./gradlew --no-daemon --console=plain :core:test :scan:testDebugUnitTest :data:testDebugUnitTest :guides:testDebugUnitTest :app:testGithubDebugUnitTest :app:lintGithubDebug
+      - name: Screenshot tests of the designed states (Roborazzi; PNGs in app/src/test/screenshots)
+        run: ./gradlew --no-daemon --console=plain :app:verifyRoborazziGithubDebug
+      - run: ./gradlew --no-daemon --console=plain :app:assembleGithubRelease :app:bundlePlayRelease
+      - name: No-GMS guard (github flavour)
+        working-directory: .
+        run: scripts/check-no-gms.sh apps/android/app/build/outputs/apk/github/release/*.apk
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: test-reports
+          path: |
+            apps/android/**/build/reports/tests/
+            apps/android/app/build/outputs/roborazzi/
+          if-no-files-found: ignore

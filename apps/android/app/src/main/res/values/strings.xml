@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ghost Kit</string>
+    <string name="tagline">See what\'s watching. Stay a ghost.</string>
+    <string name="tab_detector">Detector</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_guides">Guides</string>
+    <string name="home_status">Early build</string>
+    <string name="home_detector_body">Passive Wi-Fi and Bluetooth scanning for trackers, police gear, drones and surveillance hardware. Not scanning yet in this build.</string>
+    <string name="home_map_body">Your detections, expiring pins and the camera map. Coming in a later build.</string>
+    <string name="home_guides_body">Five layers of checklists, rated by what really helps. Coming in a later build.</string>
+    <string name="cant_do_title">What a phone can\'t see</string>
+    <string name="cant_do_body">Wi-Fi probe requests (Flock\'s main signal now), radar and lidar, cell-site simulators, cameras that don\'t radiate. Detection is evidence, not proof.</string>
+</resources>

@@ -1,0 +1,34 @@
+# Clean-room research inputs and outputs (PLAN §2): never tracked, never pushed.
+# Everything under re/ stays on the maintainer's machine. CI fails if anything there is tracked.
+re/
+*.apk
+*.aab
+*.dex
+*.apks
+*.xapk
+
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.keystore
+*.jks
+keystore.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets never live in the tree
+.env
+*.env
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+.DS_Store
