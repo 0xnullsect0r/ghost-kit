@@ -67,6 +67,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/cache@v4
-        with: { path: ~/.platformio, key: pio-${{ hashFiles('firmware/ghostsensor/platformio.ini') }} }
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/ghostsensor/platformio.ini') }}
       - name: ghostsensor builds for both boards
         run: pip install platformio && pio run -e xiao_esp32s3 -e esp32dev
