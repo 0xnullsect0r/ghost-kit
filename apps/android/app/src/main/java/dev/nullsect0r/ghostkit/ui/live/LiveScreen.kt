@@ -76,6 +76,7 @@ data class LiveActions(
     val watch: (LiveDevice, WatchlistEntry.Action) -> Unit = { _, _ -> },
     val mark: (LiveDevice, Boolean) -> Unit = { _, _ -> },
     val sweep: (Category) -> Unit = {},
+    val update: () -> Unit = {},
 )
 
 /**
@@ -84,7 +85,7 @@ data class LiveActions(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier) {
+fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier, updateText: String? = null) {
     var filter by rememberSaveable { mutableStateOf<Category?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
     val devices = state.devices.filter { filter == null || it.latest.category == filter }
@@ -99,6 +100,7 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
                 Text(stringResource(R.string.live_auto_drive), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(top = Tokens.space2))
             }
             Spacer(Modifier.height(Tokens.space2))
+            updateText?.let { Banner(it, Icons.Outlined.Sensors, action = stringResource(R.string.update_install), onAction = actions.update); Spacer(Modifier.height(Tokens.space2)) }
             when {
                 paused -> Banner(stringResource(R.string.live_paused), Icons.Outlined.PauseCircle, action = stringResource(R.string.action_resume), onAction = actions.resume)
                 else -> state.problems.entries.firstOrNull()?.let { (radio, why) ->

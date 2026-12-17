@@ -21,6 +21,8 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = appVersionCode
+        // Phones (arm64, older arm) and the x86_64 emulator; 32-bit x86 has no Android 10+ phones worth shipping for.
+        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "REPO", "\"0xnullsect0r/ghost-kit\"")
@@ -34,6 +36,8 @@ android {
     productFlavors {
         create("github") { dimension = "store"; buildConfigField("String", "STORE", "\"github\"") }
         create("play") { dimension = "store"; buildConfigField("String", "STORE", "\"play\"") }
+        // F-Droid builds from source and updates the app itself: no self-updater, no install permission, no Google.
+        create("fdroid") { dimension = "store"; buildConfigField("String", "STORE", "\"fdroid\"") }
     }
 
     buildFeatures {
@@ -63,6 +67,16 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keystore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }
+
+    // GitHub releases: one APK per ABI plus a universal one (MapLibre and SQLCipher are native); Play splits by itself.
+    splits {
+        abi {
+            isEnable = gradle.startParameter.taskNames.let { t -> t.any { it.contains("Github", true) && it.contains("Release", true) } && t.none { it.contains("bundle", true) } }
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
         }
     }
 

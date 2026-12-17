@@ -88,6 +88,9 @@ class MainActivity : ComponentActivity() {
                     var guidePage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<GuidePage>(GuidePage.Home) }
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+                    LaunchedEffect(Unit) { StoreUpdates.onLaunch(this@MainActivity) }
+                    val upd by StoreUpdates.state.collectAsStateWithLifecycle()
+                    val updText = updateText(upd)
                     sweep?.let { k ->
                         androidx.activity.compose.BackHandler { sweep = null }
                         SweepScreen(k, live, now, onBack = { sweep = null })
@@ -109,7 +112,8 @@ class MainActivity : ComponentActivity() {
                                     val m = g.recent[d.key]
                                     g.scope.launch { g.memory.mark(d.latest, m?.at ?: g.scanner.location.here, real, m?.pinId) }
                                 },
-                            ), m)
+                                update = { g.scope.launch { StoreUpdates.install(this@MainActivity) } },
+                            ), m, updateText = updText?.takeIf { it.second }?.first)
                         },
                         map = { m ->
                             val pins by g.memory.pins.collectAsStateWithLifecycle()
@@ -168,7 +172,8 @@ class MainActivity : ComponentActivity() {
                                 bonded = ::bonded,
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },
-                            ), m, watch, spots.values.toList(), pins.size)
+                                checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
+                            ), m, watch, spots.values.toList(), pins.size, updText?.first)
                         },
                     )
                 }
@@ -204,6 +209,9 @@ class MainActivity : ComponentActivity() {
         }
         if (why == "permission") permissions.launch(Permissions.needed()) else runCatching { startActivity(i) }
     }
+
+    /** The update state as (text, offer an install button). Play/F-Droid builds always have nothing to say. */
+    private fun updateText(s: Any): Pair<String, Boolean>? = updateTextFor(this, s)
 
     /** Hand-off to Blindspot (PLAN §4): a geo: intent to its own package, asking it to avoid Ghost Kit's pins. */
     private fun routeAround(p: dev.nullsect0r.blindspot.core.geo.LatLon, label: String) {

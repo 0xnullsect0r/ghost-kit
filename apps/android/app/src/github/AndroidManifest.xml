@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitHub APK only: the in-app self-updater (docs/spec/updates.md). Play and F-Droid builds have neither. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application>
+        <receiver android:name=".UpdateInstallReceiver" android:exported="false" />
+    </application>
+</manifest>

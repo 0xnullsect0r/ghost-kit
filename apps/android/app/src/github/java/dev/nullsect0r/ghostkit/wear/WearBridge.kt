@@ -4,7 +4,7 @@ import android.content.Context
 import dev.nullsect0r.ghostkit.core.detect.Classification
 
 /**
- * GitHub build: no Google Play services, so no Wearable Data Layer. Alerts reach a watch as bridged notifications
+ * GitHub and F-Droid builds: no Google Play services, so no Wearable Data Layer. Alerts reach a watch as bridged notifications
  * (with their Real / False actions and their per-kind vibration patterns); there is no tile data.
  */
 object WearBridge {

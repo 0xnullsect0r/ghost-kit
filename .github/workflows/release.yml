@@ -1,0 +1,114 @@
+# Push a v* tag -> test, build the signed APKs (github flavour, self-updating; one per ABI plus a universal one),
+# the Play bundles (phone and watch), R8 mappings, and cut a GitHub Release with SHA256SUMS (docs/spec/updates.md).
+# Signed with Blindspot's release key from repository secrets (never written outside the runner's temp dir).
+# The Play upload runs only once PLAY_SERVICE_ACCOUNT_JSON is set and the app exists in the Play Console.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive, fetch-depth: 0 }
+      - name: Guards
+        run: scripts/check-clean-room.sh && scripts/check-style.sh
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml && python scripts/build-signatures.py --check && python scripts/build-guides.py --check
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests
+        working-directory: apps/android
+        run: ./gradlew --no-daemon --console=plain :core:test :data:testDebugUnitTest :guides:testDebugUnitTest :app:testGithubDebugUnitTest
+      - name: Build signed APKs and bundles
+        working-directory: apps/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          base="${v%%-*}"
+          IFS=. read -r ma mi pa <<<"$base"
+          export GHOSTKIT_VERSION="$v"
+          export GHOSTKIT_VERSION_CODE=$((ma * 10000 + mi * 100 + pa))
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::No release key in secrets; the APK is debug-signed and can't update an installed release."
+          fi
+          ./gradlew --no-daemon --console=plain :app:assembleGithubRelease
+          ./gradlew --no-daemon --console=plain :app:assembleFdroidRelease :app:bundlePlayRelease :wear:bundleRelease :wear:assembleRelease
+          rm -f "$RUNNER_TEMP/release.jks"
+          d="$GITHUB_WORKSPACE/dist"; mkdir -p "$d"
+          # The self-updater looks for exactly GhostKit-<version>.apk: keep the name.
+          cp app/build/outputs/apk/github/release/app-github-universal-release.apk "$d/GhostKit-$v.apk"
+          for abi in arm64-v8a armeabi-v7a x86_64; do cp app/build/outputs/apk/github/release/app-github-$abi-release.apk "$d/GhostKit-$v-$abi.apk"; done
+          cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "$d/GhostKit-$v-fdroid.apk"
+          "$GITHUB_WORKSPACE/scripts/check-no-gms.sh" "$d"/GhostKit-*.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "$d/GhostKit-$v-play.aab"
+          cp wear/build/outputs/bundle/release/wear-release.aab "$d/GhostKit-$v-wear.aab"
+          cp wear/build/outputs/apk/release/wear-release.apk "$d/GhostKit-$v-wear.apk"
+          (cd app/build/outputs/mapping && zip -q -r "$d/GhostKit-$v-mapping.zip" playRelease/mapping.txt githubRelease/mapping.txt fdroidRelease/mapping.txt)
+          (cd "$d" && sha256sum -- * > SHA256SUMS)
+          ls -la "$d"
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/, if-no-files-found: error }
+
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check whether to upload
+        id: gate
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::notice title=Google Play upload skipped::PLAY_SERVICE_ACCOUNT_JSON isn't set (the app must exist in the Play Console first)."
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "::notice title=Google Play upload skipped::pre-release tag"
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.upload == 'true'
+        with: { name: dist, path: dist }
+      - name: Upload phone and watch bundles to Google Play (closed track "alpha")
+        if: steps.gate.outputs.upload == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.nullsect0r.ghostkit
+          releaseFiles: dist/GhostKit-*-play.aab,dist/GhostKit-*-wear.aab
+          releaseName: ${{ github.ref_name }}
+          track: alpha
+          status: completed
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -66,12 +66,14 @@ data class SettingsActions(
     val bonded: () -> List<BondedDevice> = { emptyList() },
     val requestBackgroundLocation: () -> Unit = {},
     val openSource: () -> Unit = {},
+    val checkUpdates: () -> Unit = {},
 )
 
 @Composable
 fun SettingsScreen(
     s: Settings, hasBackgroundLocation: Boolean, version: String, actions: SettingsActions, modifier: Modifier = Modifier,
     watchlist: List<WatchlistEntry> = emptyList(), spots: List<LearnedSpot> = emptyList(), pins: Int = 0,
+    updateStatus: String? = null,
 ) {
     var pickCar by remember { mutableStateOf(false) }
     var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
@@ -168,6 +170,7 @@ fun SettingsScreen(
         Rule()
         LabelRule(stringResource(R.string.set_about), Modifier.padding(horizontal = Tokens.space3))
         ListRow(stringResource(R.string.about_version, version), subtitle = stringResource(R.string.about_body), onClick = actions.openSource)
+        ListRow(stringResource(R.string.update_check), subtitle = updateStatus, onClick = actions.checkUpdates)
     }
     passFor?.let { which ->
         PassphraseDialog(confirm = which == "export", onDone = { p -> passFor = null; if (which == "export") actions.exportBackup(p) else actions.importBackup(p) }, onCancel = { passFor = null })
