@@ -16,7 +16,7 @@ Ghost Kit is an open-source Android privacy kit. It is three things in one app:
 
 No account, no analytics, no crash reporting, no server. Everything stays on your phone, encrypted.
 
-> Status: early development. See [`docs/status.md`](docs/status.md) and the plan in [`PLAN.md`](PLAN.md).
+> Status: first releases, not yet field-tested. See [`docs/status.md`](docs/status.md) and the plan in [`PLAN.md`](PLAN.md).
 
 ## What a phone can and can't see
 
@@ -45,7 +45,9 @@ A phone **cannot**:
 
 ## Install
 
-Not released yet. Builds will be on GitHub releases (with an in-app updater), Google Play and F-Droid.
+Download the APK from [GitHub releases](https://github.com/0xnullsect0r/ghost-kit/releases) (`GhostKit-<version>.apk`; it
+updates itself) or [ghostkit.aricummings.com](https://ghostkit.aricummings.com). Google Play (closed test) and F-Droid
+are on the way.
 
 **With Blindspot:** install Ghost Kit first, then Blindspot (or update or reinstall Blindspot after installing Ghost
 Kit). Android only grants the on-phone link between the two apps (pins, alerts, Drive mode) to an app installed after
