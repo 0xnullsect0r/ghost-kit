@@ -1,0 +1,198 @@
+package dev.nullsect0r.ghostkit.ui.map
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import dev.nullsect0r.blindspot.core.geo.LatLon
+import dev.nullsect0r.blindspot.core.model.Camera
+import dev.nullsect0r.ghostkit.R
+import dev.nullsect0r.ghostkit.core.memory.LearnedSpot
+import dev.nullsect0r.ghostkit.core.memory.Pin
+import dev.nullsect0r.ghostkit.core.memory.PinKind
+import dev.nullsect0r.ghostkit.core.memory.SpotOrigin
+import dev.nullsect0r.ghostkit.core.memory.SpotState
+import dev.nullsect0r.ghostkit.packs.RegionInfo
+import dev.nullsect0r.ghostkit.ui.label
+import dev.nullsect0r.ghostkit.ui.theme.ButtonKind
+import dev.nullsect0r.ghostkit.ui.theme.Chip
+import dev.nullsect0r.ghostkit.ui.theme.GkButton
+import dev.nullsect0r.ghostkit.ui.theme.GkIconButton
+import dev.nullsect0r.ghostkit.ui.theme.LabelRule
+import dev.nullsect0r.ghostkit.ui.theme.ListRow
+import dev.nullsect0r.ghostkit.ui.theme.Rule
+import dev.nullsect0r.ghostkit.ui.theme.StateView
+import dev.nullsect0r.ghostkit.ui.theme.Tokens
+import dev.nullsect0r.ghostkit.ui.theme.Type
+import java.text.DateFormat
+import java.util.Date
+import kotlin.math.ceil
+
+data class MapActions(
+    val download: (RegionInfo) -> Unit = {},
+    val cancel: (RegionInfo) -> Unit = {},
+    val delete: (RegionInfo) -> Unit = {},
+    val markPin: (Pin, Boolean) -> Unit = { _, _ -> },
+    val deletePin: (Pin) -> Unit = {},
+    val routeAround: (LatLon, String) -> Unit = { _, _ -> },
+    val undoSpot: (LearnedSpot) -> Unit = {},
+)
+
+/** The map tab (PLAN §5.2). With no pack it offers the state you're in (and the others); layers are chips. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MapScreen(
+    layers: MapLayers,
+    regions: List<RegionInfo>,
+    installed: Set<String>,
+    progress: Map<String, Float>,
+    here: RegionInfo?,
+    nowMs: Long,
+    actions: MapActions,
+    modifier: Modifier = Modifier,
+    blindspotInstalled: Boolean = false,
+    startAt: LatLon? = null,
+) {
+    var cams by rememberSaveable { mutableStateOf(true) }
+    var pinsOn by rememberSaveable { mutableStateOf(true) }
+    var spotsOn by rememberSaveable { mutableStateOf(true) }
+    var packs by rememberSaveable { mutableStateOf(false) }
+    // First view: you, or the first state on the phone.
+    var move by remember { mutableStateOf((layers.me ?: startAt)?.let { MapMoveTo(it, if (layers.me != null) 14.0 else 11.0) }) }
+    var sel by remember { mutableStateOf<Any?>(null) }
+    Box(modifier.fillMaxSize().background(Tokens.ink)) {
+        if (installed.isEmpty() && !packs) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                StateView(Icons.Outlined.Download, stringResource(R.string.map_no_pack_title), stringResource(R.string.map_no_pack_body),
+                    action = here?.let { stringResource(R.string.map_get_state, it.name) }, onAction = here?.let { r -> { actions.download(r) } },
+                    secondary = stringResource(R.string.map_pick_state), onSecondary = { packs = true })
+                progress.forEach { (id, f) -> Text(stringResource(R.string.map_downloading, regions.firstOrNull { it.id == id }?.name ?: id, (f * 100).toInt()),
+                    style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space4)) }
+            }
+        } else if (packs) {
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(Tokens.space3), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.map_states), style = Type.h2, color = Tokens.bone, modifier = Modifier.weight(1f).semantics { heading() })
+                    GkButton(stringResource(R.string.action_done), { packs = false }, kind = ButtonKind.GHOST, dense = true)
+                }
+                Text(stringResource(R.string.map_states_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(regions, key = { it.id }) { r ->
+                        val p = progress[r.id]
+                        ListRow(r.name, subtitle = when {
+                            p != null -> stringResource(R.string.map_downloading, r.name, (p * 100).toInt())
+                            r.id in installed -> stringResource(R.string.map_installed)
+                            else -> null
+                        }) {
+                            when {
+                                p != null -> GkButton(stringResource(R.string.action_cancel), { actions.cancel(r) }, kind = ButtonKind.GHOST, dense = true)
+                                r.id in installed -> GkButton(stringResource(R.string.action_remove), { actions.delete(r) }, kind = ButtonKind.GHOST, dense = true)
+                                else -> GkButton(stringResource(R.string.action_get), { actions.download(r) }, kind = ButtonKind.GHOST, dense = true)
+                            }
+                        }
+                        Rule()
+                    }
+                }
+            }
+        } else {
+            GkMap(layers.copy(showCameras = cams, showPins = pinsOn, showSpots = spotsOn), move, nowMs, Modifier.fillMaxSize(),
+                onPin = { sel = it }, onCamera = { sel = it }, onSpot = { sel = it })
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+                Chip(pluralStringResource(R.plurals.map_layer_cameras, layers.cameras.size, layers.cameras.size), color = if (cams) Tokens.accentBright else Tokens.label, onClick = { cams = !cams })
+                Chip(pluralStringResource(R.plurals.map_layer_pins, layers.pins.size, layers.pins.size), color = if (pinsOn) Tokens.accentBright else Tokens.label, onClick = { pinsOn = !pinsOn })
+                Chip(stringResource(R.string.map_layer_spots), color = if (spotsOn) Tokens.accentBright else Tokens.label, onClick = { spotsOn = !spotsOn })
+                Chip(stringResource(R.string.map_states), onClick = { packs = true })
+            }
+            layers.me?.let { me ->
+                GkIconButton(Icons.Outlined.MyLocation, stringResource(R.string.map_my_location), { move = MapMoveTo(me, 15.0) },
+                    Modifier.align(Alignment.BottomEnd).padding(Tokens.space3))
+            }
+        }
+    }
+    val s = sel
+    if (s != null) {
+        ModalBottomSheet(onDismissRequest = { sel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = Tokens.ink2, shape = RectangleShape) {
+            Column(Modifier.fillMaxWidth().padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+                when (s) {
+                    is Pin -> PinSheet(s, nowMs, blindspotInstalled, actions) { sel = null }
+                    is Camera -> CameraSheet(s, blindspotInstalled, actions) { sel = null }
+                    is LearnedSpot -> SpotSheet(s, actions) { sel = null }
+                }
+                Spacer(Modifier.height(Tokens.space4))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, close: () -> Unit) {
+    val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+    Text(stringResource(p.category.label()).uppercase(), style = Type.label, color = Tokens.label)
+    Text(p.vendor.ifEmpty { stringResource(p.category.label()) }, style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
+    Text(pluralStringResource(R.plurals.pin_count, p.detectionCount, p.detectionCount, df.format(Date(p.firstSeen)), df.format(Date(p.lastSeen))), style = Type.body, color = Tokens.bone)
+    Text(when {
+        p.expiresAt == null -> stringResource(R.string.pin_permanent)
+        else -> pluralStringResource(R.plurals.pin_expires, ceil((p.expiresAt!! - nowMs) / 86_400_000.0).toInt().coerceAtLeast(0), ceil((p.expiresAt!! - nowMs) / 86_400_000.0).toInt().coerceAtLeast(0))
+    }, style = Type.small, color = Tokens.paper)
+    if (p.kind == PinKind.MOBILE) Text(stringResource(R.string.pin_mobile_note), style = Type.small, color = Tokens.label)
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+        GkButton(stringResource(R.string.mark_real), { a.markPin(p, true); close() }, Modifier.weight(1f), dense = true)
+        GkButton(stringResource(R.string.mark_false), { a.markPin(p, false); close() }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
+    }
+    GkButton(stringResource(if (blindspot) R.string.route_around else R.string.get_blindspot), { a.routeAround(p.pos, p.vendor); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+    GkButton(stringResource(R.string.pin_delete), { a.deletePin(p); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.DANGER)
+}
+
+@Composable
+private fun CameraSheet(c: Camera, blindspot: Boolean, a: MapActions, close: () -> Unit) {
+    Text(stringResource(R.string.cat_alpr).uppercase(), style = Type.label, color = Tokens.label)
+    Text(c.brand ?: stringResource(R.string.camera_unknown_brand), style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
+    c.operator?.let { Text(stringResource(R.string.camera_operator, it), style = Type.body, color = Tokens.bone) }
+    Text(stringResource(R.string.camera_source, c.sources.joinToString(", ") { it.wire }), style = Type.small, color = Tokens.paper)
+    GkButton(stringResource(if (blindspot) R.string.route_around else R.string.get_blindspot), { a.routeAround(c.pos, c.brand ?: ""); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+}
+
+@Composable
+private fun SpotSheet(s: LearnedSpot, a: MapActions, close: () -> Unit) {
+    Text(stringResource(R.string.set_spots).uppercase(), style = Type.label, color = Tokens.label)
+    Text(s.label.ifEmpty { s.signalKey }, style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
+    Text(when {
+        s.state == SpotState.CONFIRMED -> stringResource(R.string.spot_real)
+        s.origin == SpotOrigin.AUTO -> pluralStringResource(R.plurals.spot_auto_muted, s.mutedCount, s.mutedCount)
+        else -> pluralStringResource(R.plurals.spot_muted, s.mutedCount, s.mutedCount)
+    }, style = Type.body, color = Tokens.paper)
+    if (s.state == SpotState.MUTED) GkButton(stringResource(R.string.action_undo), { a.undoSpot(s); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+}
+

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Radio permissions come from the scan module. Here: the background service and its notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -14,7 +15,12 @@
     <!-- Optional, asked separately and only for car auto-Drive after a reboot (Settings explains it). -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- No INTERNET permission until a feature needs it (maps, updates): Ghost Kit sends nothing anywhere. -->
+    <!-- Only for the map packs (and later the updater); PRIVACY.md lists every request. Never the location. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <!-- To know whether Blindspot is installed (route hand-off). -->
+    <queries><package android:name="dev.nullsect0r.blindspot" /></queries>
 
     <application
         android:name=".App"
@@ -48,6 +54,8 @@
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
             </intent-filter>
         </receiver>
+        <!-- WorkManager's foreground service type for map downloads -->
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" tools:node="merge" />
         <receiver android:name=".service.MarkReceiver" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"

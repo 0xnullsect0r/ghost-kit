@@ -38,6 +38,10 @@ import dev.nullsect0r.ghostkit.data.Db
 import dev.nullsect0r.ghostkit.data.DbKey
 import dev.nullsect0r.ghostkit.data.Gkx
 import dev.nullsect0r.ghostkit.data.PinFeed
+import dev.nullsect0r.ghostkit.packs.PackWorker
+import dev.nullsect0r.ghostkit.ui.map.MapActions
+import dev.nullsect0r.ghostkit.ui.map.MapLayers
+import dev.nullsect0r.ghostkit.ui.map.MapScreen
 
 class MainActivity : ComponentActivity() {
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -95,7 +99,29 @@ class MainActivity : ComponentActivity() {
                                 },
                             ), m)
                         },
-                        map = { m -> ComingSoon(R.string.tab_map, R.string.home_map_body, m) },
+                        map = { m ->
+                            val pins by g.memory.pins.collectAsStateWithLifecycle()
+                            val spots by g.memory.spots.collectAsStateWithLifecycle()
+                            val cams by g.cameras.collectAsStateWithLifecycle()
+                            val installed by g.packs.installed.collectAsStateWithLifecycle()
+                            val progress by g.packProgress.collectAsStateWithLifecycle()
+                            val here = g.scanner.location.here
+                            MapScreen(
+                                MapLayers(g.packs.basemaps, cams, pins.values.toList(), spots.values.toList(), here),
+                                g.packs.bundledRegions, installed.map { it.region }.toSet(), progress,
+                                here?.let { g.packs.regionAt(it) }, now,
+                                MapActions(
+                                    download = { r -> g.packProgress.value = g.packProgress.value + (r.id to 0f); PackWorker.start(this, r.id) },
+                                    cancel = { r -> PackWorker.cancel(this, r.id); g.packProgress.value = g.packProgress.value - r.id },
+                                    delete = { r -> g.packs.delete(r.id); g.reloadCameras() },
+                                    markPin = { p, real -> g.scope.launch { g.memory.markPin(p, real) } },
+                                    deletePin = { p -> g.scope.launch { g.memory.removePin(p.id) } },
+                                    routeAround = ::routeAround,
+                                    undoSpot = { sp -> g.scope.launch { g.memory.undoSpot(sp.id) } },
+                                ), m, blindspotInstalled = Blindspot.installed(this),
+                                startAt = installed.firstOrNull()?.box?.let { b -> dev.nullsect0r.blindspot.core.geo.LatLon((b.south + b.north) / 2, (b.west + b.east) / 2) },
+                            )
+                        },
                         guides = { m -> ComingSoon(R.string.tab_guides, R.string.home_guides_body, m) },
                         settings = { m ->
                             val watch by g.memory.watchlist.collectAsStateWithLifecycle()
@@ -148,6 +174,12 @@ class MainActivity : ComponentActivity() {
             else -> Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
         }
         if (why == "permission") permissions.launch(Permissions.needed()) else runCatching { startActivity(i) }
+    }
+
+    /** Hand-off to Blindspot (PLAN §4): a geo: intent to its own package, asking it to avoid Ghost Kit's pins. */
+    private fun routeAround(p: dev.nullsect0r.blindspot.core.geo.LatLon, label: String) {
+        if (!Blindspot.installed(this)) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Blindspot.SITE))); return }
+        runCatching { startActivity(Blindspot.routeIntent(p, label)) }
     }
 
     private fun toast(msg: String) = runOnUiThread { android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }

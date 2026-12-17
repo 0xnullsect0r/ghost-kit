@@ -84,6 +84,11 @@ class StatesScreenshotTest {
         )
     }
 
+    @Test fun mapNoPack() = shot("map-no-pack") {
+        val dc = dev.nullsect0r.ghostkit.packs.RegionInfo("district-of-columbia", "District of Columbia", listOf(-77.12, 38.79, -76.9, 39.0))
+        dev.nullsect0r.ghostkit.ui.map.MapScreen(dev.nullsect0r.ghostkit.ui.map.MapLayers(), listOf(dc), emptySet(), emptyMap(), dc, now, dev.nullsect0r.ghostkit.ui.map.MapActions())
+    }
+
     @Test fun onboarding() = shot("onboarding") { Onboarding({}, {}) }
 
     @Config(qualifiers = PHONE_TALL)

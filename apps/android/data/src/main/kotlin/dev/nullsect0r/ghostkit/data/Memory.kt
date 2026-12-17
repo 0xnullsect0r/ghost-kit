@@ -137,6 +137,15 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
 
     suspend fun markDetection(id: Long, real: Boolean) = lock.withLock { dao.mark(id, if (real) "real" else "false") }
 
+    /** Real / False on a map pin (no live advert): Real confirms a fixed pin; False removes it and mutes its signals there. */
+    suspend fun markPin(p: Pin, real: Boolean) = lock.withLock {
+        val now = clock()
+        val pin = _pins.value[p.id] ?: return@withLock
+        if (real) { savePin(PinRules.confirm(pin)); return@withLock }
+        for (key in pin.signatureIds) saveSpot(SpotRules.markFalse(_spots.value.values, key, pin.category, pin.vendor, pin.pos, now))
+        deletePin(pin.id)
+    }
+
     suspend fun undoSpot(id: String) = lock.withLock { _spots.value[id]?.let { saveSpot(SpotRules.undo(it)) } }
     suspend fun removeSpot(id: String) = lock.withLock { dao.deleteSpot(id); _spots.value = _spots.value - id }
     suspend fun removePin(id: String) = lock.withLock { deletePin(id) }

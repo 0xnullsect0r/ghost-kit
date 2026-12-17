@@ -31,6 +31,8 @@ class App : Application(), MemoryHolder {
             graph.memory.load()
             graph.memory.retain()
         }
+        graph.reloadCameras()
+        graph.refreshDeltas()
         RetentionWorker.schedule(this)
     }
 }
@@ -56,6 +58,25 @@ class Graph(val app: Application) {
     }
     val notifier by lazy { Notifier(app) }
     val drive = DriveTrigger()
+    val http by lazy { dev.nullsect0r.ghostkit.packs.Http() }
+    val packs by lazy { dev.nullsect0r.ghostkit.packs.PackStore(app) }
+    /** region -> download progress 0..1 */
+    val packProgress = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Float>>(emptyMap())
+    private val _cameras = kotlinx.coroutines.flow.MutableStateFlow<List<dev.nullsect0r.blindspot.core.model.Camera>>(emptyList())
+    /** ALPR cameras from the installed packs (OpenStreetMap / DeFlock via Blindspot's pipeline), merged by the engine. */
+    val cameras: kotlinx.coroutines.flow.StateFlow<List<dev.nullsect0r.blindspot.core.model.Camera>> = _cameras
+
+    fun reloadCameras() { scope.launch { _cameras.value = runCatching { packs.cameras() }.getOrDefault(emptyList()) } }
+
+    /** Fresh camera deltas for installed packs (small files; at most every 6 hours). */
+    fun refreshDeltas() = scope.launch(Dispatchers.IO) {
+        for (m in packs.installed.value) {
+            val f = packs.file(m.region, "delta.json.gz")
+            if (f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 3_600_000) continue
+            runCatching { f.writeBytes(http.get(dev.nullsect0r.ghostkit.packs.PackWorker.BASE + "${m.region}/cameras-${m.region}.delta.json.gz")) }
+        }
+        reloadCameras()
+    }
 
     /** device key -> the latest detection of it, for Real/False (kept 1 hour). */
     val recent = ConcurrentHashMap<String, Marked>()

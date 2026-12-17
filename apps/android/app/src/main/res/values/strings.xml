@@ -170,4 +170,42 @@
     <string name="data_failed_import">Couldn\'t open that backup. Wrong passphrase, or not a Ghost Kit backup.</string>
     <string name="action_remove_for">Remove %1$s</string>
     <string name="action_undo_for">Undo the mute of %1$s</string>
+    <string name="action_done">Done</string>
+    <string name="action_get">Get</string>
+    <string name="channel_downloads">Map downloads</string>
+    <string name="packs_downloading">Downloading the %1$s map</string>
+    <string name="map_no_pack_title">No map yet</string>
+    <string name="map_no_pack_body">Pins and the camera map need a state map: the same offline map Blindspot uses, plus its camera list (OpenStreetMap / DeFlock). Downloaded once, then everything works offline. Your location is never sent.</string>
+    <string name="map_get_state">Get %1$s</string>
+    <string name="map_pick_state">Choose a state</string>
+    <string name="map_states">States</string>
+    <string name="map_states_body">Only the map and the cameras are downloaded (no routing data). Each file is checked against Blindspot\'s signed list.</string>
+    <string name="map_installed">On this phone</string>
+    <string name="map_downloading">%1$s: %2$d%%</string>
+    <plurals name="map_layer_cameras">
+        <item quantity="one">%d camera</item>
+        <item quantity="other">%d cameras</item>
+    </plurals>
+    <plurals name="map_layer_pins">
+        <item quantity="one">%d pin</item>
+        <item quantity="other">%d pins</item>
+    </plurals>
+    <string name="map_layer_spots">Learned spots</string>
+    <string name="map_my_location">Go to my location</string>
+    <plurals name="pin_count">
+        <item quantity="one">Detected %1$d time: %2$s</item>
+        <item quantity="other">Detected %1$d times, %2$s to %3$s</item>
+    </plurals>
+    <string name="pin_permanent">Confirmed: stays on the map until you remove it.</string>
+    <plurals name="pin_expires">
+        <item quantity="one">Disappears in %d day unless it is detected again.</item>
+        <item quantity="other">Disappears in %d days unless it is detected again.</item>
+    </plurals>
+    <string name="pin_mobile_note">A sighting, not a fixed camera: it was here then, it may have moved.</string>
+    <string name="pin_delete">Remove this pin</string>
+    <string name="route_around">Route around with Blindspot</string>
+    <string name="get_blindspot">Get Blindspot to route around it</string>
+    <string name="camera_unknown_brand">ALPR camera</string>
+    <string name="camera_operator">Operated by %1$s</string>
+    <string name="camera_source">Source: %1$s</string>
 </resources>

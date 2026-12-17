@@ -2,6 +2,19 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M5: map (2026-12-17)
+
+- MapLibre Native with Blindspot's dark Protomaps style and bundled glyphs. Ghost Kit downloads only each state's
+  `basemap.pmtiles` and `cameras.geojson.gz` from Blindspot's pack server (Range resume, every file checked against
+  the Ed25519-signed manifest with the same pinned key), plus the hourly camera delta, applied by the engine.
+  Reusing Blindspot's already-downloaded packs comes with the M6 provider.
+- Layers: ALPR cameras (clustered, from the engine), Ghost Kit pins (a lettered square per category, accent for
+  sightings, bone for confirmed fixed gear, fading in their last 2 days), learned spots (150 m rings: grey dashed
+  muted, accent confirmed), you. Tap a pin for its history, expiry, Real / False, remove and "Route around with
+  Blindspot" (a `geo:` hand-off to Blindspot's package, or "Get Blindspot" when it isn't installed).
+- `docs/spec/pin-feed.md`. Checked on the emulator with the District of Columbia pack (471 cameras) and an injected
+  body-camera detection; the R8 release build runs and has no Google classes.
+
 ## M4: data, learned spots, pins, privacy (2026-12-17)
 
 - `data`: Room on SQLCipher, the 32-byte key wrapped by an AES-GCM Android Keystore key (checked on the emulator: the

@@ -101,6 +101,11 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.lifecycle:lifecycle-service:2.9.4")
     implementation("androidx.work:work-runtime-ktx:2.10.5")
+    // MapLibre Native (BSD-2): the offline map from Blindspot's PMTiles packs. No Google services.
+    implementation("org.maplibre.gl:android-sdk:13.8.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Pack manifest signatures (Ed25519), as Blindspot verifies them.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     testImplementation("junit:junit:4.13.2")
