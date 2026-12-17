@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit
  */
 object Updater {
     private const val LATEST = "https://api.github.com/repos/0xnullsect0r/ghost-kit/releases/latest"
+    private const val WEB_LATEST = "https://github.com/0xnullsect0r/ghost-kit/releases/latest"
     private const val TAG = "Updater"
 
     data class Release(val tag: String, val notes: String, val apkUrl: String, val apkName: String, val size: Long, val sumsUrl: String?) {
@@ -80,6 +81,9 @@ object Updater {
 
     private suspend fun latest(): Release? = withContext(Dispatchers.IO) {
         http.newCall(get(LATEST, json = true)).execute().use { resp ->
+            // GitHub's API allows 60 unauthenticated requests an hour per address (shared by everyone behind a NAT):
+            // when it says no, read the latest tag from the website's redirect instead and use the fixed asset names.
+            if (resp.code == 403 || resp.code == 429) return@withContext latestFromRedirect()
             if (!resp.isSuccessful) throw IOException("GitHub answered ${resp.code}")
             val j = JSONObject(resp.body!!.string())
             val tag = j.optString("tag_name")
@@ -101,6 +105,15 @@ object Updater {
                 sumsUrl = byName["SHA256SUMS"]?.getString("browser_download_url"),
             )
         }
+    }
+
+    private fun latestFromRedirect(): Release? {
+        val noRedirect = http.newBuilder().followRedirects(false).build()
+        val loc = noRedirect.newCall(get(WEB_LATEST)).execute().use { it.header("Location") } ?: throw IOException("GitHub gave no latest release")
+        val tag = loc.substringAfterLast("/tag/", "").takeIf { it.isNotEmpty() } ?: return null
+        val v = tag.removePrefix("v")
+        val base = "https://github.com/0xnullsect0r/ghost-kit/releases/download/$tag/"
+        return Release(tag, "", base + "GhostKit-$v.apk", "GhostKit-$v.apk", 0, base + "SHA256SUMS")
     }
 
     /** Release notes as plain text, without GitHub's "Full Changelog" link and markdown marks. */
