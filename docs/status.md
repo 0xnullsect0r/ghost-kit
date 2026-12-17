@@ -2,6 +2,19 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M2: signatures and classifier (2026-12-17)
+
+- `signatures/signatures.yaml`: 49 sourced signatures across every category: trackers (AirTag and Find My,
+  Google Find Hub, DULT, Tile, SmartTag, Chipolo, Pebblebee), police gear (Axon, WatchGuard Video, Digital Ally,
+  BodyWorn, fleet routers, Motorola radios), audio sensors (Raven, ShotSpotter), ALPR (Flock, Genetec), drones
+  (Remote ID over Bluetooth and Wi-Fi, DJI) and consumer cameras. The research repo's seed is ported in full.
+- `scripts/build-signatures.py` validates the schema, sources, value formats and regex safety and builds the JSON;
+  CI runs it and its tests. Spec: `docs/spec/signatures.md`.
+- `core`: the classifier (lead signature + noisy-OR support, `alone: false` never alerts, random addresses never
+  match vendor prefixes), a Remote ID decoder (Basic ID, Location, packs), the patrol-vehicle inference (two or
+  more police-type devices together, signal co-movement by correlation) and the follower detector (distance or
+  three places over 10+ minutes, with rotation linking). 23 unit tests on fixture adverts cover every category.
+
 ## M1: shared engine (2026-12-17)
 
 - Blindspot: the camera model, feed parser/writer/delta, merge rule, geometry, RTree/CameraIndex, zones and scoring
