@@ -99,7 +99,9 @@ jobs:
           releaseFiles: dist/GhostKit-*-play.aab,dist/GhostKit-*-wear.aab
           releaseName: ${{ github.ref_name }}
           track: alpha
-          status: completed
+          # A draft until the closed test is reviewed and live (Play only accepts drafts for an app that was never
+          # published); then switch to `completed` so each tag rolls out to the testers.
+          status: draft
 
   release:
     needs: build
