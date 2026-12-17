@@ -2,6 +2,19 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M10: add-ons (2026-12-17)
+
+- Radar plug-in API (`sources-radar`) and a Valentine One Gen2 / V1connection LE adapter from Valentine Research's
+  published ESP protocol (`docs/spec/radar.md`): alert tables become RADAR detections through the same rules, pins
+  and learned spots. Framing, checksum and alert-table assembly are unit-tested; untested on hardware (no detector
+  yet).
+- ghostsensor firmware moved into `firmware/ghostsensor` and given a BLE GATT link to the phone
+  (`docs/spec/esp32-link.md`); it compiles for the XIAO ESP32-S3 and esp32dev (CI builds both). `sources-esp32`
+  connects to it, and its probe requests match the Flock probe fingerprint signature (tested on recorded lines).
+- Settings → Add-ons finds either device nearby and remembers it; both reconnect by themselves, and Ghost Kit works
+  exactly the same without them.
+- Blindspot merged its side of M6 (PR #2); install notes say to install Ghost Kit before Blindspot.
+
 ## M9: Android Auto POI app (2026-12-17, code done; Play review pending)
 
 - Play build only: a `CarAppService` in the POI category with a PlaceListMapTemplate of the six nearest recent pins

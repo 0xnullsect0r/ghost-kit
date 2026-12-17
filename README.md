@@ -47,6 +47,10 @@ A phone **cannot**:
 
 Not released yet. Builds will be on GitHub releases (with an in-app updater), Google Play and F-Droid.
 
+**With Blindspot:** install Ghost Kit first, then Blindspot (or update or reinstall Blindspot after installing Ghost
+Kit). Android only grants the on-phone link between the two apps (pins, alerts, Drive mode) to an app installed after
+the one that defines it.
+
 ## Build
 
 ```sh

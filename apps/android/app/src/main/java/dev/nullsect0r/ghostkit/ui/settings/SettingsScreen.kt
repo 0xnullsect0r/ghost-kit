@@ -11,6 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Radar
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -59,6 +61,8 @@ data class SettingsActions(
     val importBackup: (CharArray) -> Unit = {},
     val sharePins: () -> Unit = {},
     val wipe: () -> Unit = {},
+    /** Scan for an add-on ("radar" | "esp32"): found(address, name) for each, then done(). */
+    val findAddOn: (String, (String, String) -> Unit, () -> Unit) -> Unit = { _, _, done -> done() },
     val bonded: () -> List<BondedDevice> = { emptyList() },
     val requestBackgroundLocation: () -> Unit = {},
     val openSource: () -> Unit = {},
@@ -72,6 +76,7 @@ fun SettingsScreen(
     var pickCar by remember { mutableStateOf(false) }
     var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
     var confirmWipe by remember { mutableStateOf(false) }
+    var pickAddOn by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf<Category?>(null) }
     val up = actions.update
     Column(modifier.fillMaxSize().background(Tokens.ink).verticalScroll(rememberScrollState())) {
@@ -151,6 +156,12 @@ fun SettingsScreen(
         GkButton(stringResource(R.string.data_wipe), { confirmWipe = true }, Modifier.fillMaxWidth().padding(Tokens.space3), kind = ButtonKind.DANGER)
         Rule()
 
+        LabelRule(stringResource(R.string.set_addons), Modifier.padding(horizontal = Tokens.space3))
+        Text(stringResource(R.string.set_addons_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        ListRow(stringResource(R.string.addon_radar), subtitle = s.radarName ?: stringResource(R.string.addon_radar_none), icon = Icons.Outlined.Radar, onClick = { pickAddOn = "radar" })
+        ListRow(stringResource(R.string.addon_esp32), subtitle = s.esp32Name ?: stringResource(R.string.addon_esp32_none), icon = Icons.Outlined.Sensors, onClick = { pickAddOn = "esp32" })
+        Rule()
+
         LabelRule(stringResource(R.string.set_tips), Modifier.padding(horizontal = Tokens.space3))
         ListRow(stringResource(R.string.tip_wifi_title), subtitle = stringResource(R.string.tip_wifi_body), icon = Icons.Outlined.Wifi)
         ListRow(stringResource(R.string.cant_do_title), subtitle = stringResource(R.string.cant_do_body), icon = Icons.Outlined.Info)
@@ -168,6 +179,29 @@ fun SettingsScreen(
             text = { Text(stringResource(R.string.data_wipe_body), style = Type.body, color = Tokens.paper) },
             confirmButton = { TextButton({ confirmWipe = false; actions.wipe() }) { Text(stringResource(R.string.data_wipe_confirm), style = Type.control, color = Tokens.danger) } },
             dismissButton = { TextButton({ confirmWipe = false }) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
+        )
+    }
+    pickAddOn?.let { kind ->
+        val found = remember(kind) { androidx.compose.runtime.mutableStateListOf<BondedDevice>() }
+        var searching by remember(kind) { mutableStateOf(true) }
+        androidx.compose.runtime.LaunchedEffect(kind) { actions.findAddOn(kind, { a, n -> if (found.none { it.address == a }) found += BondedDevice(a, n) }, { searching = false }) }
+        AlertDialog(
+            onDismissRequest = { pickAddOn = null }, containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape,
+            title = { Text(stringResource(if (kind == "radar") R.string.addon_radar else R.string.addon_esp32), style = Type.h3, color = Tokens.bone) },
+            text = {
+                Column {
+                    Text(stringResource(if (searching) R.string.addon_searching else if (found.isEmpty()) R.string.addon_none_found else R.string.addon_pick), style = Type.small, color = Tokens.paper)
+                    found.forEach { d ->
+                        ListRow(d.name, subtitle = d.address, onClick = {
+                            actions.update { if (kind == "radar") it.copy(radarAddress = d.address, radarName = d.name) else it.copy(esp32Address = d.address, esp32Name = d.name) }
+                            pickAddOn = null
+                        })
+                    }
+                }
+            },
+            confirmButton = { TextButton({ actions.update { if (kind == "radar") it.copy(radarAddress = null, radarName = null) else it.copy(esp32Address = null, esp32Name = null) }; pickAddOn = null }) {
+                Text(stringResource(R.string.addon_forget), style = Type.control, color = Tokens.accentBright) } },
+            dismissButton = { TextButton({ pickAddOn = null }) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
         )
     }
     if (pickCar) {

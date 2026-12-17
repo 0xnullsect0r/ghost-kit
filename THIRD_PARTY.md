@@ -10,6 +10,8 @@ has one) is kept with the code that uses it. This file is updated whenever third
 | [RF Sentinel](https://github.com/CIS-C0/RFSentinel) | GPL-3.0 (combinable with AGPL-3.0) | Detection ideas; not its name or logo | cited per signature |
 | [flock-you](https://github.com/colonelpanichacks/flock-you) | MIT | Detection logic only; its datasets are re-derived from cited sources, not copied | cited per signature |
 | [Blindspot](https://github.com/0xnullsect0r/blindspot) engine | AGPL-3.0 | Camera model, feed parser, merge rule, spatial index, zones, scoring | `apps/android/engine` (submodule, from M1) |
+| [Valentine Research ESP library](https://github.com/ValentineResearch/AndroidESPLibrary2) and ESP Specification | MIT / published spec | The Valentine One BLE service, characteristic UUIDs and ESP packet layout (reference only; no code copied) | `apps/android/core/addon/Esp.kt`, `sources-radar` |
+| [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) | Apache-2.0 | BLE stack in the ghostsensor firmware | `firmware/ghostsensor` |
 | [IBM Plex](https://github.com/IBM/plex) | SIL OFL 1.1 | Fonts | `apps/android/app/src/main/res/font` |
 | OpenStreetMap / [DeFlock](https://deflock.me) | ODbL 1.0 | ALPR camera locations (through the Blindspot engine) | downloaded at run time |
 | IEEE OUI registry | public registry | Vendor prefixes in signatures | cited per signature |

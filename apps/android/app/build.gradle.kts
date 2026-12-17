@@ -87,6 +87,8 @@ dependencies {
     implementation(project(":scan"))
     implementation(project(":data"))
     implementation(project(":guides"))
+    implementation(project(":sources-radar"))
+    implementation(project(":sources-esp32"))
     val bom = platform("androidx.compose:compose-bom:2025.12.00")
     implementation(bom)
     implementation("androidx.compose.material3:material3")

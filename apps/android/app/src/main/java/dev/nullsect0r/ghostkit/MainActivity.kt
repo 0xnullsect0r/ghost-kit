@@ -161,6 +161,10 @@ class MainActivity : ComponentActivity() {
                                 importBackup = { p -> pendingPass = p; importFrom.launch(arrayOf("*/*")) },
                                 sharePins = ::sharePins,
                                 wipe = ::wipe,
+                                findAddOn = { kind, found, done ->
+                                    val svc = if (kind == "radar") dev.nullsect0r.ghostkit.addon.radar.ValentineOneSource.SERVICE else dev.nullsect0r.ghostkit.addon.esp32.Esp32Source.SERVICE
+                                    dev.nullsect0r.ghostkit.scan.GattLink.find(this, svc, 8_000, found, done)
+                                },
                                 bonded = ::bonded,
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },

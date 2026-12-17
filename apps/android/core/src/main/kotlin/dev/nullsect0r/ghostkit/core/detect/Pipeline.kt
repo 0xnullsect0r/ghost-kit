@@ -64,6 +64,12 @@ class DetectionPipeline(
 
     fun onAdvert(a: Advert, here: LatLon?): List<PipelineEvent> {
         val c = classifier.classify(a) ?: run { others[a.address ?: a.name ?: "?"] = a.timeMs; return emptyList() }
+        return onClassified(c, here)
+    }
+
+    /** Something an add-on classified itself (a radar detector's alert), through the same rules. */
+    fun onClassified(c: Classification, here: LatLon?): List<PipelineEvent> {
+        val a = c.advert
         val now = a.timeMs
         val key = DeviceKey.of(c)
         val e = devices.getOrPut(key) { Entry(key, c, now) }

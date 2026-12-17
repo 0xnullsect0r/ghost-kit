@@ -119,6 +119,11 @@ class ScanController(
 
     fun clearLive() = worker.post { pipeline.clear() }
 
+    /** An add-on's own classification (a radar alert), through the same rules. */
+    fun injectClassified(c: dev.nullsect0r.ghostkit.core.detect.Classification) = worker.post {
+        for (e in pipeline.onClassified(c, location.here)) _events.tryEmit(e)
+    }
+
     private fun handle(a: Advert) {
         for (e in pipeline.onAdvert(a, location.here)) _events.tryEmit(e)
     }

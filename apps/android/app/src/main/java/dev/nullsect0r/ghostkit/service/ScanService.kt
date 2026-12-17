@@ -71,8 +71,12 @@ class ScanService : Service() {
             scope.launch {
                 mode.collect { (m, paused, always) ->
                     if (paused) g.scanner.stop() else g.scanner.start(m, always)
+                    g.addOns.apply(!paused)
                     refreshNotification()
                 }
+            },
+            scope.launch {
+                g.settings.flow.map { it.radarAddress to it.esp32Address }.distinctUntilChanged().collect { g.addOns.apply(!g.settings.now.paused) }
             },
             scope.launch {
                 g.scanner.state.map { it.devices.count { d -> d.latest.alertable } }.distinctUntilChanged().collect { refreshNotification() }
@@ -121,6 +125,7 @@ class ScanService : Service() {
 
     override fun onDestroy() {
         graph.scanner.stop()
+        graph.addOns.close()
         scope.cancel()
         super.onDestroy()
     }

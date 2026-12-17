@@ -251,4 +251,14 @@
         <item quantity="one">Detected %d time</item>
         <item quantity="other">Detected %d times</item>
     </plurals>
+    <string name="set_addons">Add-ons</string>
+    <string name="set_addons_body">Optional hardware. Ghost Kit works fully without it.</string>
+    <string name="addon_radar">Radar detector</string>
+    <string name="addon_radar_none">A Valentine One Gen2 (or V1connection LE) adds radar and laser alerts. Not set.</string>
+    <string name="addon_esp32">ghostsensor ESP32</string>
+    <string name="addon_esp32_none">An ESP32 running the ghostsensor firmware sees the Wi-Fi probe requests a phone can\'t (Flock\'s main signal now). Not set.</string>
+    <string name="addon_searching">Looking for it nearby. Make sure it is on.</string>
+    <string name="addon_none_found">Nothing found. Turn it on, keep it close, and try again.</string>
+    <string name="addon_pick">Choose yours:</string>
+    <string name="addon_forget">Don\'t use one</string>
 </resources>
