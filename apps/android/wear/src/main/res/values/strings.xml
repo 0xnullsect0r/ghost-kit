@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ghost Kit</string>
+    <string name="mark_real">Real</string>
+    <string name="mark_false">False</string>
+    <string name="sure">%1$d%% sure</string>
+    <string name="mode_walk">Walk</string>
+    <string name="mode_drive">Drive</string>
+    <string name="mode_low_power">Low power</string>
+    <string name="paused">Paused</string>
+    <string name="today">%1$d today</string>
+    <string name="last">Last: %1$s</string>
+    <string name="none_yet">Nothing yet today</string>
+    <string name="no_phone">Open Ghost Kit on your phone</string>
+    <string name="channel_alerts">Alerts</string>
+    <string name="complication_title">GHOST</string>
+    <string name="complication_desc">Ghost Kit alerts today: %1$d</string>
+    <string name="tile_desc">Ghost Kit: %1$s mode, %2$s</string>
+</resources>

@@ -34,6 +34,12 @@ The only network requests Ghost Kit makes:
 Off by default. When you turn it on, you can submit confirmed fixed cameras to OpenStreetMap, and share mobile
 sightings with friends as a file or QR code. There is no live crowd-sourced sighting server, by design.
 
+## Your watch
+
+With the Play build and Ghost Kit on a Wear OS watch, alerts and a small status (mode, today's count, last
+detection) go from the phone to your watch over Google's Wearable Data Layer, which stays between your paired devices.
+The GitHub build uses ordinary notification bridging instead.
+
 ## Other apps
 
 Blindspot (signed with the same key) can read your active pins and live alerts through a signature-protected

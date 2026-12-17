@@ -37,6 +37,7 @@ class ScanService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var jobs: List<Job> = emptyList()
     private var alertsToday = 0
+    private var alertsDay = java.time.LocalDate.now().toEpochDay()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -87,8 +88,12 @@ class ScanService : Service() {
                             }
                             g.remember(e.key, Marked(e.classification, e.at, pin, e.classification.advert.timeMs))
                             (e.decision as? Decision.Alert)?.let {
+                                val day = java.time.LocalDate.now().toEpochDay()
+                                if (day != alertsDay) { alertsDay = day; alertsToday = 0 }
                                 alertsToday++
+                                lastAlertTitle = "${e.classification.vendor} · ${e.classification.device}"; lastAlertAt = e.classification.advert.timeMs
                                 g.notifier.alert(e.key, e.classification, it)
+                                refreshNotification()
                                 BlindspotLink.sendAlert(this@ScanService, e.classification, it, e.at?.lat, e.at?.lon)
                             }
                         }
@@ -100,10 +105,14 @@ class ScanService : Service() {
         )
     }
 
+    private var lastAlertTitle: String? = null
+    private var lastAlertAt: Long? = null
+
     private fun refreshNotification() {
         val g = graph
         val s = g.settings.now
         val st = g.scanner.state.value
+        dev.nullsect0r.ghostkit.wear.WearBridge.state(this, g.drive.effective(s.mode).name.lowercase(), s.paused, lastAlertTitle, lastAlertAt, alertsToday)
         runCatching {
             getSystemService(android.app.NotificationManager::class.java)
                 .notify(Notifier.SCAN_ID, g.notifier.scanning(g.drive.effective(s.mode), s.paused, st.devices.size, alertsToday))

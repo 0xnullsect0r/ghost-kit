@@ -111,6 +111,8 @@ dependencies {
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
+    // The watch link, Play build only (PLAN §4: Google services only in the play flavour and the wear module).
+    "playImplementation"("com.google.android.gms:play-services-wearable:20.0.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
     testImplementation("org.robolectric:robolectric:4.16")

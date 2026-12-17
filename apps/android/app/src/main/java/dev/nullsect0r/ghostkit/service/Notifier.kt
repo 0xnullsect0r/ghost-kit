@@ -8,8 +8,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.VibrationEffect
-import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import dev.nullsect0r.ghostkit.MainActivity
 import dev.nullsect0r.ghostkit.R
@@ -21,6 +19,7 @@ import dev.nullsect0r.ghostkit.core.detect.FollowerAlert
 import dev.nullsect0r.ghostkit.core.detect.PatrolEstimate
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 import dev.nullsect0r.ghostkit.scan.Permissions
+import dev.nullsect0r.ghostkit.wear.WearBridge
 import kotlin.math.roundToInt
 
 /**
@@ -35,12 +34,13 @@ class Notifier(private val ctx: Context) {
         nm.createNotificationChannelGroup(NotificationChannelGroup(GROUP, ctx.getString(R.string.channel_group_alerts)))
         nm.createNotificationChannel(NotificationChannel(CH_SCAN, ctx.getString(R.string.channel_scanning), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         for (c in Category.entries) {
+            // Each kind has its own vibration pattern on the channel, so a bridged notification buzzes the same on a watch.
             nm.createNotificationChannel(NotificationChannel(channel(c), ctx.getString(categoryName(c)), NotificationManager.IMPORTANCE_HIGH).apply {
-                group = GROUP; enableVibration(false) // we vibrate ourselves, per kind
+                group = GROUP; enableVibration(true); vibrationPattern = pattern(c)
             })
         }
-        nm.createNotificationChannel(NotificationChannel(CH_FOLLOW, ctx.getString(R.string.channel_following), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(false) })
-        nm.createNotificationChannel(NotificationChannel(CH_PATROL, ctx.getString(R.string.channel_patrol), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(false) })
+        nm.createNotificationChannel(NotificationChannel(CH_FOLLOW, ctx.getString(R.string.channel_following), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(true); vibrationPattern = pattern(Category.TRACKER) })
+        nm.createNotificationChannel(NotificationChannel(CH_PATROL, ctx.getString(R.string.channel_patrol), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(true); vibrationPattern = pattern(Category.POLICE) })
     }
 
     fun scanning(mode: ScanMode, paused: Boolean, devices: Int, alerts: Int): Notification {
@@ -66,24 +66,24 @@ class Notifier(private val ctx: Context) {
         val title = ctx.getString(R.string.alert_title, c.vendor, c.device)
         val trend = when (d.trend) { Trend.CLOSER -> ctx.getString(R.string.trend_closer); Trend.FARTHER -> ctx.getString(R.string.trend_farther); else -> "" }
         val body = ctx.getString(R.string.alert_body, pct, trend).trim() + "\n" + d.reason
-        post(key.hashCode(), channel(c.category), title, body, sound = d.sound, markKey = key)
-        if (d.haptic) vibrate(pattern(c.category))
+        // Sound and vibration both off: silent. (Android ties a channel's vibration to its alerts; "Alerts" in
+        // Settings and Android's own channel settings both control it.)
+        val watch = WearBridge.alert(ctx, key, c, title, body, pct)
+        post(key.hashCode(), channel(c.category), title, body, sound = d.sound || d.haptic, markKey = key, localOnly = watch)
     }
 
     fun following(f: FollowerAlert, c: Classification) {
         post(("f" + f.identity).hashCode(), CH_FOLLOW, ctx.getString(R.string.alert_following_title, c.vendor), f.reason + "\n" + c.reason, sound = true)
-        vibrate(pattern(Category.TRACKER))
     }
 
     fun patrol(p: PatrolEstimate) {
         post(PATROL_ID, CH_PATROL, ctx.getString(R.string.alert_patrol_title, (p.confidence * 100).roundToInt()), p.reason, sound = true)
-        vibrate(pattern(Category.POLICE))
     }
 
     fun cancel(id: Int) = nm.cancel(id)
 
     @SuppressLint("MissingPermission")
-    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean, markKey: String? = null) {
+    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean, markKey: String? = null, localOnly: Boolean = false) {
         if (!Permissions.notifications(ctx)) return
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(id, NotificationCompat.Builder(ctx, channel)
@@ -92,6 +92,8 @@ class Notifier(private val ctx: Context) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setSilent(!sound).setAutoCancel(true).setContentIntent(open)
+            // The watch app shows it itself (play build with Ghost Kit on the watch); otherwise Android bridges it.
+            .setLocalOnly(localOnly)
             .apply {
                 // Real / False right on the alert (PLAN §7): False mutes this signal at this spot.
                 if (markKey != null) {
@@ -102,31 +104,18 @@ class Notifier(private val ctx: Context) {
             .build())
     }
 
-    private fun vibrate(p: LongArray) {
-        val v = if (android.os.Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        else @Suppress("DEPRECATION") ctx.getSystemService(android.os.Vibrator::class.java)
-        if (v == null) return
-        runCatching { v.vibrate(VibrationEffect.createWaveform(p, -1)) }
-    }
-
     companion object {
         const val CH_SCAN = "scanning"
-        const val CH_FOLLOW = "following"
-        const val CH_PATROL = "patrol"
+        const val CH_FOLLOW = "following2"
+        const val CH_PATROL = "patrol2"
         const val GROUP = "alerts"
         const val SCAN_ID = 1
         const val PATROL_ID = 2
 
-        fun channel(c: Category) = "alert_" + c.name.lowercase()
+        fun channel(c: Category) = "alert2_" + c.name.lowercase()
 
         /** PLAN §5.6: tracker 3 short; police long-short-long; drone 2 rising; radar rapid 5. Timings: off, on, off, on... */
-        fun pattern(c: Category): LongArray = when (c) {
-            Category.TRACKER -> longArrayOf(0, 120, 120, 120, 120, 120)
-            Category.POLICE -> longArrayOf(0, 500, 150, 150, 150, 500)
-            Category.DRONE -> longArrayOf(0, 150, 200, 350)
-            Category.RADAR -> longArrayOf(0, 70, 60, 70, 60, 70, 60, 70, 60, 70)
-            else -> longArrayOf(0, 300)
-        }
+        fun pattern(c: Category): LongArray = dev.nullsect0r.ghostkit.core.wear.WearProtocol.haptic(c.name.lowercase())
 
         fun categoryName(c: Category) = when (c) {
             Category.TRACKER -> R.string.cat_tracker

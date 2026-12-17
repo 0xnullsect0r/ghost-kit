@@ -2,6 +2,21 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M8: Wear OS (2026-12-17)
+
+- `wear` module, same application id (versionCode = 100,000,000 + the phone's, the Aetheris scheme): an alert screen
+  with big Real / False buttons sent back to the phone, a tile (mode, today's count, last detection, a Walk / Drive
+  button), a SHORT_TEXT complication (today's alerts), and per-kind haptics (tracker 3 short, police long-short-long,
+  drone 2 rising, radar rapid 5; shared in `core/wear/WearProtocol`, unit-tested to be distinct).
+- Phone, play flavour: alerts go to the watch over the Wearable Data Layer (the phone notification then stays local,
+  so nothing buzzes twice), the state goes as a data item for the tile and complication, and the watch's Real /
+  False and mode messages come back. GitHub flavour: no Google services, so watches get the bridged notifications,
+  which carry the Real / False actions and, now that each alert channel has its kind's vibration pattern, the same
+  haptics.
+- Checked on a Wear OS 6 emulator: the app installs and the tile renders. Pairing with the phone over the Data Layer
+  needs Google services on both sides, so the end-to-end check is on Ari's Pixel Watch 4 (field test).
+- Blindspot side of M6 is up as PR 0xnullsect0r/blindspot#2 for the Blindspot builder to merge (it shares that repo).
+
 ## M7: guides (2026-12-17)
 
 - `content/guides/` (CC BY-SA 4.0): the research repo's system of living, ratings, legal notes, threat model and the
