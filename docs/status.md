@@ -2,6 +2,15 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M1: shared engine (2026-12-17)
+
+- Blindspot: the camera model, feed parser/writer/delta, merge rule, geometry, RTree/CameraIndex, zones and scoring
+  moved from `core` into `apps/android/engine`, a standalone pure-Kotlin build (`dev.nullsect0r:blindspot-engine`),
+  with no behaviour change; all of Blindspot's tests stay green. Tagged `engine-v1.0.0`; spec in Blindspot's
+  `docs/spec/engine.md`.
+- Ghost Kit: `apps/android/engine` is the Blindspot repository as a submodule pinned to `engine-v1.0.0`, included with
+  `includeBuild`; `core` depends on it with `api(...)`. A contract test round-trips a `gk:` pin through the engine.
+
 ## M0: repo and brand (2026-12-17)
 
 - Public repo with README (honest capability statement), AGPL-3.0 + CC BY-SA 4.0, CONTRIBUTING (DCO, clean-room
