@@ -1,0 +1,1 @@
+First release: tracker, drone and surveillance-gear detection, learned spots, the camera map and the guides.

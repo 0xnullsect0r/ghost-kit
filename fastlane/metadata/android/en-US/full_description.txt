@@ -1,0 +1,21 @@
+Ghost Kit is an open-source privacy kit for your phone. Nothing leaves it: no account, no analytics, no server.
+
+<b>Tracker safety</b>
+Ghost Kit listens for item trackers (AirTag and other Find My accessories, Google Find Hub tags, Tile, Galaxy SmartTag, Chipolo, Pebblebee) and tells you when one seems to be travelling with you. A tracker sweep helps you find it.
+
+<b>Surveillance awareness</b>
+It also recognises drones broadcasting Remote ID, police equipment such as body cameras, audio sensors and some camera hardware, from what those devices broadcast over Bluetooth and Wi-Fi. Every alert says why it fired and how sure it is: a match is evidence, not proof.
+
+<b>Learns your area</b>
+Mark any alert Real or False. False mutes that signal at that spot; a harmless signal you pass on three separate trips mutes itself. Detections become map pins that disappear after 7 days without a new sighting.
+
+<b>Camera map</b>
+An offline map of licence-plate-reader cameras from OpenStreetMap / DeFlock, shared with Blindspot, which routes around them.
+
+<b>Guides</b>
+Five layers of practical, legal privacy steps (phone, car, face, money, home), each rated by how much it really helps, with a score that grows as you work through them.
+
+<b>Honest about its limits</b>
+A phone can't see Wi-Fi probe requests, radar or lidar, cell-site simulators or cameras that don't transmit. Optional add-ons (an ESP32 sensor, a Valentine One radar detector) cover some of that.
+
+Everything is stored encrypted on the phone. Raw scans are deleted after 30 days. Source code: https://github.com/0xnullsect0r/ghost-kit (AGPL-3.0).

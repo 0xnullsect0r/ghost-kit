@@ -2,6 +2,17 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## M12: release (2026-12-17, in progress)
+
+- `release.yml` on `v*` tags: tests and guards, then the universal and per-ABI GitHub APKs (self-updating), the F-Droid
+  APK, the Play phone and watch bundles, mappings and `SHA256SUMS`, signed with Blindspot's release key from
+  repository secrets (Ari's decision, set by the Blindspot builder). The no-GMS guard runs on every APK.
+- The GitHub build's updater (`docs/spec/updates.md`); Play and F-Droid builds open their store.
+- Play: listing text, screenshots and graphics in `fastlane/metadata/android/en-US/`, data-safety and declaration
+  answers in `store/play-data-safety.md`. The app has to be created in the Play Console (and a service account given
+  access) before the workflow can upload; until then the Play job only leaves a notice.
+- F-Droid: the `fdroid` flavour and fastlane metadata are ready; submission waits for some release history (PLAN §1).
+
 ## M10: add-ons (2026-12-17)
 
 - Radar plug-in API (`sources-radar`) and a Valentine One Gen2 / V1connection LE adapter from Valentine Research's
