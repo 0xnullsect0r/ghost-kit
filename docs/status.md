@@ -9,8 +9,12 @@ One short entry per milestone (PLAN §9), newest first.
   repository secrets (Ari's decision, set by the Blindspot builder). The no-GMS guard runs on every APK.
 - The GitHub build's updater (`docs/spec/updates.md`); Play and F-Droid builds open their store.
 - Play: listing text, screenshots and graphics in `fastlane/metadata/android/en-US/`, data-safety and declaration
-  answers in `store/play-data-safety.md`. The app has to be created in the Play Console (and a service account given
-  access) before the workflow can upload; until then the Play job only leaves a notice.
+  answers in `store/play-data-safety.md`. The app exists in the Play Console (signed with Blindspot's key); a service
+  account (key in Proton Pass, `PLAY_SERVICE_ACCOUNT_JSON` secret) uploads each tag's phone bundle as a draft to the
+  closed track `alpha` and the watch bundle to the Wear OS track `wear:alpha`. Listing, every App content form (FGS
+  declaration with a demo video), the closed tracks (US, tester list) and v0.1.3 are staged; sending them for review
+  is left to Ari. The Play build has no background location and the watch no full-screen intent (Play policy).
+- Site: ghostkit.aricummings.com is live (privacy policy, guides, signatures, downloads).
 - F-Droid: the `fdroid` flavour and fastlane metadata are ready; submission waits for some release history (PLAN §1).
 
 ## M10: add-ons (2026-12-17)
