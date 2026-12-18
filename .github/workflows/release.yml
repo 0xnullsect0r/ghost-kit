@@ -90,17 +90,30 @@ jobs:
       - uses: actions/download-artifact@v4
         if: steps.gate.outputs.upload == 'true'
         with: { name: dist, path: dist }
-      - name: Upload phone and watch bundles to Google Play (closed track "alpha")
+      - name: Upload the phone bundle to Google Play (closed track "alpha")
         if: steps.gate.outputs.upload == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: dev.nullsect0r.ghostkit
-          releaseFiles: dist/GhostKit-*-play.aab,dist/GhostKit-*-wear.aab
+          releaseFiles: dist/GhostKit-*-play.aab
           releaseName: ${{ github.ref_name }}
-          track: alpha
+          tracks: alpha
           # A draft until the closed test is reviewed and live (Play only accepts drafts for an app that was never
           # published); then switch to `completed` so each tag rolls out to the testers.
+          status: draft
+      # Wear OS bundles must go to a dedicated Wear track (Play Console > Advanced settings > Form factors > Wear OS).
+      # Until that form factor is added, this step fails without failing the release.
+      - name: Upload the watch bundle to Google Play (Wear OS closed track "wear:alpha")
+        if: steps.gate.outputs.upload == 'true'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.nullsect0r.ghostkit
+          releaseFiles: dist/GhostKit-*-wear.aab
+          releaseName: ${{ github.ref_name }} (Wear OS)
+          tracks: wear:alpha
           status: draft
 
   release:

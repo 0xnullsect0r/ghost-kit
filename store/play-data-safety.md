@@ -14,8 +14,11 @@ devices, user-visible notification, pause/mode actions) and `location` (placing 
 scanning in the background). Video: the onboarding disclosure, the permission prompts, the persistent notification, an
 alert with Real / False, and the pin on the map.
 
-**Background location** (optional, asked separately in Settings): only so Drive mode can resume when the user's car
-connects after a reboot without opening the app.
+**Background location**: not in the Play build (removed in `src/play/AndroidManifest.xml`). After a reboot, or when
+the car connects while Android won't let a location service start from the background, Drive mode posts a one-tap
+"resume scanning" notification instead. The GitHub and F-Droid builds keep the optional permission (asked in Settings).
+
+**Full-screen intents**: none (the watch shows alerts as a high-priority notification with its haptic pattern).
 
 **Prominent disclosure** (shown before any permission prompt, onboarding): "Ghost Kit scans for nearby Bluetooth and
 Wi-Fi devices in the background, also while the app is closed, and uses your location to put what it finds on your
@@ -28,4 +31,5 @@ crowd-sourced sightings (by design).
 **Android Auto**: the Play build includes a POI-category car app (recent pins, Navigate). Submit for Android Auto review
 with the first closed-test release; if it is refused, remove the car service from the play manifest and resubmit.
 
-**Wear OS**: the watch bundle (`GhostKit-<v>-wear.aab`) goes to the same listing; screenshots from the Wear emulator.
+**Wear OS**: the watch bundle (`GhostKit-<v>-wear.aab`) goes to the same listing on its own Wear OS track (`wear:alpha`;
+add the Wear OS form factor under Advanced settings first); screenshots from the Wear emulator.

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Play build only: the watch app's messages (Real / False, mode switch) over the Wearable Data Layer. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Play's background-location policy: the Play build doesn't ask; after a reboot Drive resumes with one tap. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
     <application>
         <!-- Android Auto: a POI app listing recent pins (PLAN §5.5). Play build only. -->
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />

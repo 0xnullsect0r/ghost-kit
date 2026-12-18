@@ -21,6 +21,12 @@ object Permissions {
 
     fun backgroundLocation(ctx: Context) = has(ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 
+    /** Whether this build asks for background location at all (the Play build doesn't: Drive resumes with one tap). */
+    fun backgroundLocationDeclared(ctx: Context) = runCatching {
+        ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
+            ?.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == true
+    }.getOrDefault(false)
+
     fun notifications(ctx: Context) = Build.VERSION.SDK_INT < 33 || has(ctx, Manifest.permission.POST_NOTIFICATIONS)
 
     fun locationOn(ctx: Context) = ctx.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) } ?: false

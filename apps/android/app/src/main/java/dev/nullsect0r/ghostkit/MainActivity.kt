@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity() {
                             val watch by g.memory.watchlist.collectAsStateWithLifecycle()
                             val spots by g.memory.spots.collectAsStateWithLifecycle()
                             val pins by g.memory.pins.collectAsStateWithLifecycle()
-                            SettingsScreen(s, Permissions.backgroundLocation(this), BuildConfig.VERSION_NAME, SettingsActions(
+                            SettingsScreen(s, Permissions.backgroundLocation(this) || !Permissions.backgroundLocationDeclared(this), BuildConfig.VERSION_NAME, SettingsActions(
                                 update = { f -> g.settings.update(f); dev.nullsect0r.ghostkit.sigupdate.SignatureUpdates.schedule(this, g.settings.now.signatureUpdates) },
                                 removeWatch = { id -> g.scope.launch { g.memory.removeWatch(id) } },
                                 undoSpot = { id -> g.scope.launch { g.memory.undoSpot(id) } },

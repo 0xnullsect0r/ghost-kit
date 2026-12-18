@@ -14,7 +14,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
 import dev.nullsect0r.ghostkit.core.wear.WearProtocol
 
-/** Phone → watch: an alert (vibrate the kind's pattern, show it full screen) or the state for the tile. */
+/** Phone → watch: an alert (vibrate the kind's pattern, post a high-priority notification that opens it) or the state for the tile. */
 class PhoneListener : WearableListenerService() {
     override fun onMessageReceived(e: MessageEvent) {
         if (e.path != WearProtocol.ALERT) return
@@ -28,8 +28,8 @@ class PhoneListener : WearableListenerService() {
         runCatching {
             nm.notify(a.key.hashCode(), NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_ghost)
                 .setContentTitle(a.title).setContentText(getString(R.string.sure, a.confidence))
-                .setContentIntent(pi).setFullScreenIntent(pi, true).setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_ALARM).build())
+                .setContentIntent(pi).setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_STATUS).build())
         }
     }
 
