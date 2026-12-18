@@ -1,0 +1,1 @@
+The watch bundle moves to its own Wear OS track; the Play build no longer asks for background location (Drive resumes with one tap after a reboot).
