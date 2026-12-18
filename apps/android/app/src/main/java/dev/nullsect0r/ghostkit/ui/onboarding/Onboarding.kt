@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +41,7 @@ import dev.nullsect0r.ghostkit.ui.theme.Type
 @Composable
 fun Onboarding(onAllow: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxSize().background(Tokens.ink).verticalScroll(rememberScrollState()).padding(Tokens.space3),
+        modifier.fillMaxSize().background(Tokens.ink).systemBarsPadding().verticalScroll(rememberScrollState()).padding(Tokens.space3),
         verticalArrangement = Arrangement.spacedBy(Tokens.space3),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
