@@ -1,0 +1,1 @@
+Onboarding no longer slides under the status and navigation bars.
