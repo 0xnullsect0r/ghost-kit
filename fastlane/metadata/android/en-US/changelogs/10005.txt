@@ -1,0 +1,1 @@
+Tracker sweep and Room sweep: the back arrow and title no longer sit under the status bar.

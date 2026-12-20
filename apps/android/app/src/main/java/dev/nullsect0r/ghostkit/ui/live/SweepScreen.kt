@@ -1,6 +1,7 @@
 package dev.nullsect0r.ghostkit.ui.live
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +38,7 @@ import dev.nullsect0r.ghostkit.ui.theme.Type
 @Composable
 fun SweepScreen(kind: Category, state: LiveState, nowMs: Long, onBack: () -> Unit, onOpen: (String) -> Unit = {}, modifier: Modifier = Modifier) {
     val found = state.devices.filter { it.latest.category == kind }.sortedByDescending { it.latest.advert.rssi }
-    Column(modifier.fillMaxSize().background(Tokens.ink)) {
+    Column(modifier.fillMaxSize().background(Tokens.ink).systemBarsPadding()) {
         Row(Modifier.padding(Tokens.space3), verticalAlignment = Alignment.CenterVertically) {
             GkIconButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), onBack, filled = false)
             Spacer(Modifier.width(Tokens.space2))
