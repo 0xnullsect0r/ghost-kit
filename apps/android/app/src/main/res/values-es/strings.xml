@@ -345,6 +345,7 @@
     <string name="update_cancelled">Actualización cancelada.</string>
     <string name="update_check_failed">No se pudo buscar actualizaciones: %1$s</string>
     <string name="update_checksum_mismatch">La descarga está dañada (la suma de verificación no coincide). Intenta de nuevo.</string>
+    <string name="update_checksum_missing">Esta versión no trae suma de verificación para la descarga, así que no se instaló.</string>
     <string name="update_download_failed">La descarga falló (%1$d)</string>
     <string name="update_downloading_progress">Descargando %1$d%%</string>
     <string name="update_failed">La actualización falló</string>
