@@ -29,16 +29,19 @@ def main(name: str, tracks: list[str]) -> int:
         t.raise_for_status()
         body = t.json()
         for r in body.get("releases", []):
-            if r.get("status") == "draft" and r.get("name", "").split(" (")[0] == name:
+            print(f"{track}: {r.get('name')} {r.get('versionCodes')} {r.get('status')}")
+            if r.get("name", "").split(" (")[0] != name:
+                continue
+            if r.get("status") == "draft":  # saved in the console already means completed and waiting to be sent
                 r["status"] = "completed"
                 r.pop("userFraction", None)
-                changed += 1
-                print(f"{track}: {r['name']} {r.get('versionCodes')} -> completed")
+                print(f"  -> completed")
+            changed += 1
         # A completed release replaces the older completed one on the track.
         body["releases"] = [r for r in body.get("releases", []) if r.get("status") != "completed" or r.get("name", "").split(" (")[0] == name]
         s.put(f"{API}/edits/{edit}/tracks/{track}", json=body).raise_for_status()
     if not changed:
-        print(f"no draft named {name} on {tracks}", file=sys.stderr)
+        print(f"no release named {name} on {tracks}", file=sys.stderr)
         s.delete(f"{API}/edits/{edit}")
         return 1
     c = s.post(f"{API}/edits/{edit}:commit")
