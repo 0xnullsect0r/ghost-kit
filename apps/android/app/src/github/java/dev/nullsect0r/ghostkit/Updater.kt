@@ -28,7 +28,8 @@ import java.util.concurrent.TimeUnit
  * itself refuses an APK signed with another key, so a tampered download can't install.
  */
 object Updater {
-    private const val LATEST = "https://api.github.com/repos/0xnullsect0r/ghost-kit/releases/latest"
+    private const val REPO = "0xnullsect0r/ghost-kit"
+    private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
     private const val WEB_LATEST = "https://github.com/0xnullsect0r/ghost-kit/releases/latest"
     private const val TAG = "Updater"
 
@@ -96,13 +97,15 @@ object Updater {
             }
             val apk = AppUpdate.pickApk(tag, byName.keys.toList()) ?: return@withContext null
             val a = byName.getValue(apk)
+            val apkUrl = a.getString("browser_download_url")
+            if (!AppUpdate.isReleaseAsset(apkUrl, REPO)) throw IOException("unexpected download address")
             Release(
                 tag = tag,
                 notes = cleanNotes(j.optString("body")),
-                apkUrl = a.getString("browser_download_url"),
+                apkUrl = apkUrl,
                 apkName = apk,
                 size = a.optLong("size"),
-                sumsUrl = byName["SHA256SUMS"]?.getString("browser_download_url"),
+                sumsUrl = byName["SHA256SUMS"]?.getString("browser_download_url")?.takeIf { AppUpdate.isReleaseAsset(it, REPO) },
             )
         }
     }
@@ -112,7 +115,8 @@ object Updater {
         val loc = noRedirect.newCall(get(WEB_LATEST)).execute().use { it.header("Location") } ?: throw IOException("GitHub gave no latest release")
         val tag = loc.substringAfterLast("/tag/", "").takeIf { it.isNotEmpty() } ?: return null
         val v = tag.removePrefix("v")
-        val base = "https://github.com/0xnullsect0r/ghost-kit/releases/download/$tag/"
+        val base = "https://github.com/$REPO/releases/download/$tag/"
+        if (!AppUpdate.isReleaseAsset(base, REPO) || tag.any { it == '/' || it == '?' || it == '#' }) return null
         return Release(tag, "", base + "GhostKit-$v.apk", "GhostKit-$v.apk", 0, base + "SHA256SUMS")
     }
 
@@ -139,13 +143,14 @@ object Updater {
         val installer = app.packageManager.packageInstaller
         var sessionId = -1
         try {
+            // Fail closed: no SHA256SUMS entry for this APK, no install (every release publishes one).
             val want = withContext(Dispatchers.IO) {
                 r.sumsUrl?.let { url ->
                     runCatching {
                         http.newCall(get(url)).execute().use { if (it.isSuccessful) AppUpdate.sha256For(it.body!!.string(), r.apkName) else null }
                     }.getOrNull()
                 }
-            }
+            } ?: throw IOException(app.getString(R.string.update_checksum_missing))
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(app.packageName)
                 if (r.size > 0) setSize(r.size)
@@ -183,7 +188,7 @@ object Updater {
                         }
                     }
                     val hex = md.digest().joinToString("") { "%02x".format(it) }
-                    if (want != null && want != hex) throw IOException(app.getString(R.string.update_checksum_mismatch))
+                    if (want != hex) throw IOException(app.getString(R.string.update_checksum_mismatch))
                     _state.value = State.Installing(r)
                     val pi = PendingIntent.getBroadcast(
                         app, sessionId,

@@ -316,6 +316,7 @@
     <string name="update_cancelled">Update cancelled.</string>
     <string name="update_check_failed">Couldn\'t check for updates: %1$s</string>
     <string name="update_checksum_mismatch">The download is damaged (checksum mismatch). Try again.</string>
+    <string name="update_checksum_missing">This release has no checksum for the download, so it wasn\'t installed.</string>
     <string name="update_download_failed">Download failed (%1$d)</string>
     <string name="update_downloading">Downloading</string>
     <string name="update_failed">Update failed</string>

@@ -14,6 +14,16 @@ class AppUpdateTest {
         assertTrue(AppUpdate.isNewer("v0.2.0", 100))
         assertFalse(AppUpdate.isNewer("v0.2.0", 1)) // local builds never update
         assertFalse(AppUpdate.isNewer("v0.1.0", 100))
+        assertNull(AppUpdate.versionCode("v0.100.0")) // would collide with v1.0.0
+    }
+
+    @Test fun onlyThisRepositorysReleaseAssetsOverHttps() {
+        val repo = "0xnullsect0r/ghost-kit"
+        assertTrue(AppUpdate.isReleaseAsset("https://github.com/$repo/releases/download/v1.0.0/GhostKit-1.0.0.apk", repo))
+        assertFalse(AppUpdate.isReleaseAsset("http://github.com/$repo/releases/download/v1.0.0/GhostKit-1.0.0.apk", repo))
+        assertFalse(AppUpdate.isReleaseAsset("https://github.com/someone/else/releases/download/v1.0.0/GhostKit-1.0.0.apk", repo))
+        assertFalse(AppUpdate.isReleaseAsset("https://github.com/$repo/releases/download/../../x.apk", repo))
+        assertFalse(AppUpdate.isReleaseAsset("https://github.com/$repo/releases/download@evil.example/x.apk", repo))
     }
 
     @Test fun picksTheUniversalApkAndItsHash() {

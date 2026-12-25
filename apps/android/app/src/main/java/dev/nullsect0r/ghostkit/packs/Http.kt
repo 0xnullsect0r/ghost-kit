@@ -59,6 +59,8 @@ class Http {
                 while (true) {
                     val n = src.read(buf); if (n < 0) break
                     out.write(buf, 0, n); got += n
+                    // A server sending more than the signed manifest's size can't fill the disk.
+                    if (expected != null && got > expected) { out.close(); part.delete(); throw IOException("more data than expected") }
                     if (got - last > 512 * 1024) { progress(got); last = got }
                 }
                 progress(got)
