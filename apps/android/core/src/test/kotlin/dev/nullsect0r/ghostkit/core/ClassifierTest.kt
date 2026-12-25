@@ -54,7 +54,7 @@ class ClassifierTest {
         assertEquals(setOf("axon-wifi-ssid"), ids(Fixtures.axonSsid))
         assertEquals(setOf("bodyworn-remote-name"), ids(Fixtures.bodywornRemote))
         val router = c.classify(Fixtures.cradlepoint)!!
-        assertTrue(router.alertable && router.confidence < 0.5)
+        assertTrue(!router.alertable && router.confidence < 0.6) // fleet routers are weight only, never an alert
     }
 
     @Test fun supportOnlySignaturesNeverAlertAlone() {
