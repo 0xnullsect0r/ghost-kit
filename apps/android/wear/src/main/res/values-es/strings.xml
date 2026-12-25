@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (neutral Latin American). Same terms as the phone app's values-es. -->
+<resources>
+    <string name="app_name">Ghost Kit</string>
+    <string name="mark_real">Real</string>
+    <string name="mark_false">Falsa</string>
+    <string name="sure">%1$d%% de certeza</string>
+    <string name="mode_walk">Caminar</string>
+    <string name="mode_drive">Conducir</string>
+    <string name="mode_low_power">Ahorro de batería</string>
+    <string name="paused">En pausa</string>
+    <string name="today">%1$d hoy</string>
+    <string name="last">Última: %1$s</string>
+    <string name="none_yet">Nada todavía hoy</string>
+    <string name="no_phone">Abre Ghost Kit en tu teléfono</string>
+    <string name="channel_alerts">Alertas</string>
+    <string name="complication_title">GHOST</string>
+    <string name="complication_desc">Alertas de Ghost Kit hoy: %1$d</string>
+    <string name="switch_to">Cambiar a %1$s</string>
+    <string name="tile_desc">Ghost Kit: modo %1$s, %2$s</string>
+</resources>

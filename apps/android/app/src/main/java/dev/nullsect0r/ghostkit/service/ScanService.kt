@@ -1,5 +1,6 @@
 package dev.nullsect0r.ghostkit.service
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -41,6 +42,8 @@ class ScanService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // The manifest declares connectedDevice|location (the merged play manifest keeps it); lint misreads the play variant.
+    @SuppressLint("ForegroundServiceType")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val g = graph
         when (intent?.action) {

@@ -1,0 +1,21 @@
+Ghost Kit es un kit de privacidad de código abierto para tu teléfono. Nada sale de él: sin cuenta, sin analíticas, sin servidor.
+
+<b>Seguridad ante rastreadores</b>
+Ghost Kit escucha rastreadores de objetos (AirTag y otros accesorios de Encontrar, etiquetas de Google Encontrar mi dispositivo, Tile, Galaxy SmartTag, Chipolo, Pebblebee) y te avisa cuando uno parece viajar contigo. Una búsqueda de rastreadores te ayuda a encontrarlo.
+
+<b>Conciencia de la vigilancia</b>
+También reconoce drones que transmiten Remote ID, equipo policial como cámaras corporales, sensores de audio y algunas cámaras, a partir de lo que esos dispositivos emiten por Bluetooth y Wi-Fi. Cada alerta dice por qué saltó y qué tan segura es: una coincidencia es un indicio, no una prueba.
+
+<b>Aprende tu zona</b>
+Marca cualquier alerta como Real o Falsa. Falsa silencia esa señal en ese lugar; una señal inofensiva que encuentras en tres viajes distintos se silencia sola. Las detecciones se vuelven pines en el mapa que desaparecen tras 7 días sin un nuevo avistamiento.
+
+<b>Mapa de cámaras</b>
+Un mapa sin conexión de cámaras lectoras de placas de OpenStreetMap / DeFlock, compartido con Blindspot, que traza rutas para esquivarlas.
+
+<b>Guías</b>
+Cinco capas de pasos de privacidad prácticos y legales (teléfono, auto, rostro, dinero, hogar), cada uno calificado según cuánto ayuda de verdad, con un puntaje que sube a medida que los completas. Por ahora, las guías están en inglés.
+
+<b>Honesto sobre sus límites</b>
+Un teléfono no puede ver solicitudes de sondeo Wi-Fi, radar ni lidar, simuladores de antenas celulares ni cámaras que no transmiten. Los complementos opcionales (un sensor ESP32, un detector de radar Valentine One) cubren parte de eso.
+
+Todo se guarda cifrado en el teléfono. Los escaneos sin procesar se borran a los 30 días. Código fuente: https://github.com/0xnullsect0r/ghost-kit (AGPL-3.0).

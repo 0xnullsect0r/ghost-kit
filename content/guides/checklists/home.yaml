@@ -30,6 +30,12 @@ items:
   rating: 5
   cost: $150–1k
   legal: L*
+- id: home-ring-optout
+  section: setup
+  text: Keeping a Ring or other cloud camera? Turn on end-to-end encryption and opt out of Search Party and Community Requests.
+  rating: 3
+  cost: $0
+  legal: L
 - id: home-nomap
   section: setup
   text: Add _nomap to the end of your Wi-Fi name.

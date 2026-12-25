@@ -39,7 +39,9 @@ class AlertAndScanTest {
         val off = AlertSettings(categories = Category.entries.associateWith { CategoryAlert(false) })
         assertEquals(Decision.Quiet(QuietReason.CATEGORY_OFF), AlertPolicy().decide("k", cam(0), off))
         val router = c.classify(Fixtures.cradlepoint)!!
-        assertEquals(Decision.Quiet(QuietReason.LOW_CONFIDENCE), AlertPolicy().decide("r", router, AlertSettings()))
+        assertEquals(Decision.Quiet(QuietReason.NOT_ALERTABLE), AlertPolicy().decide("r", router, AlertSettings()))
+        val weak = c.classify(Fixtures.wifi("00:1C:3F:00:00:01"))!!.copy(confidence = 0.4) // alertable, but below the floor
+        assertEquals(Decision.Quiet(QuietReason.LOW_CONFIDENCE), AlertPolicy().decide("w", weak, AlertSettings()))
         val radio = c.classify(Fixtures.motorolaRadio)!!
         assertEquals(Decision.Quiet(QuietReason.NOT_ALERTABLE), AlertPolicy().decide("m", radio, AlertSettings()))
         assertEquals(Decision.Quiet(QuietReason.MUTED_SPOT), AlertPolicy().decide("k", cam(0), AlertSettings(), mutedHere = true))
@@ -97,6 +99,16 @@ class AlertAndScanTest {
         quietAfterFirst(List(14) { i -> -60 - i * 2 }) // moving away
     }
 
+    @Test fun oneWeakFirstPacketIsNotAnApproach() {
+        // The first packet of a parked device came in weak (edge of range, a body in the way); then steady readings.
+        // The alert baseline must not be that one packet, or the next few seconds look like 15 dB of "getting closer".
+        listOf(-95, -92).forEach { first ->
+            val ds = feed(AlertPolicy(), listOf(first) + List(13) { -80 })
+            assertIs<Decision.Alert>(ds.first())
+            assertTrue(ds.drop(1).all { it == Decision.Quiet(QuietReason.COOLDOWN) }, "re-alerted after a weak $first")
+        }
+    }
+
     @Test fun closerAlertCanBeTurnedOff() {
         val off = AlertSettings(alertWhenCloser = false)
         val ds = feed(AlertPolicy(), listOf(-88, -88, -87, -88, -85, -83, -80, -78, -76, -74, -72, -70, -68, -66), s = off)
@@ -108,10 +120,13 @@ class AlertAndScanTest {
         val walkOff = ScanPolicy.of(ScanMode.WALK, screenOn = false)
         assertFalse(walkOff.bleUnfiltered) // unfiltered scans are suspended screen-off anyway
         assertNull(walkOff.wifiIntervalMs)
+        assertFalse(walkOff.wifiAware)
+        assertTrue(ScanPolicy.of(ScanMode.WALK, screenOn = true).wifiAware)
+        assertFalse(ScanPolicy.of(ScanMode.LOW_POWER, screenOn = true).wifiAware)
         val drive = ScanPolicy.of(ScanMode.DRIVE, screenOn = false)
         assertEquals(BleScan.LOW_LATENCY, drive.ble)
         assertEquals(30_000L, drive.wifiIntervalMs)
-        assertTrue(drive.btClassicIntervalMs != null && drive.addOns)
+        assertTrue(drive.btClassicIntervalMs != null && drive.addOns && drive.wifiAware)
         assertEquals(drive, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false, alwaysOnFull = true))
         assertEquals(BleScan.OPPORTUNISTIC, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false).ble)
     }
@@ -147,5 +162,54 @@ class AlertAndScanTest {
         }.filterIsInstance<PipelineEvent.Following>()
         assertEquals(1, follows.size)
         assertEquals("D1:22:33:44:55:66", follows.single().alert.identity)
+    }
+
+    private fun tag(addr: String, t: Long) = Fixtures.ble(addr, mfg = Fixtures.airTag.manufacturerData, t = t)
+
+    @Test fun aWatchlistIgnoredTrackerNeverRaisesAFollowerAlert() {
+        val mine = WatchlistEntry("w", "My AirTag", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE)
+        val p = DetectionPipeline(c, watchlist = { listOf(mine) })
+        val home = LatLon(45.5, -122.6)
+        val follows = (0..20).flatMap { i ->
+            p.onAdvert(tag("D1:22:33:44:55:66", i * 60_000L), Geo.destination(home, 90.0, i * 400.0))
+        }.filterIsInstance<PipelineEvent.Following>()
+        assertTrue(follows.isEmpty())
+    }
+
+    @Test fun aFollowerAlertNamesTheRotatedTrackerNotWhateverWasHeardLast() {
+        val p = DetectionPipeline(c)
+        val home = LatLon(45.5, -122.6)
+        fun pos(t: Long) = Geo.destination(home, 90.0, t / 60_000.0 * 400.0)
+        val events = ArrayList<PipelineEvent>()
+        // The tag as A for 5 minutes, then (rotated) as B; a Tile rides along 40 s after each B sighting.
+        for (i in 0..5) events += p.onAdvert(tag("D1:00:00:00:00:0A", i * 60_000L), pos(i * 60_000L))
+        for (k in 0..8) {
+            val t = 310_000L + k * 60_000L
+            events += p.onAdvert(tag("D1:00:00:00:00:0B", t), pos(t))
+            p.snapshot(t + 40_000) // the UI prunes devices not heard for 5 minutes (A)
+            events += p.onAdvert(Fixtures.ble("E4:15:F6:00:11:22", sd = Fixtures.tile.serviceData, t = t + 40_000), pos(t + 40_000))
+        }
+        val f = events.filterIsInstance<PipelineEvent.Following>().first { it.alert.identity == "D1:00:00:00:00:0A" }
+        assertEquals("D1:00:00:00:00:0B", f.classification.advert.address)
+    }
+
+    @Test fun aClockSetBackDoesNotStallFollowerChecks() {
+        val p = DetectionPipeline(c)
+        val home = LatLon(45.5, -122.6)
+        val t0 = 10 * 3_600_000L
+        p.onAdvert(tag("D1:22:33:44:55:66", t0), home)
+        val back = t0 - 3_600_000L // the wall clock is corrected an hour back
+        val follows = (0..14).flatMap { i ->
+            p.onAdvert(tag("D1:22:33:44:55:77", back + i * 60_000L), Geo.destination(home, 90.0, i * 400.0))
+        }.filterIsInstance<PipelineEvent.Following>()
+        assertTrue(follows.isNotEmpty())
+    }
+
+    @Test fun aClockSetBackDoesNotStretchTheCooldown() {
+        val policy = AlertPolicy()
+        val t0 = 10 * 3_600_000L
+        assertIs<Decision.Alert>(policy.decide("k", cam(t0), AlertSettings()))
+        // An hour back: the cooldown measured from the future would stay quiet for 70 minutes.
+        assertIs<Decision.Alert>(policy.decide("k", cam(t0 - 3_600_000L), AlertSettings()))
     }
 }

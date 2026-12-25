@@ -7,12 +7,14 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
 import dev.nullsect0r.blindspot.core.geo.LatLon
+import dev.nullsect0r.ghostkit.core.scan.LocationPlan
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 
 /**
  * Where the phone is, only to place pins and learned spots (PLAN §5.4). Android's own LocationManager: no Google
- * services. Drive uses GPS every 5 s; Walk and Low power take the network/passive providers every 30-60 s.
- * A fix older than 2 minutes is not used.
+ * services. Drive uses GPS every 5 s; Walk and Low power take the network/passive providers every 30-60 s
+ * ([LocationPlan]; Walk falls back to a slow GPS only without a network provider). A fix older than 2 minutes is
+ * not used.
  */
 @SuppressLint("MissingPermission")
 class LocationTracker(private val ctx: Context) {
@@ -32,14 +34,11 @@ class LocationTracker(private val ctx: Context) {
         if (m == mode || lm == null || !Permissions.location(ctx)) return
         stop()
         mode = m
-        val (providers, interval) = when (m) {
-            ScanMode.DRIVE -> listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER) to 5_000L
-            ScanMode.WALK -> listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER) to 30_000L
-            ScanMode.LOW_POWER -> listOf(LocationManager.PASSIVE_PROVIDER, LocationManager.NETWORK_PROVIDER) to 60_000L
-        }
-        for (p in providers) {
-            if (runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)) {
-                runCatching { lm.requestLocationUpdates(p, interval, 10f, listener, Looper.getMainLooper()) }
+        val enabled = { p: String -> runCatching { lm.isProviderEnabled(p) }.getOrDefault(false) }
+        val plan = LocationPlan.of(m, networkAvailable = enabled(LocationManager.NETWORK_PROVIDER))
+        for (p in plan.providers) {
+            if (enabled(p)) {
+                runCatching { lm.requestLocationUpdates(p, plan.intervalMs, plan.minDistanceM, listener, Looper.getMainLooper()) }
                 runCatching { lm.getLastKnownLocation(p) }.getOrNull()?.let { if (better(it)) last = it }
             }
         }

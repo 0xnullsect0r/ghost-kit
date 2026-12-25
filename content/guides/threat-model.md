@@ -23,9 +23,9 @@ which of the two you are facing.
 | # | Adversary | Capability | How they get data | Main limits |
 |---|---|---|---|---|
 | A1 | **Data brokers and ad-tech** | Huge passive collection. Sell to anyone, including government | Apps, SDKs, RTB bidstream, cards, loyalty, public records | Legal duties under CCPA/Delete Act; opt-outs |
-| A2 | **Local police with ALPR/CCTV** (Flock, Vigilant, city CCTV, Ring/Axon requests) | Searchable record of vehicle movements across thousands of agencies. Some face recognition | Their own cameras, shared networks, HOA/business cameras | Retention limits, state law (CA SB 34), audits, budgets |
+| A2 | **Local police with ALPR/CCTV** (Flock, Vigilant, city CCTV, Ring/Axon requests) | Searchable record of vehicle movements across thousands of agencies. Some face recognition | Their own cameras, shared networks, HOA/business cameras | Retention limits and sharing bans in state law (CA SB 34; 2026 laws in WA, OR, CT), audits, budgets |
 | A3 | **Federal agencies** (ICE, CBP, FBI, NSA) | Buy broker data. Query ALPR networks through partners. FISA 702 for communications touching foreigners. Subpoenas and warrants | Purchases (A1), sharing (A2), legal process | Law and courts (Carpenter, Chatrie), politics |
-| A4 | **Private actors**: stalkers, abusive ex-partners, doxxers, repo companies | Cheap trackers (AirTags), people-search sites, face search (PimEyes), DRN repo-camera data | Public and broker data, physical access to your car or bag | Effort, money, unwanted-tracker alerts |
+| A4 | **Private actors**: stalkers, abusive ex-partners, doxxers, repo companies | Cheap trackers (AirTags), people-search sites, face search (PimEyes), DRN repo-camera data | Public and broker data, physical access to your car or bag | Effort, money, unwanted-tracker alerts on iPhone and Android, stalking and tracking laws |
 | A5 | **Platforms**: Google, Apple, Meta, Amazon, carriers | Everything you hand them. Answer legal process | Your accounts and devices | Their policies, E2EE, on-device storage |
 
 **Default assumption:** A1 feeds A2 and A3. Anything a broker can buy, an
@@ -92,8 +92,11 @@ ALPR on the only road in is a hard limit, so pick a different way of
 getting there.
 
 **S3. Stalker or abuser (A4).** Check for trackers (AirGuard, built-in alerts,
-Ghost Kit's tracker sweep). Use Safe at Home or confidential addresses, freezes, and
-people-search removals. Revoke shared accounts and Find My.
+Ghost Kit's tracker sweep) and stalkerware, but make a safety plan before
+removing anything, because removal can alert them. Use Safe at Home or
+confidential addresses, freezes, and people-search removals. Revoke shared
+accounts, Find My and car apps, and split your line off a shared phone plan.
+See [living.md](living.md) §4.
 
 **S4. Your car is a sensor.** Opt out of telematics data sharing. Consider a
 vehicle without an embedded modem. Check the insurance dongle and the toll

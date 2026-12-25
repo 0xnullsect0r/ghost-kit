@@ -80,7 +80,9 @@ object PinShare {
     /** `GK1:<generated, epoch s>;<code>,<lat>,<lon>,<minutes before generated>;…` */
     private fun readCompact(text: String, nowMs: Long): SharedPins {
         val parts = text.removePrefix(COMPACT_PREFIX).split(';')
-        val generated = parts.first().toLongOrNull()?.times(1000) ?: throw PinImportException("bad header")
+        // Exact arithmetic: a forged header or row must not wrap a Long into a plausible, fresh time.
+        val generated = parts.first().toLongOrNull()?.takeIf { it > 0 }?.let { exact { Math.multiplyExact(it, 1000L) } }
+            ?.takeIf { it <= nowMs + DAY_MS } ?: throw PinImportException("bad header")
         val rows = parts.drop(1).filter { it.isNotBlank() }
         if (rows.size > MAX_PINS) throw PinImportException("too many pins")
         var skipped = 0
@@ -89,7 +91,7 @@ object PinShare {
             val pin = if (f.size != 4 || f[0].length != 1) null else {
                 val cat = byCode[f[0][0]]; val lat = f[1].toDoubleOrNull(); val lon = f[2].toDoubleOrNull(); val ago = f[3].toLongOrNull()
                 if (cat == null || lat == null || lon == null || ago == null || ago < 0) null
-                else pin(cat, lat, lon, generated - ago * 60_000, nowMs)
+                else exact { Math.subtractExact(generated, Math.multiplyExact(ago, 60_000L)) }?.let { pin(cat, lat, lon, it, nowMs) }
             }
             pin.also { if (it == null) skipped++ }
         }
@@ -122,6 +124,8 @@ object PinShare {
         }
         return sb.toString() to n
     }
+
+    private inline fun exact(f: () -> Long): Long? = try { f() } catch (_: ArithmeticException) { null }
 
     private const val DAY_MS = 24 * 3_600_000L
     private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() }

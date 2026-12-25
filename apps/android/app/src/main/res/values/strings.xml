@@ -87,6 +87,10 @@
     <string name="sheet_remote_id">Remote ID</string>
     <string name="sheet_uas_id">Drone ID: %1$s</string>
     <string name="sheet_drone_pos">Drone at %1$s, %2$d m up</string>
+    <string name="sheet_drone_maker">Maker: %1$s</string>
+    <string name="sheet_operator_pos">Pilot or take-off point at %1$s</string>
+    <string name="sheet_operator_id">Operator ID: %1$s</string>
+    <string name="sheet_drone_note">Says: \"%1$s\"</string>
     <string name="sheet_signal">Signal, last 5 minutes</string>
     <string name="sheet_graph_desc">Signal strength over the last 5 minutes: now %1$d dBm, strongest %2$d dBm</string>
     <string name="sheet_seen">Heard %1$d×, strongest %2$d dBm. Address: %3$s</string>
@@ -160,7 +164,10 @@
     <string name="data_capture">Export a field capture</string>
     <string name="data_capture_sub">What unrecognised devices nearby broadcast in the last few minutes, for a new signature. Vendor prefixes only: no addresses, no location. Check it before you share it.</string>
     <string name="capture_none">Nothing unrecognised heard in the last few minutes. Start scanning near the device and try again.</string>
-    <string name="capture_subject">Ghost Kit field capture (%1$d devices)</string>
+    <plurals name="capture_subject">
+        <item quantity="one">Ghost Kit field capture (%1$d device)</item>
+        <item quantity="other">Ghost Kit field capture (%1$d devices)</item>
+    </plurals>
     <string name="data_qr_pins">Show pins as a QR code</string>
     <string name="data_qr_pins_sub">The newest pins, for a friend standing next to you.</string>
     <string name="data_import_pins">Import pins from a file</string>
@@ -182,7 +189,10 @@
         <item quantity="one">The newest %1$d of your %2$d pin. That\'s as many as fit in a code that scans easily.</item>
         <item quantity="other">The newest %1$d of your %2$d pins. That\'s as many as fit in a code that scans easily.</item>
     </plurals>
-    <string name="qr_desc">QR code holding %1$d pins</string>
+    <plurals name="qr_desc">
+        <item quantity="one">QR code holding %1$d pin</item>
+        <item quantity="other">QR code holding %1$d pins</item>
+    </plurals>
     <string name="qr_body">Category, place and time only, no scan history. Your friend opens it in any QR reader, copies the text, then uses Import pins from copied text in Ghost Kit. For all your pins, share the file instead.</string>
     <string name="qr_copy">Copy the text</string>
     <string name="qr_copied">Copied.</string>
@@ -213,7 +223,10 @@
     <string name="pass_label">Passphrase</string>
     <string name="pass_again">Again</string>
     <string name="data_done_export">Backup saved.</string>
-    <string name="data_done_import">Restored %1$d items.</string>
+    <plurals name="data_done_import">
+        <item quantity="one">Restored %1$d item.</item>
+        <item quantity="other">Restored %1$d items.</item>
+    </plurals>
     <string name="data_failed_import">Couldn\'t open that backup. Wrong passphrase, or not a Ghost Kit backup.</string>
     <string name="action_remove_for">Remove %1$s</string>
     <string name="action_undo_for">Undo the mute of %1$s</string>
@@ -221,6 +234,7 @@
     <string name="action_get">Get</string>
     <string name="channel_downloads">Map downloads</string>
     <string name="packs_downloading">Downloading the %1$s map</string>
+    <string name="packs_progress">%1$d / %2$d MB</string>
     <string name="map_no_pack_title">No map yet</string>
     <string name="map_no_pack_body">Pins and the camera map need a state map: the same offline map Blindspot uses, plus its camera list (OpenStreetMap / DeFlock). Downloaded once, then everything works offline. Your location is never sent.</string>
     <string name="map_get_state">Get %1$s</string>
@@ -323,8 +337,9 @@
     <string name="update_cancelled">Update cancelled.</string>
     <string name="update_check_failed">Couldn\'t check for updates: %1$s</string>
     <string name="update_checksum_mismatch">The download is damaged (checksum mismatch). Try again.</string>
+    <string name="update_checksum_missing">This release has no checksum for the download, so it wasn\'t installed.</string>
     <string name="update_download_failed">Download failed (%1$d)</string>
-    <string name="update_downloading">Downloading</string>
+    <string name="update_downloading_progress">Downloading %1$d%%</string>
     <string name="update_failed">Update failed</string>
     <string name="update_install_failed">Install failed.</string>
     <string name="update_install_failed_detail">Install failed: %1$s</string>
@@ -339,4 +354,42 @@
     <string name="update_install">Update now</string>
     <string name="set_sig_updates">Signature updates</string>
     <string name="set_sig_updates_desc">Weekly, on Wi-Fi, from Ghost Kit\'s public repository, checked against the app\'s own signing key. Database from %1$s.</string>
+
+    <!-- OpenStreetMap submission (docs/spec/osm.md) -->
+    <string name="set_osm">OpenStreetMap</string>
+    <string name="osm_setting">Submit cameras to OpenStreetMap</string>
+    <string name="osm_setting_desc">Off by default. Lets you add a confirmed fixed camera to OpenStreetMap, one at a time, after you review exactly what is sent: that one point and its tags, publicly, under your OpenStreetMap account (ODbL licence). It then shows up on DeFlock and in Blindspot. Never your trips or scan history.</string>
+    <string name="osm_unavailable">Not available in this build (no OpenStreetMap app registration).</string>
+    <string name="osm_sign_in">Sign in to OpenStreetMap</string>
+    <string name="osm_sign_in_sub">Opens openstreetmap.org in your browser. Ghost Kit asks only to modify the map; it never sees your password.</string>
+    <string name="osm_sign_out">Sign out of OpenStreetMap</string>
+    <string name="osm_sign_out_sub">Deletes the access token from this phone. You can also revoke it on openstreetmap.org under My Settings, OAuth 2 applications.</string>
+    <string name="osm_signed_in">Signed in to OpenStreetMap.</string>
+    <string name="osm_sign_in_denied">OpenStreetMap sign-in was cancelled.</string>
+    <string name="osm_sign_in_failed">OpenStreetMap sign-in failed. Try again.</string>
+    <string name="osm_submit">Submit to OpenStreetMap</string>
+    <string name="osm_pin_submitted">On OpenStreetMap as node %1$d.</string>
+    <string name="osm_view">View on OpenStreetMap</string>
+    <string name="osm_review_label">OpenStreetMap</string>
+    <string name="osm_review_title">Review before sending</string>
+    <string name="osm_review_body">Only this point and these tags are sent, in one changeset under your OpenStreetMap account. Edits on OpenStreetMap are public and permanent in its history. Check the place on the map first: it is where Ghost Kit placed the camera, which can be a few metres off.</string>
+    <string name="osm_position">Position</string>
+    <string name="osm_tags">Tags</string>
+    <string name="osm_key">Key</string>
+    <string name="osm_value">Value</string>
+    <string name="osm_remove_tag">Remove tag %1$s</string>
+    <string name="osm_add_tag">Add a tag</string>
+    <string name="osm_comment">Changeset comment</string>
+    <string name="osm_fix_tags">Every tag needs a key and a value (at most 255 characters, no key twice), man_made=surveillance must stay, and the comment can\'t be empty.</string>
+    <string name="osm_dupes_checking">Checking OpenStreetMap for cameras already mapped here…</string>
+    <string name="osm_dupes_none">No surveillance camera is mapped within 30 m.</string>
+    <string name="osm_dupes_failed">Couldn\'t check for cameras already mapped here. Look on openstreetmap.org before uploading.</string>
+    <plurals name="osm_dupes_found">
+        <item quantity="one">%1$d surveillance camera is already mapped within 30 m (nearest %2$d m). If it\'s the same one, don\'t upload.</item>
+        <item quantity="other">%1$d surveillance cameras are already mapped within 30 m (nearest %2$d m). If one is the same, don\'t upload.</item>
+    </plurals>
+    <string name="osm_upload">Upload</string>
+    <string name="osm_upload_anyway">It\'s a different camera: upload</string>
+    <string name="osm_uploading">Uploading…</string>
+    <string name="osm_done">Added to OpenStreetMap as node %1$d. Thank you.</string>
 </resources>

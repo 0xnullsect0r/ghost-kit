@@ -20,11 +20,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.concurrent.thread
 
 /**
  * Downloads one state's map and cameras: the signed manifest first (rejected if the signature fails), then each
  * wanted file with Range resume into `.part`, checked against the manifest's size and SHA-256. Then the camera
  * delta (small, unsigned, schema-checked by the engine), refreshed by [refreshDeltas].
+ *
+ * When Blindspot already has the state, its manifest (if the signature checks out under our own key) and files (if
+ * they match the manifest) are copied over the on-device link instead ([BlindspotPacks], app-link.md §5); anything it
+ * lacks or that doesn't match is downloaded as above.
  */
 class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     private val region get() = inputData.getString(KEY_REGION)!!
@@ -37,10 +42,15 @@ class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val dir = store.dir(region).apply { mkdirs() }
         try {
             runCatching { setForeground(foreground(0, 0)) }
-            val manifestBytes = g.http.get(BASE + "$region/manifest.json")
-            val sig = g.http.get(BASE + "$region/manifest.json.sig").decodeToString()
-            if (!PackStore.verifySignature(PackStore.publicKey(applicationContext), manifestBytes, sig)) throw PackException("bad signature")
-            val manifest = store.json.decodeFromString<Manifest>(manifestBytes.decodeToString())
+            val key = PackStore.publicKey(applicationContext)
+            val shared = BlindspotPacks.shared(applicationContext, region)
+            val local = shared?.let { BlindspotPacks.trust(it, key, region) }?.takeIf { it.complete }
+            val manifestBytes = local?.bytes ?: g.http.get(BASE + "$region/manifest.json")
+            if (local == null) {
+                val sig = g.http.get(BASE + "$region/manifest.json.sig").decodeToString()
+                if (!PackStore.verifySignature(key, manifestBytes, sig)) throw PackException("bad signature")
+            }
+            val manifest = local?.manifest ?: store.json.decodeFromString<Manifest>(manifestBytes.decodeToString())
             if (manifest.region != region) throw PackException("wrong region")
             val files = manifest.wanted
             val total = files.values.sumOf { it.size }
@@ -50,6 +60,13 @@ class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 val target = File(dir, name)
                 if (target.exists() && target.length() == pf.size && File(dir, "$name.ok").takeIf { it.exists() }?.readText() == pf.sha256) { done += pf.size; continue }
                 val part = File(dir, "$name.part")
+                // Blindspot's copy first (re-checked here against our trusted manifest), else the server.
+                if (shared?.files?.get(name) == pf && BlindspotPacks.copyVerified(BlindspotPacks.open(applicationContext, region, name), part, pf)) {
+                    target.delete(); part.renameTo(target)
+                    File(dir, "$name.ok").writeText(pf.sha256)
+                    done += pf.size
+                    continue
+                }
                 g.http.download(BASE + "$region/$name", part, pf.size) { got ->
                     g.packProgress.value = g.packProgress.value + (region to ((done + got).toFloat() / total))
                     notify(done + got, total)
@@ -88,7 +105,7 @@ class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         return NotificationCompat.Builder(applicationContext, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_ghost)
             .setContentTitle(applicationContext.getString(R.string.packs_downloading, name))
-            .setContentText(if (total > 0) "${done / 1_000_000} / ${total / 1_000_000} MB" else "")
+            .setContentText(if (total > 0) applicationContext.getString(R.string.packs_progress, (done / 1_000_000).toInt(), (total / 1_000_000).toInt()) else "")
             .setProgress(100, pct, total <= 0)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
             .addAction(0, applicationContext.getString(R.string.action_pause), WorkManager.getInstance(applicationContext).createCancelPendingIntent(id))
@@ -108,12 +125,18 @@ class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.channel_downloads), NotificationManager.IMPORTANCE_LOW))
         }
 
+        /** Off the main thread: asking Blindspot may start its process. */
         fun start(ctx: Context, region: String) {
-            val req = OneTimeWorkRequestBuilder<PackWorker>()
-                .setInputData(workDataOf(KEY_REGION to region))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresStorageNotLow(true).build())
-                .addTag("pack").build()
-            WorkManager.getInstance(ctx).enqueueUniqueWork("pack:$region", ExistingWorkPolicy.KEEP, req)
+            val app = ctx.applicationContext
+            thread(name = "pack-start") {
+                // Blindspot has all of it (signed manifest and files): a copy on the phone, no network needed.
+                val network = if (BlindspotPacks.covers(app, region)) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED
+                val req = OneTimeWorkRequestBuilder<PackWorker>()
+                    .setInputData(workDataOf(KEY_REGION to region))
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
+                    .addTag("pack").build()
+                WorkManager.getInstance(app).enqueueUniqueWork("pack:$region", ExistingWorkPolicy.KEEP, req)
+            }
         }
 
         fun cancel(ctx: Context, region: String) = WorkManager.getInstance(ctx).cancelUniqueWork("pack:$region")

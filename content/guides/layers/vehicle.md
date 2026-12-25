@@ -1,6 +1,6 @@
 # Vehicle layer: ALPR and car tracking — research notes
 
-*Researched 2026-12-12. Every claim has a URL. Where a claim comes from one secondary source, memory, or a vendor's own marketing, it is flagged. Items marked "unconfirmed" were not checked against a primary source. A fact-check pass on 2026-12-12 resolved the legal items it could reach; see the verification log in §7.*
+*Researched 2026-12-12. Every claim has a URL. Where a claim comes from one secondary source, memory, or a vendor's own marketing, it is flagged. Items marked "unconfirmed" were not checked against a primary source. A fact-check pass on 2026-12-12 resolved the legal items it could reach, and a refresh on 2026-12-25 closed several open items; see the verification log in §7.*
 
 ---
 
@@ -18,8 +18,8 @@
 ### 1.1 Flock Safety (largest US fixed ALPR network)
 
 **Products**
-- **Falcon** is the flagship fixed LPR camera. It is solar-capable, motion-activated, uploads over LTE and is marketed as "infrastructure free" ([Flock Falcon blog](https://www.flocksafety.com/blog/ow-your-agency-can-benefit-from-the-flock-safety-falcon-camera), [Flock LPR products](https://www.flocksafety.com/products/flock-cameras)).
-- The product line also includes **Falcon SR** ([Flock](https://www.flocksafety.com/devices/falcon-sr)) and **Falcon Flex** ([TrustRadius listing](https://www.trustradius.com/products/flock-safety-falcon-flex/details)). Unconfirmed: Flex is a smaller, repositionable unit.
+- **Falcon** was the flagship fixed LPR camera. It is solar-capable, motion-activated, uploads over LTE and is marketed as "infrastructure free" ([Flock Falcon blog](https://www.flocksafety.com/blog/ow-your-agency-can-benefit-from-the-flock-safety-falcon-camera)).
+- **Current names (December 2026):** Flock's LPR page no longer uses the Falcon names. It lists **Standard LPR**, **Wide-Range LPR**, **Long-Range LPR** (high-speed, multi-lane roads), **Flex LPR** ("portable unit for temporary, seasonal, or changing deployments"), **LPR Pro** and **LPR Trailers** ([Flock LPR products](https://www.flocksafety.com/products/license-plate-readers), [LPR cameras](https://www.flocksafety.com/products/lpr-cameras)). The old Falcon SR and Falcon Flex pages now 404. Older reports and DeFlock tags still say Falcon, Falcon SR and Falcon Flex; treat them as the same hardware family.
 - **Condor** is a PTZ/video camera, including a **Solar Condor** ([TechCrunch](https://techcrunch.com/2024/05/16/oh-great-i-feel-safer-already/), [Flock Falcon/Condor bundles](https://flocksafety.com/devices/falcon-condor-video-bundles)).
 - **"Sparrow":** I found no source for a Flock product with this name. Treat it as unconfirmed and do not publish it.
 - **Raven**, renamed **"Audio Detection"** in 2026, is an acoustic sensor. It flags gunshots, fireworks, crashes and "sideshows" and processes audio on-device in about 5-second windows ([Flock: how audio detection works](https://www.flocksafety.com/blog/how-flocks-audio-detection-works)).
@@ -65,7 +65,7 @@
 - **Illinois Secretary of State audit (June and Aug 2025):** a Texas officer searched Illinois data in an abortion-related case. 46 out-of-state agencies were cut off, 262 immigration-related searches were found via Mount Prospect, and CBP had accessed Illinois data. Flock disputes the legal conclusions ([NPR Illinois](https://www.nprillinois.org/illinois/2025-06-12/illinois-license-plate-cameras-used-illegally-by-out-of-state-police-giannoulias-says), [NPR Illinois Aug](https://www.nprillinois.org/illinois/2025-08-27/hundreds-of-police-departments-use-camera-company-accused-of-breaking-state-law), [CBS Chicago](https://www.cbsnews.com/chicago/news/texas-illegal-access-mount-prospect-license-plate-data-woman-abortion)).
 - **Security:**
   - Jon "GainSec" Gaines published a white paper ("Examining the Security Posture of an Anti-Crime Ecosystem") in Nov 2025 with Benn Jordan's video. A physical button press opens a Wi-Fi hotspot, then ADB gives root ([Privacy Guides](https://www.privacyguides.org/news/2025/11/17/ben-jordan-exposes-severe-security-vulnerabilities-in-flock-surveillance-cameras/), [Jalopnik](https://jalopnik.com/2268092/how-easy-hack-flock-cameras)).
-  - CVE-2025-59403 covers an unauthenticated admin API (/adb/enable) in Flock's "Collins" Android app ([PT Security dbugs](https://dbugs.ptsecurity.com/vulnerability/PT-2025-40410)).
+  - CVE-2025-59403 covers an unauthenticated admin API (/adb/enable) in Flock's "Collins" Android app ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2025-59403), [PT Security dbugs](https://dbugs.ptsecurity.com/vulnerability/PT-2025-40410); the dbugs site did not respond on 2026-12-25).
   - About 60 Flock Condor cameras were found livestreaming to the open internet ([404 Media](https://www.404media.co/flock-exposed-its-ai-powered-cameras-to-the-internet-we-tracked-ourselves/)).
   - Gaines followed up at DEF CON 34 with "Bird Hunting Season: The Final Flight" ([DEF CON media](https://media.defcon.org/DEF%20CON%2034/DEF%20CON%2034%20presentations/DEF%20CON%2034%20-%20Jon%20Gaines%20-%20Bird%20Hunting%20Season%20The%20Final%20Flight%20-%20PDF%20v1.pdf)).
 - **August 2026 "guardrails":**
@@ -88,7 +88,7 @@
 - **Takeaway:** a car parked on a street or in an apartment lot gets scanned by passing repo trucks. This private data is **not covered by SB 34's public-agency sharing limits** in the same way, and police can buy access to it.
 
 ### 1.3 Axon (Fleet 3 in-car ALPR; fixed ALPR)
-- **Fleet 3** dash cams with built-in ALPR began shipping in 2021 and require the Axon Evidence cloud ([Officer.com](https://www.officer.com/vehicles-fleet/vehicles-equipment/in-car-video/press-release/21229498/axon-axon-fleet-3-has-arrived-next-generation-in-car-video-system-with-alpr-now-shipping-to-public-safety-agencies), [Fleet 3 user guide](https://cdn.mediavalet.com/usva/axon/DEnxK4UE1Ey26ilyGJfvhw/f4J6jBjgQU2ZzJMLU7dBCQ/Original/Axon%20Fleet%203%20User%20Guide%20EN_US.pdf)).
+- **Fleet 3** dash cams with built-in ALPR began shipping in 2021 and require the Axon Evidence cloud ([Officer.com](https://www.officer.com/vehicles-fleet/vehicles-equipment/in-car-video/press-release/21229498/axon-axon-fleet-3-has-arrived-next-generation-in-car-video-system-with-alpr-now-shipping-to-public-safety-agencies), [Fleet 3 user guide, archived](http://web.archive.org/web/20260617164402/https://cdn.mediavalet.com/usva/axon/DEnxK4UE1Ey26ilyGJfvhw/f4J6jBjgQU2ZzJMLU7dBCQ/Original/Axon%20Fleet%203%20User%20Guide%20EN_US.pdf)).
 - Every patrol car with Fleet 3 is effectively a **mobile ALPR**. No published Axon default retention was found; it is agency policy.
 - **Cities moving from Flock to Axon:**
   - Denver, Ferndale MI, Grand Chute WI, Knoxville, Longmont, Syracuse, Douglas County CO (per 404 Media).
@@ -125,7 +125,7 @@
 
 | Vendor | Typical form | Where | Connectivity | Captures beyond plate | Retention (default / typical) |
 |---|---|---|---|---|---|
-| Flock Falcon/Flex | Black box on thin pole, often solar panel | Residential arterials, HOAs, retail lots, city entrances | LTE (AT&T/Verizon seen), Wi-Fi/BLE radio onboard | Make, color, type, stickers, racks; people and bikes detected on-device | 30 d → 7 d default for new customers (Aug 2026); agency-set |
+| Flock LPR (ex-Falcon) / Flex LPR | Black box on thin pole, often solar panel | Residential arterials, HOAs, retail lots, city entrances | LTE (AT&T/Verizon seen), Wi-Fi/BLE radio onboard | Make, color, type, stickers, racks; people and bikes detected on-device | 30 d → 7 d default for new customers (Aug 2026); agency-set |
 | Flock Raven / Audio Detection | Small pole/streetlight-mounted sensor | High-crime blocks | LTE; BLE services reported | Audio events | Not found |
 | Motorola Vigilant (police) | Trunk/roof pods; fixed pole units | Patrol cars, intersections | Cellular | Vehicle image | Agency policy |
 | DRN (repo trucks) | Roof/light-bar pods on repo trucks | Apartment lots, streets, everywhere | Cellular | Vehicle image, GPS, time | Historically indefinite (press) |
@@ -262,10 +262,12 @@ Rating scale: 5 = reliably prevents your vehicle being logged or linked; 1 = neg
     - Consumer access, deletion and opt-out rights.
     - An exception for emergency responders.
   - Sources: [FTC](https://ftc.gov/news-events/news/press-releases/2026/01/ftc-finalizes-order-settling-allegations-gm-onstar-collected-sold-geolocation-data-without-consumers), [TechCrunch](https://techcrunch.com/2026/01/14/the-ftcs-data-sharing-order-against-gm-is-finally-settled/).
-  - Texas AG separately sued GM (Aug 2024) and **Allstate/Arity** (Jan 2025). The Arity suit alleges Allstate paid app makers to embed SDKs that collected driving data on 45M+ Americans ([Texas AG](https://www.texasattorneygeneral.gov/news/releases/attorney-general-ken-paxton-sues-allstate-and-arity-unlawfully-collecting-using-and-selling-over-45)). Current status not checked.
+  - Texas AG separately sued GM (Aug 2024) and **Allstate/Arity** (Jan 2025), the first suit under the Texas Data Privacy and Security Act. The Arity suit alleges Allstate paid app makers to embed SDKs that collected driving data on 45M+ Americans ([Texas AG](https://www.texasattorneygeneral.gov/news/releases/attorney-general-ken-paxton-sues-allstate-and-arity-unlawfully-collecting-using-and-selling-over-45)).
+  - **Status (December 2026): unresolved, no settlement found.** In April 2025 a Montgomery County judge ruled Allstate Corp. could not be sued in Texas ([Bloomberg Law](https://news.bloomberglaw.com/ip-law/allstate-ends-texas-data-collection-claims-in-latest-paxton-blow)). In May 2026 a Texas appeals court heard argument on whether the case against Arity can proceed, with the panel appearing split ([Bloomberg Law](https://news.bloomberglaw.com/litigation/allstate-defense-to-paxton-app-tracking-suit-splits-texas-court)). In October 2026 Allstate and Arity sought sanctions against the state over its handling of expert witnesses ([MLex](https://www.mlex.com/mlex/data-privacy-security/articles/2539160/arity-allstate-seek-sanctions-against-texas-in-first-suit-over-state-privacy-law)). [Secondary, partly paywalled.] Texas v. GM status not checked.
 - **Honda and Hyundai to Verisk** (Wyden/Markey letter, 26 July 2024):
   - Hyundai shared data from 1.7M cars for $1.04M (61¢ per car) and auto-enrolled owners who activated connectivity.
   - Honda shared data from 97,000 cars for $25,920 (26¢ per car), opt-in with buried disclosure.
+  - Verisk told Privacy4Cars in 2024 that it no longer receives driving data from automakers and no longer sells driving-behavior reports to insurers. LexisNexis did not make the same commitment ([The Record](https://therecord.media/data-broker-shuts-product-driver-patterns)).
   - Sources: [Wyden press release](https://www.wyden.senate.gov/news/press-releases/wyden-investigation-reveals-new-details-about-automakers-sharing-of-driver-information-with-data-brokers-wyden-and-markey-urge-ftc-to-crack-down-on-disclosures-of-americans-data-without-drivers-consent), [letter PDF](https://www.wyden.senate.gov/imo/media/doc/wyden-markey_auto_privacy_letter_to_ftc.pdf).
 - **Toyota:** connected-services opt-out is by phone at (800) 331-4331, through the app, or via the in-car SOS button. Toyota distinguishes "opt out of Connected Services" from "**deactivate data transmission**" (DCM). Ask for the latter explicitly ([Toyota privacy notice](https://www.toyota.com/privacyvts), [PDF](https://www.toyota.com/content/dam/toyota/privacyvts/pdf/toyota-connected-services-privacy-notice.pdf)). Opting out loses roadside and automatic crash notification.
 - **Mozilla Privacy Not Included (Sept 2023):**
@@ -273,7 +275,7 @@ Rating scale: 5 = reliably prevents your vehicle being logged or linked; 1 = neg
   - 84% share or sell data, and none met minimum security standards.
   - Nissan ranked worst per Mozilla; Tesla was also near the bottom.
   - Source: [Mozilla](https://www.mozillafoundation.org/fy-NL/privacynotincluded/articles/its-official-cars-are-the-worst-product-category-we-have-ever-reviewed-for-privacy/).
-  - The report is now 3 years old, but no brand has fundamentally changed its model.
+  - The report is now 3 years old, but no brand has fundamentally changed its model. Mozilla sunset the Privacy Not Included site in August 2026, so this report won't be updated ([Privacy Guides forum](https://discuss.privacyguides.net/t/mozillas-privacy-not-included-has-sunsetted/39887); single secondary source, Mozilla's notice not retrieved).
 - **Security as a privacy issue:** in the Subaru STARLINK flaw (reported Nov 2024, published Jan 2025), an admin portal exposed about a year of precise location history for any US, Canadian or Japanese Subaru, searchable by name, email, phone or VIN. Subaru confirmed staff can access location data ([KBB](https://www.kbb.com/car-news/security-researchers-we-could-remotely-start-track-subarus), [SecurityWeek](https://www.securityweek.com/subaru-starlink-vulnerability-exposed-cars-to-remote-hacking/)). **Even if the automaker doesn't sell your data, it holds it.**
 
 ### 4.2 Countermeasures for telematics
@@ -309,7 +311,7 @@ Rating scale: 5 = reliably prevents your vehicle being logged or linked; 1 = neg
 - Progressive Snapshot, State Farm Drive Safe & Save, Allstate Drivewise and similar programs log speed, braking, time of day, and often GPS.
 - Allstate/Arity allegedly also collected driving data via third-party apps, *without* any insurance enrollment ([Texas AG](https://www.texasattorneygeneral.gov/news/releases/attorney-general-ken-paxton-sues-allstate-and-arity-unlawfully-collecting-using-and-selling-over-45), [The Register](https://www.theregister.com/2025/01/14/allstate_accused_of_paying_app/)).
 - **Countermeasure: don't enroll; audit phone apps for driving-detection SDKs; deny "Motion & Fitness" and background location.** Effectiveness 3/5, cost free (you forgo discounts), legal.
-- **Also:** request your LexisNexis consumer disclosure report (LexisNexis Risk Solutions consumer portal) and Verisk report to see what insurers have on you (portal URL not fetched).
+- **Also:** request your free LexisNexis consumer disclosure report, which includes any telematics driving data insurers received ([LexisNexis consumer portal](https://consumer.risk.lexisnexis.com/request)). Verisk says it stopped selling driving-behavior reports in 2024 (§4.1), so LexisNexis is the one to check first.
 
 ### 4.4 Toll transponders (FasTrak / E-ZPass)
 - Every toll gantry, and some non-toll readers, log the transponder ID and time. Pay-by-plate means ALPR is used anyway on toll roads.
@@ -363,7 +365,7 @@ Rating scale: 5 = reliably prevents your vehicle being logged or linked; 1 = neg
   - **.54: private right of action**, with actual damages but not less than **$2,500 liquidated**, punitive damages for willful violations, and attorney's fees ([1798.90.54](https://california.public.law/codes/civil_code_section_1798.90.54)).
   - **.55:** a public meeting for public comment is required before implementing an ALPR program. A public agency "shall not sell, share, or transfer ALPR information, except to another public agency" ([1798.90.55](https://california.public.law/codes/civil_code_section_1798.90.55)).
 - **AG Bulletin 2023-DLE-06 (27 Oct 2023):** "public agency" means CA state and local agencies only. Sharing with **out-of-state or federal** agencies is prohibited, including via vendor databases ([bulletin PDF](https://oag.ca.gov/system/files/media/2023-dle-06.pdf), [EFF](https://www.eff.org/deeplinks/2023/10/victory-california-department-justice-declares-out-state-sharing-license-plate)). Police associations dispute this reading. ACLU NorCal found dozens of agencies still sharing in Jan 2024 ([ACLU NorCal letter](https://www.aclunc.org/sites/default/files/2024-01-31_letter_to_ag_bonta_re_sb_34_final.pdf)).
-- **People v. City of El Cajon** (San Diego Superior Ct., filed 3 Oct 2025): a writ of mandate over El Cajon sharing Flock data with 100+ out-of-state agencies. The AG filed a further motion on 21 Jan 2026. **No merits ruling found as of this research** ([AG press release](https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-sues-el-cajon-illegally-sharing-license-plate-data-out), [AG Jan 2026](https://oag.ca.gov/node/617364), [CalMatters](https://calmatters.org/justice/2025/10/el-cajon-police-license-plate-data/)).
+- **People v. City of El Cajon** (San Diego Superior Ct., filed 3 Oct 2025): a writ of mandate over El Cajon sharing Flock data with federal agencies and agencies in 26 other states. The AG filed a further motion on 21 Jan 2026 asking the court to halt the sharing immediately. **No ruling found as of 2026-12-25** ([AG press release](https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-sues-el-cajon-illegally-sharing-license-plate-data-out), [AG Jan 2026](https://oag.ca.gov/node/617364), [CalMatters](https://calmatters.org/justice/2025/10/el-cajon-police-license-plate-data/)).
 - **SB 274 (2025):**
   - Would have set a 60-day retention cap and DOJ audits.
   - **Vetoed by Newsom in Oct 2025** ([CalMatters](https://calmatters.org/economy/technology/2025/10/newsom-vetoes-license-plate-reader-regulations/)).
@@ -437,10 +439,18 @@ Web search was unavailable in this pass (budget exhausted), so checks used direc
 - McCarthy (Justia 403). DPPA, VC 1808.21, VC 4462/4463, FMVSS 138.
 - Vermont's current ALPR text (NCSL entry is internally inconsistent).
 
+**Refresh 2026-12-25**
+- Flock renamed its LPR line (Standard / Wide-Range / Long-Range / Flex LPR, LPR Pro); Falcon SR and Falcon Flex pages 404. Updated §1.1 and the §1 table.
+- Texas v. Allstate/Arity: unresolved (Allstate Corp. dismissed for jurisdiction April 2025; Arity appeal argued May 2026; sanctions motion October 2026).
+- Verisk exited automaker driving data in 2024; LexisNexis consumer portal URL added.
+- Mozilla Privacy Not Included sunset August 2026 (single secondary source).
+- Dead links: Axon Fleet 3 guide now points at an archive.org snapshot; CVE-2025-59403 now cites NVD.
+- El Cajon: still no ruling found; the "100+ agencies" figure was replaced with the AG's "26 states plus federal" wording.
+
 **Still open**
-- El Cajon case status.
+- El Cajon ruling.
 - DeFlock camera counts.
 - Flock National Lookup settings for CA.
 - Axon fixed-ALPR product.
-- Texas v. GM / Allstate status.
+- Texas v. GM status; Arity appeal decision.
 - AB 3138 chapter number.

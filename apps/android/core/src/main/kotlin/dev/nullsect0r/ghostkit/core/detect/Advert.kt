@@ -44,6 +44,6 @@ object Uuids {
 }
 
 /** True when a MAC address has the locally administered bit set (random/private: no vendor prefix). */
-fun isLocallyAdministered(mac: String): Boolean = mac.length >= 2 && (mac.substring(0, 2).toInt(16) and 0x02) != 0
+fun isLocallyAdministered(mac: String): Boolean = ((mac.take(2).toIntOrNull(16) ?: 0) and 0x02) != 0
 
 internal fun hex(s: String): ByteArray = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }

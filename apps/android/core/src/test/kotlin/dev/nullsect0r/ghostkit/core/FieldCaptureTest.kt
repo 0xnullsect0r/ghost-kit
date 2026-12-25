@@ -2,6 +2,7 @@ package dev.nullsect0r.ghostkit.core
 
 import dev.nullsect0r.blindspot.core.geo.LatLon
 import dev.nullsect0r.ghostkit.core.capture.FieldCapture
+import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.Classifier
 import dev.nullsect0r.ghostkit.core.detect.DetectionPipeline
 import dev.nullsect0r.ghostkit.core.sig.SignatureDb
@@ -56,6 +57,37 @@ class FieldCaptureTest {
         p.onAdvert(Fixtures.ble("7A:00:00:00:00:09", name = "Ari's iPhone", t = 0), here)
         // Nothing left to match on: both are dropped rather than exported empty.
         assertTrue(FieldCapture.build(p.unmatchedHeard(1000), "v", "s", "d").devices.isEmpty())
+    }
+
+    @Test fun realisticPersonalNamesAreLeftOut() {
+        listOf(
+            "Sarah's AirPods", "iPhone de Juan", "Galaxy Buds (Mike)", // already caught
+            "SARAH'S JBL", "José's Speaker", "Zoë’s Kindle", // possessive in capitals or with a non-ASCII letter
+            "Bose QC35 (Mike)", "Echo Dot (Renée)", // a first name in brackets
+            "Echo Dot de María", "Bose von Jürgen", "Speaker van Daan", // "X of <name>"
+            "José García", // a full name with accents
+        ).forEach { assertTrue(FieldCapture.looksPersonal(it), it) }
+        listOf("Speaker (LE)", "Buds2 (2nd gen)", "DIRECT-xy-HP M15", "SN-CAM-7781").forEach { assertFalse(FieldCapture.looksPersonal(it), it) }
+    }
+
+    @Test fun aNameCarryingAFullAddressIsLeftOut() {
+        val p = DetectionPipeline(c)
+        // Random addresses (no vendor prefix exported), but the names spell out a hardware address.
+        p.onAdvert(Fixtures.ble("7A:00:00:00:00:01", name = "BT_A4C138D2E1F0", uuids = listOf("fff0"), t = 0), here)
+        p.onAdvert(Fixtures.ble("7A:00:00:00:00:02", name = "Cam-A4:C1:38:D2:E1:F1", uuids = listOf("fff1"), t = 0), here)
+        p.onAdvert(Fixtures.wifi("02:00:00:00:00:03", ssid = "setup-a4-c1-38-d2-e1-f2", ies = listOf(Fixtures.hex("00 11 22 01 05")), t = 0), here)
+        val json = FieldCapture.toJson(FieldCapture.build(p.unmatchedHeard(1000), "v", "s", "d"))
+        assertFalse(json.contains("A4C138", ignoreCase = true) || json.contains("A4:C1:38", ignoreCase = true) || json.contains("a4-c1-38"), json)
+    }
+
+    @Test fun probedNetworkNamesAreNeverExported() {
+        // A phone probing for a network it remembers: the SSID is where its owner has been, whatever it looks like.
+        val p = DetectionPipeline(c)
+        p.onAdvert(Advert(Radio.ESP32, "00:1B:2C:00:00:07", true, -60, 0, ssid = "NETGEAR42-5G", probeFingerprint = "1,50,3,45"), here)
+        val d = FieldCapture.build(p.unmatchedHeard(1000), "v", "s", "d").devices.single()
+        assertNull(d.ssid)
+        assertEquals("1,50,3,45", d.probeFingerprint)
+        assertEquals("00:1B:2C", d.oui)
     }
 
     @Test fun recognisedDevicesAreNotInTheCaptureAndOldOnesExpire() {

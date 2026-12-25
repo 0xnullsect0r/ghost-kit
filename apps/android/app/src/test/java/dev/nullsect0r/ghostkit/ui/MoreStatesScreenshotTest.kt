@@ -218,10 +218,10 @@ class MoreStatesScreenshotTest {
     }
 
     @Config(qualifiers = PHONE_TALL)
-    @Test fun pinSheetSighting() = shot("pin-sheet") { sheet { PinSheet(pin(1, Category.POLICE, "Axon"), now, false, MapActions()) {} } }
+    @Test fun pinSheetSighting() = shot("pin-sheet") { sheet { PinSheet(pin(1, Category.POLICE, "Axon"), now, false, MapActions(), dev.nullsect0r.ghostkit.ui.map.OsmHooks(), {}) {} } }
 
     @Config(qualifiers = PHONE_TALL)
-    @Test fun pinSheetConfirmedFixed() = shot("pin-sheet-fixed") { sheet { PinSheet(pin(2, Category.ALPR, "Flock Safety", confirmed = true, count = 14), now, true, MapActions()) {} } }
+    @Test fun pinSheetConfirmedFixed() = shot("pin-sheet-fixed") { sheet { PinSheet(pin(2, Category.ALPR, "Flock Safety", confirmed = true, count = 14), now, true, MapActions(), dev.nullsect0r.ghostkit.ui.map.OsmHooks(), {}) {} } }
 
     @Test fun cameraSheet() = shot("camera-sheet") {
         sheet { CameraSheet(Camera("c1", LatLon(45.5, -122.6), brand = "Flock Safety", operator = "Portland Police Bureau"), false, MapActions()) {} }

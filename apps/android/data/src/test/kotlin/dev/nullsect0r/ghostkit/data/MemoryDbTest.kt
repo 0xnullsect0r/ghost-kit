@@ -125,6 +125,8 @@ class MemoryDbTest {
         assertFailsWith<Exception> { Gkx.decrypt(file, "wrong horse!".toCharArray(), rounds = 1000) }
         file[file.size - 1] = (file.last() + 1).toByte()
         assertFailsWith<Exception> { Gkx.decrypt(file, "correct horse".toCharArray(), rounds = 1000) }
+        // Oversized input is refused before any key derivation or decryption.
+        assertFailsWith<IllegalArgumentException> { Gkx.decrypt("GKX1".toByteArray() + ByteArray(Gkx.MAX_BYTES), "correct horse".toCharArray(), rounds = 1000) }
     }
 
     @Test fun pinFeedIsReadByBlindspotsParser() = runBlocking {

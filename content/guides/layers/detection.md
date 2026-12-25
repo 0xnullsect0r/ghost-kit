@@ -1,6 +1,6 @@
 # Mapping & detection: ALPR / surveillance-camera data, RF signatures, routing
 
-Researched 2026-12-12. Every claim has a source URL next to it. "Verified" means I ran it or read the source code myself (repos shallow-cloned on 2026-12-12). It does not mean the claim was confirmed in the field.
+Researched 2026-12-12; §3.4–3.5 added 2026-12-25. Every claim has a source URL next to it. "Verified" means I ran it or read the source code myself (repos shallow-cloned on 2026-12-12). It does not mean the claim was confirmed in the field.
 
 Note: the web-search quota ran out partway through. Items marked **(not found / unverified)** were not chased further; a follow-up session could pick them up.
 
@@ -233,6 +233,17 @@ Patrol-vehicle inference (RF Sentinel): two or more *different* roles (body cam,
 6. **Legal and ethics:** keep the scanner strictly receive-only. Don't connect to Raven GATT or read GPS characteristics; that's active access to someone else's device.
 7. **Evidence:** a match is context, not proof (RF Sentinel).
 
+### 3.4 Drones: FAA Remote ID (added 2026-12-25)
+- **What's broadcast:** under 14 CFR Part 89, drones over 0.55 lb (and every Part 107 flight) must broadcast Remote ID. The FAA ended discretionary enforcement on 2024-03-16. Standard Remote ID drones send their serial number or session ID, position, altitude, velocity, and the **control station's** latitude, longitude and altitude. Add-on broadcast modules send the **take-off** location instead. https://www.faa.gov/newsroom/faa-ends-discretionary-enforcement-policy-drone-remote-identification ; https://www.faa.gov/sites/faa.gov/files/2021-08/RemoteID_Executive_Summary.pdf
+- **Who can receive it:** the FAA designed the broadcast to be "compatible with existing personal wireless devices", so anyone in range can read it. Only the FAA can match a serial number to the registered owner; police can ask the FAA. https://www.federalregister.gov/documents/2021/01/15/2020-28948/remote-identification-of-unmanned-aircraft
+- **Transports (ASTM F3411 / OpenDroneID):** Bluetooth 4 legacy adverts (every phone receives these), Bluetooth 5 long range (phone-dependent), Wi-Fi NAN, and Wi-Fi beacons (subject to Android's scan throttling, §4.2). The open-source OpenDroneID Android receiver (Apache-2.0) decodes all four and plots the operator or take-off point when it is sent. https://github.com/opendroneid/receiver-android
+- **Limits:** drones under 0.55 lb flown recreationally, flights inside FAA-recognized identification areas, and some government flights may not broadcast, and non-compliant drones simply don't. A missing Remote ID signal is not proof that no drone is there. Receiving is legal; jamming, spoofing or disabling a drone is not (legal.md §3).
+
+### 3.5 Personal trackers and the DULT standard (added 2026-12-25)
+- **Built-in alerts:** since May 2024 iPhones (iOS 17.5+) and Android phones (6.0+, through Google Play services) alert on trackers that implement the joint Apple-Google unwanted-tracker specification. Android's alerts cover Find Hub tags and AirTags and offer a manual scan; a "Tracker traveling with you" alert can be paused for up to 24 hours. https://support.google.com/android/answer/13658562 ; https://support.apple.com/en-us/119874
+- **Standard status:** the IETF DULT working group (Detecting Unwanted Location Trackers) is turning that spec into a standard. As of December 2026 it is **still a draft, not an RFC**: the accessory protocol is at draft-ietf-dult-accessory-protocol-01 (2026-10-27), the threat model at -06 (2026-12-10), and the "finding tracking tags" draft has expired. Trackers that don't implement it, including cheap GPS trackers with their own SIM, raise no phone alert at all. https://datatracker.ietf.org/group/dult/documents/
+- **Implication for Ghost Kit:** the OS alerts are the first line; Ghost Kit's tracker sweep adds tags the OS misses and a log over time. A cellular GPS tracker doesn't advertise over BLE while idle, so a physical check of the car (§4 of living.md) is still needed.
+
 ---
 
 ## 4. Platform APIs for a passive scanner
@@ -303,4 +314,5 @@ Patrol-vehicle inference (RF Sentinel): two or more *different* roles (body cam,
 - taginfo `surveillance:type=ALPR` = 162,081.
 - IEEE oui.csv lookups for every OUI in §3.2.
 - Atlas of Surveillance CSV parsed: 15,239 rows, 3,865 ALPR.
+- 2026-12-25: added §3.4 (Remote ID; FAA, Federal Register, OpenDroneID receiver README) and §3.5 (unwanted-tracker alerts; IETF DULT datatracker). Link check: every source URL answered except API endpoints that need a query (Overpass, dontgetflocked API and tiles) and sites that block automated fetches (MuckRock, Sierra Vista).
 - Not found: GainSec primary Raven write-up, rfparty repo, "Yellow Box", an EyesOnFlock repo, and the vendor's official Flock read-range spec.

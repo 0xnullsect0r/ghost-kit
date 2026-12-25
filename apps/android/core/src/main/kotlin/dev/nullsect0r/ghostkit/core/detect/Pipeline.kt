@@ -6,6 +6,7 @@ import dev.nullsect0r.ghostkit.core.capture.FieldCapture
 import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
 import dev.nullsect0r.ghostkit.core.alert.AlertSettings
 import dev.nullsect0r.ghostkit.core.alert.Decision
+import dev.nullsect0r.ghostkit.core.alert.QuietReason
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 
@@ -90,11 +91,15 @@ class DetectionPipeline(
     }
 
     /** Something an add-on classified itself (a radar detector's alert), through the same rules. */
-    fun onClassified(c: Classification, here: LatLon?): List<PipelineEvent> {
-        val a = c.advert
+    fun onClassified(classified: Classification, here: LatLon?): List<PipelineEvent> {
+        val a = classified.advert
         val now = a.timeMs
-        val key = DeviceKey.of(c)
-        val e = devices.getOrPut(key) { Entry(key, c, now) }
+        val key = DeviceKey.of(classified)
+        val e = devices.getOrPut(key) { Entry(key, classified, now) }
+        // Bluetooth 4 Remote ID sends one message per advert (ID, then position, then operator...): keep what the
+        // drone said before, so the sheet shows all of it, not just the latest message.
+        val prev = e.latest.drone
+        val c = if (classified.drone != null && prev != null) classified.copy(drone = classified.drone.merge(prev)) else classified
         e.latest = c; e.last = now; e.seen++
         e.best = maxOf(e.best, a.rssi)
         if (e.history.isEmpty() || now / 1000 != e.history.last().first / 1000) e.history.addLast(now to a.rssi)
@@ -108,20 +113,23 @@ class DetectionPipeline(
         if (c.category == Category.POLICE) {
             e.police.addLast(c)
             while (e.police.isNotEmpty() && now - e.police.first().advert.timeMs > 60_000) e.police.removeFirst()
-            if (now - lastPatrolMs > 10 * 60_000) {
+            if (now - lastPatrolMs > 10 * 60_000 || now < lastPatrolMs) { // or the clock was set back
                 val byDevice = devices.values.filter { it.police.isNotEmpty() }.associate { it.key to it.police.toList() }
                 patrol.infer(byDevice, now)?.let { out += PipelineEvent.Patrol(it, here); lastPatrolMs = now }
             }
         }
-        if (c.category == Category.TRACKER && here != null) {
+        // A tracker the user told us to ignore ("my own AirTag") is never "following you" either.
+        if (c.category == Category.TRACKER && here != null && (d as? Decision.Quiet)?.why != QuietReason.WATCHLIST_IGNORED) {
             follower.observe(key, c.hits.first().signature.id, here, now)
-            if (now - lastFollowerCheck >= 30_000) {
+            if (now - lastFollowerCheck >= 30_000 || now < lastFollowerCheck) { // or the clock was set back
                 lastFollowerCheck = now
                 for (f in follower.evaluate(now)) {
                     val prev = followerAlerted[f.identity]
-                    if (prev == null || now - prev > 15 * 60_000) {
+                    if (prev == null || now - prev > 15 * 60_000 || now < prev) {
+                        // The rotated tracker's own classification, never just the advert that triggered the check.
+                        val latest = devices[f.lastIdentity]?.latest ?: devices[f.identity]?.latest ?: continue
                         followerAlerted[f.identity] = now
-                        out += PipelineEvent.Following(f, devices[f.identity]?.latest ?: c, here)
+                        out += PipelineEvent.Following(f, latest, here)
                     }
                 }
             }

@@ -67,6 +67,12 @@ items:
   rating: 2
   cost: $0
   legal: L
+- id: vehicle-lexisnexis
+  section: maintenance
+  text: 'Yearly: request your free LexisNexis consumer report and check it for driving data from your car or apps.'
+  rating: 1
+  cost: $0
+  legal: L
 - id: vehicle-records
   section: maintenance
   text: Join records requests and city-council action on ALPR contracts.

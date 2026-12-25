@@ -110,10 +110,12 @@ won't stop them.
 
 ## 4. If someone is tracking *you* (stalker, abuser, doxxer)
 
-1. **Sweep**: AirGuard and your OS's unknown-tracker alerts; Ghost Kit's tracker sweep for AirTags, Tile, SmartTag and Find Hub tags; physically check the car (wheel wells, bumpers, OBD port) and your bags.
-2. **Accounts**: change passwords from a clean device. Review Google and Apple "Find My", family sharing, location sharing, and any linked car or smart-home apps. Remove devices you don't recognize.
-3. **Address**: apply for **Safe at Home** (CA) [5]. File people-search removals and the DROP request [4]. Freeze your credit [4].
-4. **Get help**: a local DV advocate, or the National DV Hotline (1-800-799-7233), which can do safety planning, including tech safety.
+1. **Sweep**: your phone's own alerts first. iPhones (iOS 17.5 and later) and Android phones ("Unknown tracker alerts" in Settings, usually under Safety & emergency, which also has a manual scan) both warn about AirTags, Find Hub tags and other trackers that follow the shared Apple-Google standard. Add AirGuard on Android and Ghost Kit's tracker sweep for AirTags, Tile, SmartTag and Find Hub tags. Physically check the car (wheel wells, bumpers, OBD port) and your bags.
+2. **Before you remove anything**, think about safety. Disabling a tracker or stalkerware can tip off the person watching you. If they could get violent, make a plan with an advocate first. Photograph what you find and keep it as evidence.
+3. **Phone and accounts**: change passwords from a clean device. Review Google and Apple "Find My", family sharing, location sharing, and any linked car or smart-home apps. Remove devices you don't recognize. Check for stalkerware (stopstalkerware.org has guides). If you share a phone plan with the person, federal law (the Safe Connections Act) lets you split your line off within two business days, without their consent.
+4. **Car**: remove the person from the car's app and connected services. In California, a driver with a restraining order or other proof of possession can make the automaker cut another person's remote access (SB 1394).
+5. **Address**: apply for **Safe at Home** (CA) [5]. File people-search removals and the DROP request [4]. Freeze your credit [4].
+6. **Get help**: a local DV advocate, or the National DV Hotline: call 1-800-799-7233, text START to 88788, or chat at thehotline.org. They do safety planning, including tech safety. Placing a tracker on someone without consent is a crime in California and many other states ([legal.md](legal.md)), so report it to the police too.
 
 ---
 
@@ -123,7 +125,7 @@ won't stop them.
 |---|---|
 | Monthly | Let Ghost Kit refresh the camera map (it does by itself when online); check that the Faraday bag still passes |
 | Quarterly | Re-check app permissions; search your own name on the big people-search sites; prune email aliases |
-| Every 45 days (automatic) | CA DROP reprocesses for you. Check its status page |
+| Every 45 days, 30 from 2027 (automatic) | CA DROP reprocesses for you. Check its status page |
 | Yearly | Re-file opt-outs that expire, confirm the credit freezes are still on, re-read legal.md for law changes |
 | On any new device | Before first use: bring it up to the baseline and keep it off your home Wi-Fi until it's configured |
 

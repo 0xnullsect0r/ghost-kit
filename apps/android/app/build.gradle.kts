@@ -11,6 +11,14 @@ val appVersion = System.getenv("GHOSTKIT_VERSION") ?: "0.1.0"
 val appVersionCode = (System.getenv("GHOSTKIT_VERSION_CODE") ?: "1").toInt()
 // The release key comes from the environment (the same key as Blindspot, PLAN §4); without it, the debug key.
 val keystore = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }
+// OpenStreetMap submission (docs/spec/osm.md): the OAuth 2 client id registered on openstreetmap.org (public client,
+// no secret). From the environment or gradle.properties (`ghostkit.osmClientId`); empty means the feature shows as
+// unavailable. `ghostkit.osmWeb` / `ghostkit.osmApi` point a test build at the dev server.
+fun osmProp(env: String, prop: String, default: String) =
+    System.getenv(env)?.takeIf { it.isNotEmpty() } ?: (findProperty(prop) as String?)?.takeIf { it.isNotEmpty() } ?: default
+val osmClientId = osmProp("OSM_CLIENT_ID", "ghostkit.osmClientId", "")
+val osmWeb = osmProp("OSM_WEB", "ghostkit.osmWeb", "https://www.openstreetmap.org")
+val osmApi = osmProp("OSM_API", "ghostkit.osmApi", "https://api.openstreetmap.org")
 
 android {
     namespace = "dev.nullsect0r.ghostkit"
@@ -27,6 +35,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "REPO", "\"0xnullsect0r/ghost-kit\"")
         buildConfigField("String", "SITE", "\"https://ghostkit.aricummings.com\"")
+        buildConfigField("String", "OSM_CLIENT_ID", "\"$osmClientId\"")
+        buildConfigField("String", "OSM_WEB", "\"$osmWeb\"")
+        buildConfigField("String", "OSM_API", "\"$osmApi\"")
     }
 
     // Where the app is installed from (PLAN §1, same as Blindspot):
@@ -120,8 +131,10 @@ dependencies {
     // MapLibre Native (BSD-2): the offline map from Blindspot's PMTiles packs. No Google services.
     implementation("org.maplibre.gl:android-sdk:13.8.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Custom Tabs for the OpenStreetMap sign-in (AndroidX, Apache-2.0; opens the user's browser, no Google services).
+    implementation("androidx.browser:browser:1.10.0")
     // Pack manifest signatures (Ed25519), as Blindspot verifies them.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Markdown for the offline guides (BSD-2).
     implementation("org.commonmark:commonmark:0.24.0")
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
@@ -139,6 +152,7 @@ dependencies {
     "testPlayImplementation"("androidx.car.app:app-testing:1.7.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation("androidx.test:core-ktx:1.7.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")

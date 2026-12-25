@@ -5,6 +5,33 @@ One short entry per milestone (PLAN §9), newest first.
 ## Unreleased
 
 - Screenshot + accessibility (ATF) tests now cover every designed state: each detection kind, radio problems, map sheets, settings dialogs, QR edge cases, the watch's alert/status screens and tile, and the car's POI list; TalkBack fixes for scores, chips, the map and the signal graph.
+- Remote ID over Wi-Fi Aware (NaN): passive subscribe to `org.opendroneid.remoteid` on phones with Wi-Fi Aware
+  (Drive, screen-on Walk), classified by the existing `remote-id-wifi` signature. Unit-tested; not yet on hardware.
+- Fixes: an ignored ("my own") tracker no longer raises "following you"; a follower alert after a MAC rotation names the right tracker; a clock set back no longer silences alerts; an expired pin is not revived before the daily cleanup; an auto-muted spot you keep passing no longer unmutes after 90 days.
+- Zero-telemetry check (PLAN §10 Privacy, §11): `scripts/check-network.py` in CI and release fails on any URL host in
+  source or in the built APKs/AABs (dex, resources, native libs) that isn't in `scripts/network-allowlist.txt`, on a
+  new file using a network API, on mapbox:// or maptiler:// URLs, and on any analytics/crash/ads SDK package. Release
+  builds of 2026-12-25 pass: no SDKs; app fetch hosts are only the pack server, GitHub releases (and api.github.com in
+  the github build); the rest are inert library strings. PRIVACY.md lists each server and when it is contacted.
+- `scripts/net-audit.sh` (runtime: headless GMS-free emulator with `-tcpdump`, uid-attributed sockets, DNS/SNI names
+  vs the allow-list, plus the DB-encrypted and wipe checks) is written but has **not been run yet**: the emulator run
+  was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
+  machine or Ari's phone (`--serial`).
+- Fixes: the app lock now hides the Recents thumbnail on Android 10-12; field captures drop more personal names, names spelling out an address, and probed network names; no "getting closer" re-alert after one weak first packet; forged QR pin times are refused.
+- M13 prep: `docs/field-test.md` (printable sheet for the 10 field checks) and `scripts/battery-report.sh` (batterystats
+  over adb: %/h, Ghost Kit's share, BLE/Wi-Fi/GPS, wakelocks, alarms, jobs; parser tested on a fixture).
+- Battery fixes: Drive's 5-minute grace now counts real time (it stalled while the phone slept), Walk uses the network
+  location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
+- F-Droid submission ready in `store/fdroid/` (yml, MR text, steps); waits on 6 months of public history.
+- Spanish (es, neutral Latin American) for the phone app, car POI screen and watch, per-app language on Android 13+, es-419 store listing; guides stay English for now.
+- Map packs: when Blindspot already has a state, Ghost Kit copies its `basemap.pmtiles` and `cameras.geojson.gz`
+  over the link instead of downloading them (app-link.md §5), still checking the manifest signature with its own key
+  and every file's sha256; without Blindspot (or an older one) it downloads as before. Needs Blindspot's pack provider
+  (0xnullsect0r/blindspot#3); tested with Robolectric, not yet on a phone.
+- Per-item OpenStreetMap submission of confirmed fixed cameras (off by default; review sheet, editable DeFlock tags,
+  30 m duplicate check, OAuth 2 + PKCE): `docs/spec/osm.md`. **Needs the OSM OAuth app registered** (values in that
+  spec; redirect `dev.nullsect0r.ghostkit://osm-callback`) and its client id set as the `OSM_CLIENT_ID` Actions
+  variable; until then Settings shows it as unavailable.
 
 ## 0.2.1: field captures (2026-12-24)
 
