@@ -48,6 +48,8 @@ import org.robolectric.annotation.GraphicsMode
 const val PHONE = "w411dp-h891dp-xxhdpi"
 const val PHONE_TALL = "w411dp-h1800dp-xxhdpi"
 const val PHONE_XTALL = "w411dp-h3000dp-xxhdpi"
+const val PHONE_ES = "es-$PHONE"
+const val PHONE_TALL_ES = "es-$PHONE_TALL"
 
 /** Every designed state as a screenshot, each one also through Google's Accessibility Test Framework (PLAN §10). */
 @OptIn(ExperimentalRoborazziApi::class)
@@ -182,5 +184,19 @@ class StatesScreenshotTest {
         val watch = listOf(WatchlistEntry("w", "Apple · AirTag (mine)", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE))
         SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon", appLock = true), false, "0.1.0", SettingsActions(),
             watchlist = watch, spots = spots, pins = 7)
+    }
+
+    // Spanish (values-es): the longest strings and the alert sheet, to catch overflow and missing translations.
+    @Config(qualifiers = PHONE_TALL_ES)
+    @Test fun liveEs() = shot("live_es") {
+        LiveScreen(LiveState(running = true, mode = ScanMode.WALK, devices = devices, unmatched = 214, hasLocation = true), ScanMode.WALK, false, now, LiveActions(), score = 42)
+    }
+
+    @Config(qualifiers = PHONE_TALL_ES)
+    @Test fun deviceSheetEs() = shot("device-sheet_es") { DeviceSheet(devices[0], now, onShowOnMap = {}) {} }
+
+    @Config(qualifiers = PHONE_ES)
+    @Test fun livePausedEs() = shot("live-paused_es") {
+        LiveScreen(LiveState(running = false, mode = ScanMode.DRIVE), ScanMode.WALK, true, now, LiveActions())
     }
 }

@@ -55,7 +55,7 @@ fun QrSheet(share: QrShare, onCopy: () -> Unit, onClose: () -> Unit, modifier: M
             else pluralStringResource(R.plurals.qr_all, share.included, share.included)
         Text(counted, style = Type.body, color = Tokens.bone)
         if (matrix != null && share.included > 0) {
-            val desc = stringResource(R.string.qr_desc, share.included)
+            val desc = pluralStringResource(R.plurals.qr_desc, share.included, share.included)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f).background(Tokens.qrPaper).padding(Tokens.space4)
                     .semantics { contentDescription = desc }) {

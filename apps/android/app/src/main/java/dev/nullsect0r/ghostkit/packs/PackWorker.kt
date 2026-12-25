@@ -88,7 +88,7 @@ class PackWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         return NotificationCompat.Builder(applicationContext, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_ghost)
             .setContentTitle(applicationContext.getString(R.string.packs_downloading, name))
-            .setContentText(if (total > 0) "${done / 1_000_000} / ${total / 1_000_000} MB" else "")
+            .setContentText(if (total > 0) applicationContext.getString(R.string.packs_progress, (done / 1_000_000).toInt(), (total / 1_000_000).toInt()) else "")
             .setProgress(100, pct, total <= 0)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
             .addAction(0, applicationContext.getString(R.string.action_pause), WorkManager.getInstance(applicationContext).createCancelPendingIntent(id))
