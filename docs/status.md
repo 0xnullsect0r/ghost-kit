@@ -2,6 +2,10 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- F-Droid submission ready in `store/fdroid/` (yml, MR text, steps); waits on 6 months of public history.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched
