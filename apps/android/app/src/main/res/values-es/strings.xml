@@ -366,4 +366,43 @@
     <string name="update_install">Actualizar ahora</string>
     <string name="set_sig_updates">Actualizaciones de firmas</string>
     <string name="set_sig_updates_desc">Cada semana, por Wi-Fi, desde el repositorio público de Ghost Kit, verificadas con la clave de firma de la propia app. Base de datos del %1$s.</string>
+
+    <!-- OpenStreetMap submission (docs/spec/osm.md) -->
+    <string name="set_osm">OpenStreetMap</string>
+    <string name="osm_setting">Enviar cámaras a OpenStreetMap</string>
+    <string name="osm_setting_desc">Desactivado por defecto. Te permite agregar una cámara fija confirmada a OpenStreetMap, una a la vez, después de revisar exactamente lo que se envía: ese único punto y sus etiquetas, de forma pública, con tu cuenta de OpenStreetMap (licencia ODbL). Luego aparece en DeFlock y en Blindspot. Nunca tus viajes ni tu historial de escaneo.</string>
+    <string name="osm_unavailable">No disponible en esta versión (sin registro de la app en OpenStreetMap).</string>
+    <string name="osm_sign_in">Iniciar sesión en OpenStreetMap</string>
+    <string name="osm_sign_in_sub">Abre openstreetmap.org en tu navegador. Ghost Kit solo pide permiso para modificar el mapa; nunca ve tu contraseña.</string>
+    <string name="osm_sign_out">Cerrar sesión en OpenStreetMap</string>
+    <string name="osm_sign_out_sub">Borra el token de acceso de este teléfono. También puedes revocarlo en openstreetmap.org, en la configuración de tu cuenta (aplicaciones OAuth 2).</string>
+    <string name="osm_signed_in">Sesión iniciada en OpenStreetMap.</string>
+    <string name="osm_sign_in_denied">Se canceló el inicio de sesión en OpenStreetMap.</string>
+    <string name="osm_sign_in_failed">No se pudo iniciar sesión en OpenStreetMap. Intenta de nuevo.</string>
+    <string name="osm_submit">Enviar a OpenStreetMap</string>
+    <string name="osm_pin_submitted">En OpenStreetMap como nodo %1$d.</string>
+    <string name="osm_view">Ver en OpenStreetMap</string>
+    <string name="osm_review_label">OpenStreetMap</string>
+    <string name="osm_review_title">Revisa antes de enviar</string>
+    <string name="osm_review_body">Solo se envían este punto y estas etiquetas, en un único conjunto de cambios con tu cuenta de OpenStreetMap. Las ediciones en OpenStreetMap son públicas y quedan para siempre en su historial. Primero revisa el lugar en el mapa: es donde Ghost Kit ubicó la cámara, que puede estar a unos metros de distancia.</string>
+    <string name="osm_position">Posición</string>
+    <string name="osm_tags">Etiquetas</string>
+    <string name="osm_key">Clave</string>
+    <string name="osm_value">Valor</string>
+    <string name="osm_remove_tag">Quitar la etiqueta %1$s</string>
+    <string name="osm_add_tag">Agregar etiqueta</string>
+    <string name="osm_comment">Comentario del conjunto de cambios</string>
+    <string name="osm_fix_tags">Cada etiqueta necesita una clave y un valor (máximo 255 caracteres, sin claves repetidas), man_made=surveillance debe quedarse y el comentario no puede estar vacío.</string>
+    <string name="osm_dupes_checking">Buscando en OpenStreetMap cámaras ya mapeadas aquí…</string>
+    <string name="osm_dupes_none">No hay ninguna cámara de vigilancia mapeada a menos de 30 m.</string>
+    <string name="osm_dupes_failed">No se pudo comprobar si ya hay cámaras mapeadas aquí. Revisa openstreetmap.org antes de subirla.</string>
+    <plurals name="osm_dupes_found">
+        <item quantity="one">Ya hay %1$d cámara de vigilancia mapeada a menos de 30 m (a %2$d m). Si es la misma, no subas esta.</item>
+        <item quantity="many">Ya hay %1$d cámaras de vigilancia mapeadas a menos de 30 m (la más cercana a %2$d m). Si una es la misma, no subas esta.</item>
+        <item quantity="other">Ya hay %1$d cámaras de vigilancia mapeadas a menos de 30 m (la más cercana a %2$d m). Si una es la misma, no subas esta.</item>
+    </plurals>
+    <string name="osm_upload">Subir</string>
+    <string name="osm_upload_anyway">Es otra cámara: subir</string>
+    <string name="osm_uploading">Subiendo…</string>
+    <string name="osm_done">Se agregó a OpenStreetMap como nodo %1$d. ¡Gracias!</string>
 </resources>
