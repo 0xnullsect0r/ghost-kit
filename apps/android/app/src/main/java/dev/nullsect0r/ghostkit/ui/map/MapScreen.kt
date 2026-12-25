@@ -134,10 +134,12 @@ fun MapScreen(
                             r.id in installed -> stringResource(R.string.map_installed)
                             else -> null
                         }) {
+                            // TalkBack: every row's button says which state it acts on, not a list of identical "Get"s.
+                            fun named(d: String) = Modifier.semantics { contentDescription = d }
                             when {
-                                p != null -> GkButton(stringResource(R.string.action_cancel), { actions.cancel(r) }, kind = ButtonKind.GHOST, dense = true)
-                                r.id in installed -> GkButton(stringResource(R.string.action_remove), { actions.delete(r) }, kind = ButtonKind.GHOST, dense = true)
-                                else -> GkButton(stringResource(R.string.action_get), { actions.download(r) }, kind = ButtonKind.GHOST, dense = true)
+                                p != null -> GkButton(stringResource(R.string.action_cancel), { actions.cancel(r) }, named(stringResource(R.string.map_cancel_state, r.name)), kind = ButtonKind.GHOST, dense = true)
+                                r.id in installed -> GkButton(stringResource(R.string.action_remove), { actions.delete(r) }, named(stringResource(R.string.map_remove_state, r.name)), kind = ButtonKind.GHOST, dense = true)
+                                else -> GkButton(stringResource(R.string.action_get), { actions.download(r) }, named(stringResource(R.string.map_get_state, r.name)), kind = ButtonKind.GHOST, dense = true)
                             }
                         }
                         Rule()

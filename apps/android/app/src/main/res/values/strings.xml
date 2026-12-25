@@ -224,6 +224,8 @@
     <string name="map_no_pack_title">No map yet</string>
     <string name="map_no_pack_body">Pins and the camera map need a state map: the same offline map Blindspot uses, plus its camera list (OpenStreetMap / DeFlock). Downloaded once, then everything works offline. Your location is never sent.</string>
     <string name="map_get_state">Get %1$s</string>
+    <string name="map_remove_state">Remove %1$s</string>
+    <string name="map_cancel_state">Stop downloading %1$s</string>
     <string name="map_pick_state">Choose a state</string>
     <string name="map_states">States</string>
     <string name="map_states_body">Only the map and the cameras are downloaded (no routing data). Each file is checked against Blindspot\'s signed list.</string>

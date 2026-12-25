@@ -104,13 +104,23 @@ class MoreStatesScreenshotTest {
     }
 
     /** A dialog over a screen: the whole window stack is captured, and the dialog's own tree goes through ATF. */
-    private fun dialog(name: String, open: () -> Unit, content: @Composable () -> Unit) {
+    private fun dialog(name: String, open: () -> Unit, frozenClock: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { GhostKitTheme { Box(Modifier.fillMaxSize().background(Tokens.ink)) { content() } } }
         compose.waitForIdle()
         open()
-        compose.waitForIdle()
+        if (frozenClock) compose.mainClock.advanceTimeBy(1_000) else compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = options)
         compose.onNode(isDialog()).checkRoboAccessibility(a11y, options)
+    }
+
+    /**
+     * The passphrase dialog's text fields keep an animation running under Robolectric, so it never idles: scroll to the
+     * row with the clock running, then freeze it before the click and step it by hand (see [dialog]'s frozenClock).
+     */
+    private fun openFrozen(row: String) {
+        val node = compose.onNodeWithText(row).performScrollTo()
+        compose.mainClock.autoAdvance = false
+        node.performClick()
     }
 
     private fun str(id: Int, vararg args: Any) = ctx.getString(id, *args)
@@ -237,11 +247,11 @@ class MoreStatesScreenshotTest {
 
     private val settings = Settings(onboarded = true)
 
-    @Test fun settingsExportPassphrase() = dialog("settings-export-pass", { compose.onNodeWithText(str(R.string.data_export)).performScrollTo().performClick() }) {
+    @Test fun settingsExportPassphrase() = dialog("settings-export-pass", { openFrozen(str(R.string.data_export)) }, frozenClock = true) {
         SettingsScreen(settings, true, "0.2.1", SettingsActions())
     }
 
-    @Test fun settingsImportPassphrase() = dialog("settings-import-pass", { compose.onNodeWithText(str(R.string.data_import)).performScrollTo().performClick() }) {
+    @Test fun settingsImportPassphrase() = dialog("settings-import-pass", { openFrozen(str(R.string.data_import)) }, frozenClock = true) {
         SettingsScreen(settings, true, "0.2.1", SettingsActions())
     }
 
