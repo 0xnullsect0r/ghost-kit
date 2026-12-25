@@ -26,7 +26,7 @@
 
     <string name="mode_drive">Conducir</string>
     <string name="mode_walk">Caminar</string>
-    <string name="mode_low_power">Ahorro de batería</string>
+    <string name="mode_low_power">Ahorro</string>
     <string name="mode_drive_desc">Todo a máxima frecuencia: Bluetooth, Wi-Fi al límite de Android, Bluetooth clásico y complementos. Se activa solo cuando se conecta tu auto.</string>
     <string name="mode_walk_desc">Bluetooth en segundo plano y Wi-Fi con la pantalla encendida. Ideal para llevarlo todo el día.</string>
     <string name="mode_low_power_desc">Solo el escaneo Bluetooth más económico. Los rastreadores y el Remote ID se siguen detectando, más despacio.</string>
@@ -317,7 +317,7 @@
         <item quantity="many">%d encontrados</item>
         <item quantity="other">%d encontrados</item>
     </plurals>
-    <string name="live_sweep_room">Revisar una habitación</string>
+    <string name="live_sweep_room">Revisar cuarto</string>
     <string name="live_sweep_trackers">Buscar rastreadores</string>
     <string name="car_no_pins">Aún no hay pines. Ghost Kit los agrega a medida que detecta cosas.</string>
     <string name="car_refresh">Actualizar</string>
@@ -346,7 +346,6 @@
     <string name="update_check_failed">No se pudo buscar actualizaciones: %1$s</string>
     <string name="update_checksum_mismatch">La descarga está dañada (la suma de verificación no coincide). Intenta de nuevo.</string>
     <string name="update_download_failed">La descarga falló (%1$d)</string>
-    <string name="update_downloading">Descargando</string>
     <string name="update_downloading_progress">Descargando %1$d%%</string>
     <string name="update_failed">La actualización falló</string>
     <string name="update_install_failed">La instalación falló.</string>

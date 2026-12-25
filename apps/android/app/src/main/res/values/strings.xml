@@ -327,7 +327,6 @@
     <string name="update_check_failed">Couldn\'t check for updates: %1$s</string>
     <string name="update_checksum_mismatch">The download is damaged (checksum mismatch). Try again.</string>
     <string name="update_download_failed">Download failed (%1$d)</string>
-    <string name="update_downloading">Downloading</string>
     <string name="update_downloading_progress">Downloading %1$d%%</string>
     <string name="update_failed">Update failed</string>
     <string name="update_install_failed">Install failed.</string>
