@@ -91,11 +91,15 @@ class DetectionPipeline(
     }
 
     /** Something an add-on classified itself (a radar detector's alert), through the same rules. */
-    fun onClassified(c: Classification, here: LatLon?): List<PipelineEvent> {
-        val a = c.advert
+    fun onClassified(classified: Classification, here: LatLon?): List<PipelineEvent> {
+        val a = classified.advert
         val now = a.timeMs
-        val key = DeviceKey.of(c)
-        val e = devices.getOrPut(key) { Entry(key, c, now) }
+        val key = DeviceKey.of(classified)
+        val e = devices.getOrPut(key) { Entry(key, classified, now) }
+        // Bluetooth 4 Remote ID sends one message per advert (ID, then position, then operator...): keep what the
+        // drone said before, so the sheet shows all of it, not just the latest message.
+        val prev = e.latest.drone
+        val c = if (classified.drone != null && prev != null) classified.copy(drone = classified.drone.merge(prev)) else classified
         e.latest = c; e.last = now; e.seen++
         e.best = maxOf(e.best, a.rssi)
         if (e.history.isEmpty() || now / 1000 != e.history.last().first / 1000) e.history.addLast(now to a.rssi)

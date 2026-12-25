@@ -235,6 +235,10 @@ fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onSh
             LabelRule(stringResource(R.string.sheet_remote_id))
             dr.uasId?.let { Text(stringResource(R.string.sheet_uas_id, it), style = Type.small, color = Tokens.bone) }
             if (dr.lat != null && dr.lon != null) Text(stringResource(R.string.sheet_drone_pos, "%.5f, %.5f".format(dr.lat, dr.lon), dr.heightM?.roundToInt() ?: 0), style = Type.small, color = Tokens.bone)
+            dr.manufacturer?.let { Text(stringResource(R.string.sheet_drone_maker, it), style = Type.small, color = Tokens.bone) }
+            if (dr.operatorLat != null && dr.operatorLon != null) Text(stringResource(R.string.sheet_operator_pos, "%.5f, %.5f".format(dr.operatorLat, dr.operatorLon)), style = Type.small, color = Tokens.bone)
+            dr.operatorId?.let { Text(stringResource(R.string.sheet_operator_id, it), style = Type.small, color = Tokens.bone) }
+            dr.description?.let { Text(stringResource(R.string.sheet_drone_note, it), style = Type.small, color = Tokens.bone) }
         }
         LabelRule(stringResource(R.string.sheet_signal))
         SignalGraph(d.history, nowMs, Modifier.fillMaxWidth().height(96.dp))
