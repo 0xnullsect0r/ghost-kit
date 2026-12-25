@@ -22,6 +22,8 @@ link         f-droid.org                            fdroid build: "update" opens
 # ns: XML namespace identifiers (never requested; allowed in source and builds).
 ns           schemas.android.com                    Android XML namespaces
 ns           www.w3.org                             XML / SVG namespaces
+ns           xml.org                                SAX feature names: OsmXml.kt turns external entities off (XXE hardening)
+ns           apache.org                             Xerces feature name: OsmXml.kt disallows DOCTYPE (XXE hardening)
 #
 # inert: URL strings inside libraries (XML namespaces, licence/doc links, unused defaults) that the app never
 # requests. Found by scanning the release dex/resources/native libraries; no code path in Ghost Kit reaches them.
@@ -64,6 +66,7 @@ citations    signatures.json
 # io: the only source files allowed to use a network API (OkHttp, java.net, WebView, DownloadManager, ...).
 io           apps/android/app/src/main/java/dev/nullsect0r/ghostkit/packs/Http.kt
 io           apps/android/app/src/github/java/dev/nullsect0r/ghostkit/Updater.kt
+io           apps/android/app/src/main/java/dev/nullsect0r/ghostkit/osm/OsmApi.kt
 #
 # system: hosts the Android system itself contacts on a test emulator (not the app). net-audit.sh reports them
 # separately and never counts them against the app.

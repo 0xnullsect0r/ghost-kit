@@ -86,3 +86,9 @@ and signature versions, and nothing else. The app keeps these devices in memory 
 app's release key) to the `signatures-latest` release whenever `signatures/` changes on main. The app fetches them
 weekly on Wi-Fi (Settings → Signature updates, on by default), verifies the signature against its own signing
 certificate, and uses the download from the next start if its `updated` date is newer than the bundled database.
+
+## Remote ID maker codes
+
+The device sheet names a drone's maker from the first four characters of a serial-number UAS ID (ANSI/CTA-2063-A
+manufacturer codes): 1581 DJI, 1748 Autel Robotics, 1701 Percepto, 1587 AgEagle. Source: FAA, "Remote ID Talking
+Points" v2.1, https://www.faasafety.gov/files/gslac/library/documents/2023/Aug/388879/Remote%20ID%20Talking%20Points%20FINAL%20v2.1.pdf

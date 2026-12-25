@@ -60,7 +60,7 @@ object RemoteId {
 
     /**
      * ANSI/CTA-2063-A maker codes (the first four characters of a serial-number UAS ID), as listed by the FAA:
-     * https://www.faasafety.gov/files/gslac/library/documents/2023/Aug/388879/Remote%20ID%20Talking%20Points%20FINAL%20v2.1.pdf
+     * FAA, "Remote ID Talking Points" v2.1 (faasafety.gov GSLAC library, August 2023; the link is in docs/spec/signatures.md).
      */
     private val MAKERS = mapOf("1581" to "DJI", "1748" to "Autel Robotics", "1701" to "Percepto", "1587" to "AgEagle")
 
