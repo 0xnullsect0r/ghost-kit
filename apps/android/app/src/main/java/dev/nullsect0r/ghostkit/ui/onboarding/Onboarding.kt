@@ -2,6 +2,19 @@ package dev.nullsect0r.ghostkit.ui.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +72,7 @@ fun Onboarding(onAllow: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = M
         }
         LabelRule(stringResource(R.string.cant_do_title))
         Text(stringResource(R.string.cant_do_body), style = Type.body, color = Tokens.paper)
+        WifiTip()
         Panel(Modifier.fillMaxWidth(), border = Tokens.lineStrong) {
             Text(stringResource(R.string.disclosure_title), style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(Tokens.space2))
@@ -67,5 +81,25 @@ fun Onboarding(onAllow: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = M
         GkButton(stringResource(R.string.disclosure_allow), onAllow, Modifier.fillMaxWidth())
         GkButton(stringResource(R.string.disclosure_not_now), onNotNow, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
         Spacer(Modifier.height(Tokens.space4))
+    }
+}
+
+/** The Wi-Fi scan throttling tip (PLAN §5.4), folded to one line until tapped; it's also in Settings, Tips. */
+@Composable
+private fun WifiTip() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(if (open) R.string.tip_hide else R.string.tip_show)
+    Row(
+        Modifier.fillMaxWidth().border(1.dp, Tokens.line).clickable(onClickLabel = label, role = Role.Button) { open = !open }
+            .heightIn(min = 48.dp).padding(horizontal = Tokens.space2, vertical = Tokens.space1),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(Icons.Outlined.Wifi, null, Modifier.padding(top = 12.dp).size(20.dp), tint = Tokens.paper)
+        Spacer(Modifier.width(Tokens.space2))
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(stringResource(R.string.tip_wifi_title), style = Type.bodyStrong, color = Tokens.bone)
+            if (open) Text(stringResource(R.string.tip_wifi_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(top = Tokens.space1))
+        }
+        Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, Modifier.padding(top = 12.dp).size(20.dp), tint = Tokens.paper)
     }
 }

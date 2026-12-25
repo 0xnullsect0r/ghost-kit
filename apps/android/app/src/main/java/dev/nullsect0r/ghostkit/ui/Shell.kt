@@ -18,6 +18,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,10 +38,13 @@ enum class Tab(val label: Int, val icon: ImageVector) {
     SETTINGS(R.string.tab_settings, Icons.Outlined.Settings),
 }
 
-/** The four tabs. Map and Guides are filled in by later milestones (M5, M7). */
+/** The four tabs. Pass [tabState] to choose a tab from inside one (the Detector's score opens Guides). */
 @Composable
-fun Shell(detector: @Composable (Modifier) -> Unit, map: @Composable (Modifier) -> Unit, guides: @Composable (Modifier) -> Unit, settings: @Composable (Modifier) -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(Tab.DETECTOR) }
+fun Shell(
+    detector: @Composable (Modifier) -> Unit, map: @Composable (Modifier) -> Unit, guides: @Composable (Modifier) -> Unit, settings: @Composable (Modifier) -> Unit,
+    tabState: MutableState<Tab> = rememberSaveable { mutableStateOf(Tab.DETECTOR) },
+) {
+    var tab by tabState
     Scaffold(
         containerColor = Tokens.ink,
         bottomBar = {

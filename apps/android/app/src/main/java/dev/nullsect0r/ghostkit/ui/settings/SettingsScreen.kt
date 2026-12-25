@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Wifi
@@ -117,6 +118,8 @@ fun SettingsScreen(
                 }
             }
         }
+        ToggleRow(stringResource(R.string.set_alert_closer), s.alerts.alertWhenCloser, { v -> up { it.copy(alerts = it.alerts.copy(alertWhenCloser = v)) } },
+            stringResource(R.string.set_alert_closer_desc), Icons.Outlined.NearMe)
         Rule()
 
         LabelRule(stringResource(R.string.set_watchlist), Modifier.padding(horizontal = Tokens.space3))

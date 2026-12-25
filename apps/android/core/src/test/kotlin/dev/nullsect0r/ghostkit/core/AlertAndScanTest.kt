@@ -63,6 +63,47 @@ class AlertAndScanTest {
         assertEquals(Trend.CLOSER, (last as Decision.Alert).trend)
     }
 
+    /** Feeds one reading every 2 s from [start] ms on; returns every decision after the first. */
+    private fun feed(p: AlertPolicy, rssis: List<Int>, start: Long = 0, s: AlertSettings = AlertSettings()) =
+        rssis.mapIndexed { i, r -> p.decide("k", cam(start + i * 2_000L, r), s) }
+
+    @Test fun closerReAlertsOnceInsideTheCooldown() {
+        val p = AlertPolicy()
+        val ds = feed(p, listOf(-88, -88, -87, -88, -85, -83, -80, -78, -76, -74, -72, -70, -68, -66))
+        assertIs<Decision.Alert>(ds.first())
+        val closer = ds.drop(1).filterIsInstance<Decision.Alert>()
+        assertEquals(1, closer.size) // one "getting closer" alert, however much closer it keeps getting
+        assertTrue(closer.single().closer)
+        assertEquals(Trend.CLOSER, closer.single().trend)
+        assertTrue(closer.single().reason.startsWith("Getting closer"))
+        // Still closing in a minute later: still the cooldown.
+        assertTrue(feed(p, listOf(-62, -60, -58, -56, -54, -52), start = 60_000).all { it == Decision.Quiet(QuietReason.COOLDOWN) })
+        // After the cooldown a normal alert, and the closer allowance is back.
+        val after = feed(p, listOf(-90, -90, -90, -90, -88, -84, -80, -76, -72, -70), start = 11 * 60_000L)
+        assertIs<Decision.Alert>(after.first())
+        assertFalse((after.first() as Decision.Alert).closer)
+        assertEquals(1, after.drop(1).count { it is Decision.Alert && it.closer })
+    }
+
+    @Test fun noCloserAlertOnNoiseFlatOrReceding() {
+        fun quietAfterFirst(rssis: List<Int>) {
+            val ds = feed(AlertPolicy(), rssis)
+            assertIs<Decision.Alert>(ds.first())
+            assertTrue(ds.drop(1).all { it == Decision.Quiet(QuietReason.COOLDOWN) }, "re-alerted on $rssis")
+        }
+        quietAfterFirst(List(14) { -75 }) // flat
+        quietAfterFirst(List(14) { i -> if (i % 2 == 0) -80 else -71 }) // noisy but not approaching
+        quietAfterFirst(listOf(-84, -86, -85, -84, -86, -85, -84, -86, -85, -62, -85, -84, -86)) // one strong packet
+        quietAfterFirst(List(14) { i -> -60 - i * 2 }) // moving away
+    }
+
+    @Test fun closerAlertCanBeTurnedOff() {
+        val off = AlertSettings(alertWhenCloser = false)
+        val ds = feed(AlertPolicy(), listOf(-88, -88, -87, -88, -85, -83, -80, -78, -76, -74, -72, -70, -68, -66), s = off)
+        assertIs<Decision.Alert>(ds.first())
+        assertTrue(ds.drop(1).all { it == Decision.Quiet(QuietReason.COOLDOWN) })
+    }
+
     @Test fun scanPolicies() {
         val walkOff = ScanPolicy.of(ScanMode.WALK, screenOn = false)
         assertFalse(walkOff.bleUnfiltered) // unfiltered scans are suspended screen-off anyway

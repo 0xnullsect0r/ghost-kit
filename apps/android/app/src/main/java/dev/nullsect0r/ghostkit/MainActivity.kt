@@ -24,6 +24,8 @@ import dev.nullsect0r.ghostkit.service.Resume
 import dev.nullsect0r.ghostkit.service.ScanService
 import dev.nullsect0r.ghostkit.ui.ComingSoon
 import dev.nullsect0r.ghostkit.ui.Shell
+import dev.nullsect0r.ghostkit.ui.Tab
+import dev.nullsect0r.ghostkit.guides.GhostScore
 import dev.nullsect0r.ghostkit.ui.live.LiveActions
 import dev.nullsect0r.ghostkit.ui.live.LiveScreen
 import dev.nullsect0r.ghostkit.ui.onboarding.Onboarding
@@ -86,6 +88,8 @@ class MainActivity : ComponentActivity() {
                     val live by g.scanner.state.collectAsStateWithLifecycle()
                     var sweep by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<dev.nullsect0r.ghostkit.core.Category?>(null) }
                     var guidePage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<GuidePage>(GuidePage.Home) }
+                    val tab = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(Tab.DETECTOR) }
+                    val score = remember(s.guideDone) { GhostScore.overall(g.guides, s.guideDone) }
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
                     LaunchedEffect(Unit) { StoreUpdates.onLaunch(this@MainActivity) }
@@ -113,7 +117,8 @@ class MainActivity : ComponentActivity() {
                                     g.scope.launch { g.memory.mark(d.latest, m?.at ?: g.scanner.location.here, real, m?.pinId) }
                                 },
                                 update = { g.scope.launch { StoreUpdates.install(this@MainActivity) } },
-                            ), m, updateText = updText?.takeIf { it.second }?.first)
+                                openGuides = { guidePage = GuidePage.Home; tab.value = Tab.GUIDES },
+                            ), m, updateText = updText?.takeIf { it.second }?.first, score = score)
                         },
                         map = { m ->
                             val pins by g.memory.pins.collectAsStateWithLifecycle()
@@ -175,6 +180,7 @@ class MainActivity : ComponentActivity() {
                                 checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
                             ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated)
                         },
+                        tabState = tab,
                     )
                 }
             }
