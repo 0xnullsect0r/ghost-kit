@@ -22,6 +22,7 @@ One short entry per milestone (PLAN §9), newest first.
 - Battery fixes: Drive's 5-minute grace now counts real time (it stalled while the phone slept), Walk uses the network
   location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
 - F-Droid submission ready in `store/fdroid/` (yml, MR text, steps); waits on 6 months of public history.
+- Spanish (es, neutral Latin American) for the phone app, car POI screen and watch, per-app language on Android 13+, es-419 store listing; guides stay English for now.
 
 ## 0.2.1: field captures (2026-12-24)
 

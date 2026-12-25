@@ -80,7 +80,7 @@ class MainActivity : FragmentActivity() {
         if (uri != null) graph.scope.launch {
             val n = runCatching { graph.memory.restore(Gkx.decrypt(contentResolver.openInputStream(uri)!!.use { readCapped(it, Gkx.MAX_BYTES + 1) }, p)) }.getOrNull()
             p.fill(' ')
-            toast(if (n != null) getString(R.string.data_done_import, n) else getString(R.string.data_failed_import))
+            toast(if (n != null) resources.getQuantityString(R.plurals.data_done_import, n, n) else getString(R.string.data_failed_import))
         }
     }
 
@@ -359,7 +359,7 @@ class MainActivity : FragmentActivity() {
                 val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/json")
                     .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
-                    .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.capture_subject, cap.devices.size))
+                    .putExtra(Intent.EXTRA_SUBJECT, resources.getQuantityString(R.plurals.capture_subject, cap.devices.size, cap.devices.size))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), getString(R.string.data_capture)))
             }
         }

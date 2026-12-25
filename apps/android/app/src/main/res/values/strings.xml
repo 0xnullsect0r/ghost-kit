@@ -160,7 +160,10 @@
     <string name="data_capture">Export a field capture</string>
     <string name="data_capture_sub">What unrecognised devices nearby broadcast in the last few minutes, for a new signature. Vendor prefixes only: no addresses, no location. Check it before you share it.</string>
     <string name="capture_none">Nothing unrecognised heard in the last few minutes. Start scanning near the device and try again.</string>
-    <string name="capture_subject">Ghost Kit field capture (%1$d devices)</string>
+    <plurals name="capture_subject">
+        <item quantity="one">Ghost Kit field capture (%1$d device)</item>
+        <item quantity="other">Ghost Kit field capture (%1$d devices)</item>
+    </plurals>
     <string name="data_qr_pins">Show pins as a QR code</string>
     <string name="data_qr_pins_sub">The newest pins, for a friend standing next to you.</string>
     <string name="data_import_pins">Import pins from a file</string>
@@ -182,7 +185,10 @@
         <item quantity="one">The newest %1$d of your %2$d pin. That\'s as many as fit in a code that scans easily.</item>
         <item quantity="other">The newest %1$d of your %2$d pins. That\'s as many as fit in a code that scans easily.</item>
     </plurals>
-    <string name="qr_desc">QR code holding %1$d pins</string>
+    <plurals name="qr_desc">
+        <item quantity="one">QR code holding %1$d pin</item>
+        <item quantity="other">QR code holding %1$d pins</item>
+    </plurals>
     <string name="qr_body">Category, place and time only, no scan history. Your friend opens it in any QR reader, copies the text, then uses Import pins from copied text in Ghost Kit. For all your pins, share the file instead.</string>
     <string name="qr_copy">Copy the text</string>
     <string name="qr_copied">Copied.</string>
@@ -213,7 +219,10 @@
     <string name="pass_label">Passphrase</string>
     <string name="pass_again">Again</string>
     <string name="data_done_export">Backup saved.</string>
-    <string name="data_done_import">Restored %1$d items.</string>
+    <plurals name="data_done_import">
+        <item quantity="one">Restored %1$d item.</item>
+        <item quantity="other">Restored %1$d items.</item>
+    </plurals>
     <string name="data_failed_import">Couldn\'t open that backup. Wrong passphrase, or not a Ghost Kit backup.</string>
     <string name="action_remove_for">Remove %1$s</string>
     <string name="action_undo_for">Undo the mute of %1$s</string>
@@ -221,6 +230,7 @@
     <string name="action_get">Get</string>
     <string name="channel_downloads">Map downloads</string>
     <string name="packs_downloading">Downloading the %1$s map</string>
+    <string name="packs_progress">%1$d / %2$d MB</string>
     <string name="map_no_pack_title">No map yet</string>
     <string name="map_no_pack_body">Pins and the camera map need a state map: the same offline map Blindspot uses, plus its camera list (OpenStreetMap / DeFlock). Downloaded once, then everything works offline. Your location is never sent.</string>
     <string name="map_get_state">Get %1$s</string>
@@ -318,7 +328,7 @@
     <string name="update_checksum_mismatch">The download is damaged (checksum mismatch). Try again.</string>
     <string name="update_checksum_missing">This release has no checksum for the download, so it wasn\'t installed.</string>
     <string name="update_download_failed">Download failed (%1$d)</string>
-    <string name="update_downloading">Downloading</string>
+    <string name="update_downloading_progress">Downloading %1$d%%</string>
     <string name="update_failed">Update failed</string>
     <string name="update_install_failed">Install failed.</string>
     <string name="update_install_failed_detail">Install failed: %1$s</string>
