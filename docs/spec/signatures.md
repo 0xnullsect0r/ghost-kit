@@ -3,6 +3,9 @@
 `signatures/signatures.yaml` is the source; `scripts/build-signatures.py` validates it and writes
 `signatures/signatures.json` (published, for the website) and the app's bundled copy
 (`apps/android/core/src/main/resources/signatures.json`). CI fails if either is stale or the YAML is invalid.
+`scripts/check-signature-links.py [--claims]` fetches every source (and checks OUIs, service UUIDs and company IDs
+against the IEEE and Bluetooth SIG registries); it needs the network, so it runs weekly
+(`.github/workflows/signature-links.yml`), not in CI. A dead source gets a better primary or an archive.org snapshot.
 Licence: CC BY-SA 4.0. The first entries were seeded from the ghost-kit-research `signatures.json` (Ari's own,
 sourced work) and extended from public sources only.
 

@@ -15,7 +15,7 @@
         "payload_mask": "FFFF"
       },
       "confidence": 0.7,
-      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/AirTag.kt",
+      "source": "https://github.com/seemoo-lab/openhaystack/blob/main/Firmware/ESP32/main/openhaystack_main.c",
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
@@ -284,7 +284,7 @@
         "ssid_regex": "^(AB[234]-|AXON-)"
       },
       "confidence": 0.65,
-      "source": "https://github.com/B0z0dcl0wn/SignalSweep",
+      "source": "https://github.com/B0z0dcl0wn/SignalSweep/blob/main/CHANGELOG.md",
       "added": "2026-12-12",
       "last_verified": "2026-12-12",
       "status": "active",
@@ -598,7 +598,7 @@
         ]
       },
       "confidence": 0.7,
-      "source": "https://github.com/colonelpanichacks/flock-you",
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
       "added": "2026-12-12",
       "last_verified": "2026-12-12",
       "status": "active",
@@ -632,7 +632,7 @@
         "name_regex": "^(FS Ext Battery|Penguin-[0-9]{10}|FS-[0-9A-F]{4,16})$"
       },
       "confidence": 0.7,
-      "source": "https://github.com/colonelpanichacks/flock-you",
+      "source": "https://github.com/CIS-C0/RFSentinel/blob/main/docs/SIGNATURES.md",
       "added": "2026-12-12",
       "last_verified": "2026-12-12",
       "status": "reported-dead",
@@ -670,7 +670,7 @@
         ]
       },
       "confidence": 0.75,
-      "source": "https://github.com/colonelpanichacks/flock-you",
+      "source": "https://github.com/CIS-C0/RFSentinel/blob/main/docs/SIGNATURES.md",
       "added": "2026-12-12",
       "last_verified": "2026-12-12",
       "status": "active",
