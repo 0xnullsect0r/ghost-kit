@@ -1,0 +1,24 @@
+name: play-submit
+# Manually send a tag's draft closed-test releases (phone and Wear OS) to Google for review.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release name of the drafts, e.g. v0.2.0
+        required: true
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-auth requests
+      - name: Send the drafts for review
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          RELEASE: ${{ inputs.release }}
+        run: python scripts/play-submit.py "$RELEASE"
