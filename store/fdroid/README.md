@@ -63,7 +63,7 @@ F-Droid can add the GitHub releases with Obtainium or a self-hosted repo.
 - **Updates:** `AutoUpdateMode: Version`, `UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$` (pre-release tags are
   ignored), with `UpdateCheckData` reading `apps/android/release.properties`. Checked with `fdroid checkupdates`
   against a local test tag: it found 0.2.2 (202).
-- **Reproducible builds / signing:** see the next section.
+- **Reproducible builds / signing:** enabled. See the next section.
 
 ## Reproducible builds
 
@@ -74,7 +74,21 @@ signed with Blindspot's release key: certificate SHA-256
 byte-identical apart from the signature. Users could then move between the GitHub, F-Droid and (same key) Play
 builds without reinstalling.
 
-RESULT_PLACEHOLDER
+**Enabled: it works.** On 2026-12-25 the tree F-Droid prepares for v0.2.1 (a fresh clone from `fdroid scanner`,
+with the `rm` and `prebuild` lines applied) was built with `:app:assembleFdroidRelease` (Temurin JDK 21, the same as
+CI, and Gradle 8.14.3). Apart from the signing block, the unsigned APK is byte-identical to the release asset
+`GhostKit-0.2.1-fdroid.apk`. After copying CI's signature onto it with apksigcopier (bundled in fdroidserver), the
+file has the release's SHA-256 (`1b0825a5…3fa3`), and `apksigner verify` passes. So the yml carries `Binaries:` and
+`AllowedAPKSigningKeys:`, and F-Droid will publish our signed APK.
+
+Things to watch:
+- If F-Droid's build server compiles with a different JDK and its APK stops matching, add a `sudo:` step that
+  installs JDK 21, or compare the two with diffoscope.
+- The release must keep attaching `GhostKit-<v>-fdroid.apk` (`release.yml` does).
+- The key must stay Blindspot's. Changing it later means a new `AllowedAPKSigningKeys`, and every F-Droid user has
+  to reinstall.
+- If reproducibility ever breaks, deleting `Binaries` and `AllowedAPKSigningKeys` makes F-Droid sign the APK with its
+  own key. That also works, but those users then can't switch to the GitHub or Play build without reinstalling.
 
 ## MR description (paste into the MR)
 
@@ -127,7 +141,8 @@ a public, sourced, CC BY-SA database built clean-room from public documentation.
 * [x] Issue tracker: https://github.com/0xnullsect0r/ghost-kit/issues ; security contact in SECURITY.md.
 * [x] AuthorName added.
 * [x] External code (the Blindspot engine, AGPL) is a git submodule, built from source.
-* [REPRO_CHECKBOX] Reproducible Builds.
+* [x] Reproducible Builds: Binaries + AllowedAPKSigningKeys; verified locally that the F-Droid-prepared
+  tree rebuilds the signed release APK bit for bit.
 
 ### Notes for reviewers
 

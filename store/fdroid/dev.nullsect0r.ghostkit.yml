@@ -12,6 +12,7 @@ AutoName: Ghost Kit
 
 RepoType: git
 Repo: https://github.com/0xnullsect0r/ghost-kit.git
+Binaries: https://github.com/0xnullsect0r/ghost-kit/releases/download/v%v/GhostKit-%v-fdroid.apk
 
 Builds:
   - versionName: 0.2.1
@@ -32,6 +33,8 @@ Builds:
       - sed -i -e 's/signingConfigs.getByName("debug")/null/' build.gradle.kts
       - sed -i -e 's/\(GHOSTKIT_VERSION")\s?:\s\)"[^"]*"/\1"$$VERSION$$"/' build.gradle.kts
       - sed -i -e 's/\(GHOSTKIT_VERSION_CODE")\s?:\s\)"[^"]*"/\1"$$VERCODE$$"/' build.gradle.kts
+
+AllowedAPKSigningKeys: 92c0da99ead52ae063398766e373246f88d6285594309ffb1028820897662a6d
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
