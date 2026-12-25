@@ -23,6 +23,15 @@ jobs:
         with: { submodules: recursive, fetch-depth: 0 }
       - name: Guards
         run: scripts/check-clean-room.sh && scripts/check-style.sh && python3 scripts/check-network.py
+      - name: release.properties matches the tag
+        # F-Droid finds new versions through apps/android/release.properties (store/fdroid/): keep it in step.
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          case "$v" in *-*) exit 0 ;; esac
+          IFS=. read -r ma mi pa <<<"$v"
+          f=apps/android/release.properties
+          grep -qx "version=$v" "$f" && grep -qx "versionCode=$((ma * 10000 + mi * 100 + pa))" "$f" \
+            || { echo "::error::$f doesn't match $GITHUB_REF_NAME; bump it and re-tag"; exit 1; }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml && python scripts/build-signatures.py --check && python scripts/build-guides.py --check

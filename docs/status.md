@@ -21,6 +21,7 @@ One short entry per milestone (PLAN §9), newest first.
   over adb: %/h, Ghost Kit's share, BLE/Wi-Fi/GPS, wakelocks, alarms, jobs; parser tested on a fixture).
 - Battery fixes: Drive's 5-minute grace now counts real time (it stalled while the phone slept), Walk uses the network
   location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
+- F-Droid submission ready in `store/fdroid/` (yml, MR text, steps); waits on 6 months of public history.
 
 ## 0.2.1: field captures (2026-12-24)
 
