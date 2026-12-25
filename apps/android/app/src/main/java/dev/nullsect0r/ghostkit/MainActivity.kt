@@ -209,6 +209,7 @@ class MainActivity : FragmentActivity() {
                                 exportBackup = { p -> pendingPass = p; exportTo.launch("ghostkit-${java.time.LocalDate.now()}.gkx") },
                                 importBackup = { p -> pendingPass = p; importFrom.launch(arrayOf("*/*")) },
                                 sharePins = ::sharePins,
+                                exportCapture = ::exportCapture,
                                 showQr = {
                                     val all = g.memory.pins.value.values
                                     if (all.isEmpty()) toast(getString(R.string.qr_none))
@@ -347,6 +348,26 @@ class MainActivity : FragmentActivity() {
     private fun toast(msg: String) = runOnUiThread { android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }
 
     /** Pins as a GeoJSON file through the share sheet (PLAN §7 sharing: file to friends, nothing to a server). */
+    /** A field capture of the unrecognised devices heard in the last few minutes (PLAN §6), shared as JSON text. */
+    private fun exportCapture() {
+        val g = graph
+        g.scanner.unmatchedHeard { heard ->
+            val cap = dev.nullsect0r.ghostkit.core.capture.FieldCapture.build(heard, BuildConfig.VERSION_NAME,
+                g.signatures.updated, java.time.LocalDate.now().toString())
+            val text = dev.nullsect0r.ghostkit.core.capture.FieldCapture.toJson(cap)
+            runOnUiThread {
+                if (cap.devices.isEmpty()) { toast(getString(R.string.capture_none)); return@runOnUiThread }
+                val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+                val f = java.io.File(dir, "ghostkit-capture-${cap.date}.json").apply { writeText(text) }
+                val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/json")
+                    .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
+                    .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.capture_subject, cap.devices.size))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), getString(R.string.data_capture)))
+            }
+        }
+    }
+
     private fun sharePins() {
         val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
         val f = java.io.File(dir, "ghostkit-pins.geojson")

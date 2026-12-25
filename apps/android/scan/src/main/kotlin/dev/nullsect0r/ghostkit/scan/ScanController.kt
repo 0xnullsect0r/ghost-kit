@@ -119,6 +119,10 @@ class ScanController(
 
     fun clearLive() = worker.post { pipeline.clear() }
 
+    /** The unrecognised devices heard in the last few minutes (memory only), handed to [done] on the scan thread. */
+    fun unmatchedHeard(done: (List<dev.nullsect0r.ghostkit.core.capture.FieldCapture.Heard>) -> Unit) =
+        worker.post { done(pipeline.unmatchedHeard(System.currentTimeMillis())) }
+
     /** An add-on's own classification (a radar alert), through the same rules. */
     fun injectClassified(c: dev.nullsect0r.ghostkit.core.detect.Classification) = worker.post {
         for (e in pipeline.onClassified(c, location.here)) _events.tryEmit(e)

@@ -2,6 +2,7 @@ package dev.nullsect0r.ghostkit.core.detect
 
 import dev.nullsect0r.blindspot.core.geo.LatLon
 import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.capture.FieldCapture
 import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
 import dev.nullsect0r.ghostkit.core.alert.AlertSettings
 import dev.nullsect0r.ghostkit.core.alert.Decision
@@ -58,13 +59,34 @@ class DetectionPipeline(
     private var lastFollowerCheck = Long.MIN_VALUE / 2
     private val followerAlerted = HashMap<String, Long>()
 
-    /** Devices heard in the last [keepMs] that matched nothing: counted ("N other devices"), never stored. */
-    private val others = HashMap<String, Long>()
+    /**
+     * Devices heard in the last [keepMs] that matched nothing: counted ("N other devices") and kept in memory only,
+     * never written anywhere, so the user can export a field capture of them (PLAN §6).
+     */
+    private val others = HashMap<String, Other>()
+    private class Other(var latest: Advert, var count: Int, var rssiMin: Int, var rssiMax: Int)
     val unmatched: Long get() = others.size.toLong()
 
     fun onAdvert(a: Advert, here: LatLon?): List<PipelineEvent> {
-        val c = classifier.classify(a) ?: run { others[a.address ?: a.name ?: "?"] = a.timeMs; return emptyList() }
+        val c = classifier.classify(a) ?: run { rememberOther(a); return emptyList() }
         return onClassified(c, here)
+    }
+
+    private fun rememberOther(a: Advert) {
+        val key = a.address ?: a.name ?: a.ssid ?: "?"
+        val o = others[key]
+        if (o == null) {
+            if (others.size >= FieldCapture.MAX_DEVICES) others.entries.minByOrNull { it.value.latest.timeMs }?.let { others.remove(it.key) }
+            others[key] = Other(a, 1, a.rssi, a.rssi)
+        } else {
+            o.latest = a; o.count++; o.rssiMin = minOf(o.rssiMin, a.rssi); o.rssiMax = maxOf(o.rssiMax, a.rssi)
+        }
+    }
+
+    /** The unrecognised devices heard in the last [keepMs], for a field capture. */
+    fun unmatchedHeard(nowMs: Long): List<FieldCapture.Heard> {
+        prune(nowMs)
+        return others.values.map { FieldCapture.Heard(it.latest, it.count, it.rssiMin, it.rssiMax) }
     }
 
     /** Something an add-on classified itself (a radar detector's alert), through the same rules. */
@@ -118,7 +140,7 @@ class DetectionPipeline(
     /** Drop devices not heard for [keepMs]. */
     fun prune(nowMs: Long) {
         devices.values.removeAll { nowMs - it.last > keepMs }
-        others.values.removeAll { nowMs - it > keepMs }
+        others.values.removeAll { nowMs - it.latest.timeMs > keepMs }
     }
 
     /** The live list: alertable first, then category priority, then likely over unlikely, then the strongest signal. */

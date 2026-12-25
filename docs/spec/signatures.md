@@ -59,6 +59,13 @@ It is used by the hidden-camera sweep only (cameras don't alert by default) and 
 See CONTRIBUTING.md. Field captures exported from the app contain the vendor prefix only, never a full address or
 a location.
 
+A field capture (Settings → "Export a field capture") lists the devices heard in the last five minutes that matched
+no signature, as JSON (`"format": "ghostkit-capture/1"`). Per device: `radio`, `oui` (public addresses only),
+`name` and `ssid` (left out when they look personal, such as "Ari's iPhone" or a home network), `serviceUuids`,
+`serviceData` and `manufacturer` (UUID or company ID → the first 4 bytes, hex), `wifiVendorElements` (OUI + type),
+`probeFingerprint` (ESP32), and `heard`, `rssiMin`, `rssiMax`. The capture carries the date but no time of day, the app
+and signature versions, and nothing else. The app keeps these devices in memory only, for five minutes, up to 200.
+
 ## Updates between releases
 
 `.github/workflows/signatures.yml` publishes `signatures.json` and `signatures.json.sig` (SHA256withRSA, made with the

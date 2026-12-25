@@ -157,6 +157,10 @@
         <item quantity="one">%d pin as a map file (no scan history)</item>
         <item quantity="other">%d pins as a map file (no scan history)</item>
     </plurals>
+    <string name="data_capture">Export a field capture</string>
+    <string name="data_capture_sub">What unrecognised devices nearby broadcast in the last few minutes, for a new signature. Vendor prefixes only: no addresses, no location. Check it before you share it.</string>
+    <string name="capture_none">Nothing unrecognised heard in the last few minutes. Start scanning near the device and try again.</string>
+    <string name="capture_subject">Ghost Kit field capture (%1$d devices)</string>
     <string name="data_qr_pins">Show pins as a QR code</string>
     <string name="data_qr_pins_sub">The newest pins, for a friend standing next to you.</string>
     <string name="data_import_pins">Import pins from a file</string>

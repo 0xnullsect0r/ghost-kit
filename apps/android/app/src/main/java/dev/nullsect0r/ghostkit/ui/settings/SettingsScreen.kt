@@ -64,6 +64,8 @@ data class SettingsActions(
     val importBackup: (CharArray) -> Unit = {},
     val sharePins: () -> Unit = {},
     val showQr: () -> Unit = {},
+    /** Share what unrecognised devices nearby broadcast (vendor prefixes only), for a new signature. */
+    val exportCapture: () -> Unit = {},
     val importPins: () -> Unit = {},
     val pastePins: () -> Unit = {},
     /** Turn the app lock on (after the prompt succeeds) or off. */
@@ -171,6 +173,7 @@ fun SettingsScreen(
         ListRow(stringResource(R.string.data_qr_pins), subtitle = stringResource(R.string.data_qr_pins_sub), icon = Icons.Outlined.QrCode2, onClick = actions.showQr)
         ListRow(stringResource(R.string.data_import_pins), subtitle = stringResource(R.string.data_import_pins_sub), onClick = actions.importPins)
         ListRow(stringResource(R.string.data_paste_pins), subtitle = stringResource(R.string.data_paste_pins_sub), onClick = actions.pastePins)
+        ListRow(stringResource(R.string.data_capture), subtitle = stringResource(R.string.data_capture_sub), onClick = actions.exportCapture)
         ListRow(stringResource(R.string.data_export), subtitle = stringResource(R.string.data_export_sub), onClick = { passFor = "export" })
         ListRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), onClick = { passFor = "import" })
         GkButton(stringResource(R.string.data_wipe), { confirmWipe = true }, Modifier.fillMaxWidth().padding(Tokens.space3), kind = ButtonKind.DANGER)

@@ -40,6 +40,11 @@ sightings with friends as a file or QR code. There is no live crowd-sourced sigh
 or QR code holds only each pin's category, place and time (the file also the vendor and count), never scan history.
 Importing a friend's pins reads the file or text on your phone; nothing is fetched.
 
+**Field captures.** Devices that match no signature are counted and kept in memory for five minutes (never written
+to storage) so you can export a field capture for a new signature. The export holds vendor prefixes only: no
+addresses, no location, no time of day, and names that look personal are left out. It leaves the phone only if you
+share it.
+
 ## Your watch
 
 With the Play build and Ghost Kit on a Wear OS watch, alerts and a small status (mode, today's count, last
