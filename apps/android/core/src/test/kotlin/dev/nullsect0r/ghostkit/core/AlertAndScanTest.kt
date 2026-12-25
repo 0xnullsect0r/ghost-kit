@@ -97,6 +97,16 @@ class AlertAndScanTest {
         quietAfterFirst(List(14) { i -> -60 - i * 2 }) // moving away
     }
 
+    @Test fun oneWeakFirstPacketIsNotAnApproach() {
+        // The first packet of a parked device came in weak (edge of range, a body in the way); then steady readings.
+        // The alert baseline must not be that one packet, or the next few seconds look like 15 dB of "getting closer".
+        listOf(-95, -92).forEach { first ->
+            val ds = feed(AlertPolicy(), listOf(first) + List(13) { -80 })
+            assertIs<Decision.Alert>(ds.first())
+            assertTrue(ds.drop(1).all { it == Decision.Quiet(QuietReason.COOLDOWN) }, "re-alerted after a weak $first")
+        }
+    }
+
     @Test fun closerAlertCanBeTurnedOff() {
         val off = AlertSettings(alertWhenCloser = false)
         val ds = feed(AlertPolicy(), listOf(-88, -88, -87, -88, -85, -83, -80, -78, -76, -74, -72, -70, -68, -66), s = off)

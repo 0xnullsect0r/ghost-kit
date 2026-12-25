@@ -123,4 +123,14 @@ class PinImportTest {
         }
         assertEquals(n, m.importShared(read.pins).added)
     }
+
+    @Test fun qrTimesThatOverflowAreSkippedNotWrappedIntoFreshPins() {
+        val gen = now / 1000
+        // 307445734561826 minutes is ~585 million years; times 60,000 ms it wraps a Long to +8,384 ms.
+        val wrapAgo = PinShare.read("GK1:$gen;p,45.5,-122.6,307445734561826", now)
+        assertEquals(0, wrapAgo.pins.size)
+        assertEquals(1, wrapAgo.skipped)
+        // A header so large that seconds -> ms wraps: refused like any bad header.
+        assertFailsWith<PinImportException> { PinShare.read("GK1:9223372036854775;p,45.5,-122.6,0", now) }
+    }
 }
