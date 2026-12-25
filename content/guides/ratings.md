@@ -25,11 +25,12 @@ Legality: **L** = legal in the US and CA · **L\*** = legal with conditions (see
 | Airplane mode | 3 | $0 | L |
 | BLE hygiene (watch, earbuds, car pairing) | 3 | $0 | L |
 | Wi-Fi hygiene (forget networks) | 3 | $0 | L |
-| Cape (rotating SIM identity) | 3 | $70–99/mo | L |
+| Cape (rotating SIM identity) | 3 | $99/mo | L |
 | JMP.chat / second number | 3 (number), 0 (location) | ~$5/mo | L |
 | Signal | 4 (content), 0 (location) | $0 | L |
 | iOS Lockdown Mode | 2 (dragnet), 4 (spyware) | $0 | L |
-| LTE-only / 2G off | 2 | $0 | L |
+| LTE-only / 2G off (incl. Android 16 Advanced Protection) | 2 | $0 | L |
+| Carrier data-program opt-outs (CPNI, marketing insights) | 2 | $0 | L |
 | Silent.link eSIM | 2 (location), 4 (identity) | ~$10–30/GB | L |
 | Burner phone, typical use | 2 | $30–100 | L (cash prepaid) |
 | Burner phone, strict discipline (never co-located with your phone) | 4 | $30–100 | L |
@@ -53,6 +54,7 @@ Legality: **L** = legal in the US and CA · **L\*** = legal with conditions (see
 | Plain car, no stickers or racks | 2 | $0 | L |
 | Garage parking (vs repo-truck scanning) | 2 | varies | L |
 | Toll-transponder shield bag | 2 | $0–10 | L |
+| Check your LexisNexis consumer report for driving data | 1 | $0 | L |
 | RF detector (Ghost Kit, flock-you) | 1 (avoidance), 3 (mapping) | $10–60 | L (receive-only) |
 | Legal plate frame | 0–1 | $10 | L if it covers nothing |
 | Plate covers, sprays, tints, IR films | ✗ (1 if they were legal) | — | ✗ CA Veh. Code 5201, 5201.1 |
