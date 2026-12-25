@@ -18,7 +18,7 @@ All of it is in an encrypted database (SQLCipher; the key is wrapped by the Andr
 
 Full MAC addresses are never stored. Location is used only to place pins and learned spots.
 
-**Wipe everything** (Settings) deletes the database, its key and every cache.
+**Wipe everything** (Settings) deletes the database, its key, every cache and the OpenStreetMap sign-in.
 
 **Lock Ghost Kit** (Settings, off by default) asks for your phone's own fingerprint, face or screen lock to open the
 app, and again after a minute away. It is Android's system prompt: Ghost Kit never sees your biometrics or PIN.
@@ -52,6 +52,19 @@ Off by default. When you turn it on, you can submit confirmed fixed cameras to O
 sightings with friends as a file or QR code. There is no live crowd-sourced sighting server, by design. A pin file
 or QR code holds only each pin's category, place and time (the file also the vendor and count), never scan history.
 Importing a friend's pins reads the file or text on your phone; nothing is fetched.
+
+**OpenStreetMap submission** (Settings → "Submit cameras to OpenStreetMap", off by default). For a confirmed fixed
+camera you choose, Ghost Kit shows a review of exactly what will be sent: the camera's position and its tags (which you
+can edit) plus a changeset comment, `created_by=Ghost Kit <version>` and `source=survey`. Only on Upload does it send
+that one node to openstreetmap.org, under your own OpenStreetMap account. It is then public, licensed ODbL, and kept in
+OpenStreetMap's history with your username, like any OSM edit. Nothing else is sent: no trips, no other pins, no scan
+data, nothing about your phone. Before the review, Ghost Kit asks OpenStreetMap for the surveillance nodes already
+mapped within 30 m of that camera (a small area around the camera only, without your account) to warn about duplicates.
+
+You sign in on openstreetmap.org in your browser (Ghost Kit never sees your password) and grant only "modify the map".
+The access token is stored encrypted with a key in the Android Keystore, is not backed up or exported, and is deleted by
+"Sign out of OpenStreetMap" or "Wipe everything" (you can also revoke it on openstreetmap.org). OpenStreetMap's own
+privacy policy applies to what you send it: https://osmfoundation.org/wiki/Privacy_Policy
 
 **Field captures.** Devices that match no signature are counted and kept in memory for five minutes (never written
 to storage) so you can export a field capture for a new signature. The export holds vendor prefixes only: no

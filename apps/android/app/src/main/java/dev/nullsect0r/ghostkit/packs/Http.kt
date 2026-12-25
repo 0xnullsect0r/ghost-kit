@@ -9,8 +9,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Ghost Kit's only network client: map packs from Blindspot's pack server (and, later, the updater). PRIVACY.md
- * lists every request. A generic User-Agent, no cookies, no identifiers, never the location.
+ * Ghost Kit's network client for map packs from Blindspot's pack server (and the updater); OpenStreetMap
+ * submission has its own in osm/OsmApi.kt. PRIVACY.md lists every request. A generic User-Agent, no cookies, no identifiers, never the location.
  */
 class Http {
     val client: OkHttpClient = OkHttpClient.Builder()

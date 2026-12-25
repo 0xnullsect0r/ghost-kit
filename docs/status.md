@@ -27,6 +27,10 @@ One short entry per milestone (PLAN §9), newest first.
   over the link instead of downloading them (app-link.md §5), still checking the manifest signature with its own key
   and every file's sha256; without Blindspot (or an older one) it downloads as before. Needs Blindspot's pack provider
   (0xnullsect0r/blindspot#3); tested with Robolectric, not yet on a phone.
+- Per-item OpenStreetMap submission of confirmed fixed cameras (off by default; review sheet, editable DeFlock tags,
+  30 m duplicate check, OAuth 2 + PKCE): `docs/spec/osm.md`. **Needs the OSM OAuth app registered** (values in that
+  spec; redirect `dev.nullsect0r.ghostkit://osm-callback`) and its client id set as the `OSM_CLIENT_ID` Actions
+  variable; until then Settings shows it as unavailable.
 
 ## 0.2.1: field captures (2026-12-24)
 

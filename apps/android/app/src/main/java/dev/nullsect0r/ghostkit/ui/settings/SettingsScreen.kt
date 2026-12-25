@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.Sensors
@@ -77,6 +78,8 @@ data class SettingsActions(
     val requestBackgroundLocation: () -> Unit = {},
     val openSource: () -> Unit = {},
     val checkUpdates: () -> Unit = {},
+    val osmSignIn: () -> Unit = {},
+    val osmSignOut: () -> Unit = {},
 )
 
 @Composable
@@ -86,6 +89,9 @@ fun SettingsScreen(
     updateStatus: String? = null,
     signaturesDate: String = "",
     lockAvailable: Boolean = true,
+    /** This build has an OpenStreetMap client id (docs/spec/osm.md). */
+    osmAvailable: Boolean = false,
+    osmSignedIn: Boolean = false,
 ) {
     var pickCar by remember { mutableStateOf(false) }
     var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
@@ -177,6 +183,17 @@ fun SettingsScreen(
         ListRow(stringResource(R.string.data_export), subtitle = stringResource(R.string.data_export_sub), onClick = { passFor = "export" })
         ListRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), onClick = { passFor = "import" })
         GkButton(stringResource(R.string.data_wipe), { confirmWipe = true }, Modifier.fillMaxWidth().padding(Tokens.space3), kind = ButtonKind.DANGER)
+        Rule()
+
+        LabelRule(stringResource(R.string.set_osm), Modifier.padding(horizontal = Tokens.space3))
+        if (osmAvailable) {
+            ToggleRow(stringResource(R.string.osm_setting), s.osmSubmit, { v -> up { it.copy(osmSubmit = v) } }, stringResource(R.string.osm_setting_desc), Icons.Outlined.Public)
+        } else {
+            ListRow(stringResource(R.string.osm_setting), subtitle = stringResource(R.string.osm_unavailable), icon = Icons.Outlined.Public)
+        }
+        // Signing out stays possible even with the switch off or the feature gone, so a token is never stranded.
+        if (osmSignedIn) ListRow(stringResource(R.string.osm_sign_out), subtitle = stringResource(R.string.osm_sign_out_sub), onClick = actions.osmSignOut)
+        else if (osmAvailable && s.osmSubmit) ListRow(stringResource(R.string.osm_sign_in), subtitle = stringResource(R.string.osm_sign_in_sub), onClick = actions.osmSignIn)
         Rule()
 
         LabelRule(stringResource(R.string.set_addons), Modifier.padding(horizontal = Tokens.space3))
