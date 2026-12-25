@@ -49,11 +49,12 @@ object PinRules {
 
     /**
      * The pin this sighting creates or extends: a same-category pin within the radius absorbs it (count + 1,
-     * last seen now, expiry now + 7 d; a confirmed fixed pin keeps no expiry). Otherwise a new pin.
+     * last seen now, expiry now + 7 d; a confirmed fixed pin keeps no expiry). Otherwise a new pin. An expired pin the
+     * daily cleanup has not removed yet is not revived.
      */
     fun apply(pins: Collection<Pin>, s: Sighting): Pin {
         val r = radiusFor(s.category)
-        val near = pins.filter { it.category == s.category }
+        val near = pins.filter { it.category == s.category && !isExpired(it, s.timeMs) }
             .map { it to Geo.distance(it.pos, s.pos) }.filter { it.second <= r }.minByOrNull { it.second }?.first
         return if (near != null) near.copy(
             lastSeen = maxOf(near.lastSeen, s.timeMs),

@@ -6,6 +6,7 @@ import dev.nullsect0r.ghostkit.core.capture.FieldCapture
 import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
 import dev.nullsect0r.ghostkit.core.alert.AlertSettings
 import dev.nullsect0r.ghostkit.core.alert.Decision
+import dev.nullsect0r.ghostkit.core.alert.QuietReason
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 
@@ -108,20 +109,23 @@ class DetectionPipeline(
         if (c.category == Category.POLICE) {
             e.police.addLast(c)
             while (e.police.isNotEmpty() && now - e.police.first().advert.timeMs > 60_000) e.police.removeFirst()
-            if (now - lastPatrolMs > 10 * 60_000) {
+            if (now - lastPatrolMs > 10 * 60_000 || now < lastPatrolMs) { // or the clock was set back
                 val byDevice = devices.values.filter { it.police.isNotEmpty() }.associate { it.key to it.police.toList() }
                 patrol.infer(byDevice, now)?.let { out += PipelineEvent.Patrol(it, here); lastPatrolMs = now }
             }
         }
-        if (c.category == Category.TRACKER && here != null) {
+        // A tracker the user told us to ignore ("my own AirTag") is never "following you" either.
+        if (c.category == Category.TRACKER && here != null && (d as? Decision.Quiet)?.why != QuietReason.WATCHLIST_IGNORED) {
             follower.observe(key, c.hits.first().signature.id, here, now)
-            if (now - lastFollowerCheck >= 30_000) {
+            if (now - lastFollowerCheck >= 30_000 || now < lastFollowerCheck) { // or the clock was set back
                 lastFollowerCheck = now
                 for (f in follower.evaluate(now)) {
                     val prev = followerAlerted[f.identity]
-                    if (prev == null || now - prev > 15 * 60_000) {
+                    if (prev == null || now - prev > 15 * 60_000 || now < prev) {
+                        // The rotated tracker's own classification, never just the advert that triggered the check.
+                        val latest = devices[f.lastIdentity]?.latest ?: devices[f.identity]?.latest ?: continue
                         followerAlerted[f.identity] = now
-                        out += PipelineEvent.Following(f, devices[f.identity]?.latest ?: c, here)
+                        out += PipelineEvent.Following(f, latest, here)
                     }
                 }
             }

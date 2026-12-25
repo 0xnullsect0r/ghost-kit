@@ -87,8 +87,11 @@ object SpotRules {
         return next
     }
 
-    /** A suppressed alert: count it ("muted N times"). */
-    fun suppressed(s: LearnedSpot) = s.copy(mutedCount = s.mutedCount + 1)
+    /**
+     * A suppressed alert: count it ("muted N times"). It is also a pass (a muted signal makes no pin, so
+     * [recordPass] never runs for it): without this an auto-muted spot passed daily would decay after 90 days.
+     */
+    fun suppressed(s: LearnedSpot, nowMs: Long) = s.copy(mutedCount = s.mutedCount + 1, lastPass = maxOf(s.lastPass, nowMs))
 
     /** Undo an auto-mute (or un-mute a manual one): it stays known, and never auto-mutes again here. */
     fun undo(s: LearnedSpot) = s.copy(state = SpotState.DISMISSED, mutedCount = 0)

@@ -73,7 +73,7 @@ class AlertPolicy(
         val watch = if (forced) "On your watchlist (${w.label}). " else ""
         val smoothed = smoothedRssi(key)
         val last = lastAlert[key]
-        if (last != null && now - last < cooldownMs(c.category)) {
+        if (last != null && now - last in 0 until cooldownMs(c.category)) { // a clock set back ends the cooldown
             val rise = smoothed - (alertRssi[key] ?: return Decision.Quiet(QuietReason.COOLDOWN))
             if (!settings.alertWhenCloser || trend != Trend.CLOSER || key in closerSent || rise < closerDb) return Decision.Quiet(QuietReason.COOLDOWN)
             closerSent += key
