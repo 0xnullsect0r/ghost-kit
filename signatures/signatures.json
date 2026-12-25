@@ -19,7 +19,7 @@
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "Apple manufacturer data type 0x12 (offline finding) with the 25-byte \"separated\" payload. Nearby-owner adverts are 2 bytes and are not matched. The address rotates about once a day while separated.",
+      "notes": "Apple manufacturer data type 0x12 (offline finding) with the 25-byte \"separated\" payload. Nearby-owner adverts are 2 bytes and are not matched. The address rotates about once a day while separated. Also matches iPhones, iPads and Macs sending offline-finding adverts (status device type 0); the type-specific entries below lead when the status byte names an AirTag, AirPods or a third-party accessory.",
       "alone": true
     },
     {
@@ -31,14 +31,52 @@
       "match": {
         "company_id": 76,
         "payload_hex": "121910",
-        "payload_mask": "FF0018"
+        "payload_mask": "FFFF30"
       },
       "confidence": 0.85,
-      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/AirTag.kt",
+      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/DeviceManager.kt",
       "added": "2026-12-17",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-24",
       "status": "active",
-      "notes": "The status byte's device-type bits (0x18) read 0x10 for an AirTag (AirGuard's filter).",
+      "notes": "Device type is bits 4-5 of the status byte ((status & 0x30) >> 4): 0 Apple device, 1 AirTag, 2 Find My accessory, 3 AirPods (AirGuard's DeviceManager and AirTag.kt, statusByteDeviceType = 1). The old 0x18 mask also caught AirPods (0x30). Length 0x19 is required, so near-owner adverts (length 2) don't match. Some AirTags (2nd generation) advertise type 2 and only show as an AirTag over GATT; they match findmy-accessory-separated.",
+      "alone": true
+    },
+    {
+      "id": "findmy-accessory-separated",
+      "category": "tracker",
+      "vendor": "Apple",
+      "device": "Third-party Find My accessory away from its owner (Chipolo, Pebblebee, Eufy, ...)",
+      "radio": "ble",
+      "match": {
+        "company_id": 76,
+        "payload_hex": "121920",
+        "payload_mask": "FFFF30"
+      },
+      "confidence": 0.75,
+      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/AppleFindMy.kt",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "Offline-finding advert with status device type 2 (AirGuard's AppleFindMy, statusByteDeviceType = 2): Find My network accessories from other makers. AirGuard also sees some AirTag 2nd-generation units and AirPods advertise this type. Address rotates about once a day while separated.",
+      "alone": true
+    },
+    {
+      "id": "airpods-separated",
+      "category": "tracker",
+      "vendor": "Apple",
+      "device": "AirPods away from their owner",
+      "radio": "ble",
+      "match": {
+        "company_id": 76,
+        "payload_hex": "121930",
+        "payload_mask": "FFFF30"
+      },
+      "confidence": 0.75,
+      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/AirPods.kt",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "Offline-finding advert with status device type 3 (AirGuard's AirPods, statusByteDeviceType = 3). AirPods (or their case) on the Find My network can be used as a tracker; most hits are someone's own earbuds left in a bag.",
       "alone": true
     },
     {
@@ -59,7 +97,28 @@
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "Eddystone service data (0xFEAA) with frame type 0x40 (normal) or 0x41 (unwanted-tracking protection on, which also fixes the address). Covers Pebblebee, Chipolo and other Find Hub tags.",
+      "notes": "Eddystone service data (0xFEAA) with frame type 0x40 (normal) or 0x41 (unwanted-tracking protection on, which also fixes the address). Covers Pebblebee, Chipolo, Motorola Moto Tag, Eufy, Jio, Hama, Rolling Square and other Find Hub tags: the maker is only readable over GATT, not from the advert. Android phones on the Find Hub network send the same frame (AirGuard tells them apart by the advertising flags, 0x02 phone vs 0x06 tag), which this database can't see yet.",
+      "alone": true
+    },
+    {
+      "id": "google-fmdn-separated",
+      "category": "tracker",
+      "vendor": "Google Find Hub network",
+      "device": "Find Hub tag in unwanted-tracking protection mode (away from its owner)",
+      "radio": "ble",
+      "match": {
+        "service_data_uuid": [
+          "feaa"
+        ],
+        "payload_hex": "41",
+        "payload_mask": "FF"
+      },
+      "confidence": 0.85,
+      "source": "https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "Frame type 0x41: unwanted tracking protection mode, which the spec maps to the DULT separated state. The tag then keeps one address for 24 hours (the ephemeral ID still rotates), so it can be followed by address.",
       "alone": true
     },
     {
@@ -71,14 +130,16 @@
       "match": {
         "service_data_uuid": [
           "fcb2"
-        ]
+        ],
+        "payload_hex": "0000",
+        "payload_mask": "0001"
       },
       "confidence": 0.75,
       "source": "https://datatracker.ietf.org/doc/draft-ietf-dult-accessory-protocol/",
       "added": "2026-12-17",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-24",
       "status": "active",
-      "notes": "Cross-platform Detecting Unwanted Location Trackers advertisement (service data 0xFCB2). Separated accessories keep one address for 24 hours, which the follower logic uses.",
+      "notes": "Cross-platform Detecting Unwanted Location Trackers advertisement (service data 0xFCB2): byte 0 network ID, byte 1 bit 0 the near-owner bit (draft -01, Table 1 and section 3.9). Only bit 0 = 0 (separated) is matched; accessories may also advertise near their owner with the bit set. Separated accessories keep one address for 24 hours, which the follower logic uses.",
       "alone": true
     },
     {
@@ -111,15 +172,16 @@
       "match": {
         "service_uuid": [
           "feed",
-          "feec"
+          "feec",
+          "fd84"
         ]
       },
       "confidence": 0.5,
       "source": "https://www.bluetooth.com/specifications/assigned-numbers/",
       "added": "2026-12-12",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-24",
       "status": "active",
-      "notes": "Bluetooth SIG member UUIDs assigned to Tile. Coarser than the service-data match.",
+      "notes": "Bluetooth SIG member UUIDs assigned to Tile, Inc. (0xFEED, 0xFEEC, 0xFD84). Coarser than the service-data match.",
       "alone": true
     },
     {
@@ -142,6 +204,47 @@
       "status": "active",
       "alone": true,
       "notes": ""
+    },
+    {
+      "id": "samsung-smarttag-separated",
+      "category": "tracker",
+      "vendor": "Samsung",
+      "device": "Galaxy SmartTag away from its owner",
+      "radio": "ble",
+      "match": {
+        "service_data_uuid": [
+          "fd5a"
+        ],
+        "payload_hex": "12",
+        "payload_mask": "FE"
+      },
+      "confidence": 0.8,
+      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/SamsungTracker.kt",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "The low three bits of service-data byte 0 are the connection state (AirGuard's getConnectionState): 0b010 offline and 0b011 overmature offline mean the tag has lost its owner's phone; 0b001 (just disconnected) and connected are left to samsung-smarttag.",
+      "alone": true
+    },
+    {
+      "id": "samsung-smarttag2",
+      "category": "tracker",
+      "vendor": "Samsung",
+      "device": "Galaxy SmartTag2",
+      "radio": "ble",
+      "match": {
+        "service_data_uuid": [
+          "fd5a"
+        ],
+        "name_regex": "^Smart Tag2$"
+      },
+      "confidence": 0.75,
+      "source": "https://github.com/seemoo-lab/AirGuard/blob/main/app/src/main/java/de/seemoo/at_tracking_detection/database/models/device/types/SamsungTracker.kt",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "AirGuard names a SmartTag2 from the advertised (or GATT) name \"Smart Tag2\" plus the UWB flag. Only labels the model: units that don't advertise their name still match samsung-smarttag.",
+      "alone": true
     },
     {
       "id": "chipolo",
@@ -180,6 +283,42 @@
       "status": "active",
       "alone": true,
       "notes": ""
+    },
+    {
+      "id": "chipolo-service",
+      "category": "tracker",
+      "vendor": "Chipolo",
+      "device": "Chipolo tracker (service UUID)",
+      "radio": "ble",
+      "match": {
+        "service_uuid": [
+          "fe65"
+        ]
+      },
+      "confidence": 0.45,
+      "source": "https://www.bluetooth.com/specifications/assigned-numbers/",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "Bluetooth SIG member UUID 0xFE65, assigned to CHIPOLO d.o.o. alongside 0xFE33 (the chipolo entry). Not yet seen in a field capture, hence the lower confidence.",
+      "alone": true
+    },
+    {
+      "id": "itag-keyfinder",
+      "category": "tracker",
+      "vendor": "Generic",
+      "device": "Cheap \"iTag\" anti-loss key finder",
+      "radio": "ble",
+      "match": {
+        "name_regex": "^(?i:itag)"
+      },
+      "confidence": 0.35,
+      "source": "https://github.com/jphein/tagalong/blob/main/custom_components/itag/manifest.json",
+      "added": "2026-12-24",
+      "last_verified": "2026-12-24",
+      "status": "active",
+      "notes": "Telink-based keychain tags sold under many names, advertising the name \"iTAG\" (any case) and the vendor service 0xFFE0 (too generic to use). No crowd network: it only reports to its owner's phone within Bluetooth range, so it is a weak tracking risk, but the address is static and easy to follow.",
+      "alone": true
     },
     {
       "id": "axon-bwcdevice",
