@@ -82,7 +82,7 @@ object PinShare {
         val parts = text.removePrefix(COMPACT_PREFIX).split(';')
         // Exact arithmetic: a forged header or row must not wrap a Long into a plausible, fresh time.
         val generated = parts.first().toLongOrNull()?.takeIf { it > 0 }?.let { exact { Math.multiplyExact(it, 1000L) } }
-            ?: throw PinImportException("bad header")
+            ?.takeIf { it <= nowMs + DAY_MS } ?: throw PinImportException("bad header")
         val rows = parts.drop(1).filter { it.isNotBlank() }
         if (rows.size > MAX_PINS) throw PinImportException("too many pins")
         var skipped = 0

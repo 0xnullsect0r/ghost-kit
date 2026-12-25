@@ -2,6 +2,10 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Fixes: the app lock now hides the Recents thumbnail on Android 10-12; field captures drop more personal names, names spelling out an address, and probed network names; no "getting closer" re-alert after one weak first packet; forged QR pin times are refused.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

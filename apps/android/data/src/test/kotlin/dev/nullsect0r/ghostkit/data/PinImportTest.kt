@@ -130,7 +130,8 @@ class PinImportTest {
         val wrapAgo = PinShare.read("GK1:$gen;p,45.5,-122.6,307445734561826", now)
         assertEquals(0, wrapAgo.pins.size)
         assertEquals(1, wrapAgo.skipped)
-        // A header so large that seconds -> ms wraps: refused like any bad header.
+        // A header that wraps seconds -> ms, or one centuries ahead: refused like any bad header.
+        assertFailsWith<PinImportException> { PinShare.read("GK1:9223372036854776;p,45.5,-122.6,0", now) }
         assertFailsWith<PinImportException> { PinShare.read("GK1:9223372036854775;p,45.5,-122.6,0", now) }
     }
 }
