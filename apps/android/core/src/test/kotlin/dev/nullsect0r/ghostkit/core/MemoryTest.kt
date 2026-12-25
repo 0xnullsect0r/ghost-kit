@@ -41,6 +41,23 @@ class MemoryTest {
         assertTrue(PinRules.isExpired(renewed, t0 + 13 * day + 60_000)) // day 6 + 7 d + 1 min
     }
 
+    @Test fun anExpiredPinIsNotRenewedBeforeTheCleanupRuns() {
+        val b = Book()
+        val p = b.add(police(t0))
+        // Day 8, before the daily job removed it: a new sighting there starts a new pin, it doesn't revive the old one.
+        val later = b.add(police(t0 + 8 * day, at(50.0)))
+        assertNotEquals(p.id, later.id)
+        assertEquals(1, later.detectionCount)
+        assertEquals(t0 + 8 * day, later.firstSeen)
+    }
+
+    @Test fun suppressedPassesKeepAnAutoMutedSpotFromDecaying() {
+        val s = learn("hikvision", Category.CAMERA, listOf("a", "b", "c"))!!
+        val passed = SpotRules.suppressed(s, s.lastPass + 80 * day) // muted, so no pin and no recordPass: still a pass
+        assertEquals(1, passed.mutedCount)
+        assertFalse(SpotRules.decayed(passed, s.lastPass + 120 * day))
+    }
+
     @Test fun mergeRadiusAndCategory() {
         val b = Book()
         b.add(police(t0)); b.add(police(t0, at(250.0)))
@@ -76,7 +93,7 @@ class MemoryTest {
         assertNull(SpotRules.mutedAt(listOf(f), "airtag-separated", here))   // a new signal at a muted spot still alerts
         val r = SpotRules.markReal(listOf(f), "tile", Category.TRACKER, "Tile", here, t0)
         assertEquals(f.id, r.id); assertEquals(SpotState.CONFIRMED, r.state)
-        assertEquals(1, SpotRules.suppressed(f).mutedCount)
+        assertEquals(1, SpotRules.suppressed(f, f.lastPass).mutedCount)
     }
 
     private fun learn(key: String, cat: Category, trips: List<String>): LearnedSpot? {

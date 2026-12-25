@@ -2,6 +2,10 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Fixes: an ignored ("my own") tracker no longer raises "following you"; a follower alert after a MAC rotation names the right tracker; a clock set back no longer silences alerts; an expired pin is not revived before the daily cleanup; an auto-muted spot you keep passing no longer unmutes after 90 days.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

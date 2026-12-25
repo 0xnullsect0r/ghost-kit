@@ -95,7 +95,7 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
         }
 
         if (decision is Decision.Quiet && decision.why == QuietReason.MUTED_SPOT && here != null) {
-            SpotRules.mutedAt(_spots.value.values, lead.id, here)?.let { saveSpot(SpotRules.suppressed(it)) }
+            SpotRules.mutedAt(_spots.value.values, lead.id, here)?.let { saveSpot(SpotRules.suppressed(it, now)) }
         }
 
         var pinId: String? = null

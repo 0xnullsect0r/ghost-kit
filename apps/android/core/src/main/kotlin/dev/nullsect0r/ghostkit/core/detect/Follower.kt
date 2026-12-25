@@ -12,6 +12,8 @@ data class FollowerAlert(
     val sightings: Int,
     val maxDistanceM: Double,
     val places: Int,
+    /** The identity the tracker was last heard under (after a rotation, not [identity], the track's first one). */
+    val lastIdentity: String = identity,
 ) {
     val reason: String get() = "Seen $sightings times over ${(lastSeenMs - firstSeenMs) / 60_000} min, " +
         "across ${"%.1f".format(maxDistanceM / 1000)} km and $places places"
@@ -39,6 +41,7 @@ class FollowerDetector(
     private class Track(val root: String, val signatureId: String) {
         val points = ArrayList<Point>()
         var lastSeen = 0L
+        var lastIdentity = root
     }
 
     private val tracks = HashMap<String, Track>()       // root identity -> track
@@ -48,6 +51,7 @@ class FollowerDetector(
         val root = alias[identity] ?: link(identity, signatureId, timeMs).also { alias[identity] = it }
         val t = tracks.getOrPut(root) { Track(root, signatureId) }
         t.points += Point(pos, timeMs)
+        if (timeMs >= t.lastSeen) t.lastIdentity = identity
         t.lastSeen = maxOf(t.lastSeen, timeMs)
     }
 
@@ -70,7 +74,7 @@ class FollowerDetector(
             val centres = ArrayList<LatLon>()
             for (p in pts) if (centres.none { Geo.distance(it, p.pos) < placeRadiusM }) centres += p.pos
             if (maxD < minDistanceM && centres.size < minPlaces) return@mapNotNull null
-            FollowerAlert(t.root, t.signatureId, pts.first().timeMs, pts.last().timeMs, pts.size, maxD, centres.size)
+            FollowerAlert(t.root, t.signatureId, pts.first().timeMs, pts.last().timeMs, pts.size, maxD, centres.size, t.lastIdentity)
         }
     }
 }

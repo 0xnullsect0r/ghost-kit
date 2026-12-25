@@ -148,4 +148,53 @@ class AlertAndScanTest {
         assertEquals(1, follows.size)
         assertEquals("D1:22:33:44:55:66", follows.single().alert.identity)
     }
+
+    private fun tag(addr: String, t: Long) = Fixtures.ble(addr, mfg = Fixtures.airTag.manufacturerData, t = t)
+
+    @Test fun aWatchlistIgnoredTrackerNeverRaisesAFollowerAlert() {
+        val mine = WatchlistEntry("w", "My AirTag", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE)
+        val p = DetectionPipeline(c, watchlist = { listOf(mine) })
+        val home = LatLon(45.5, -122.6)
+        val follows = (0..20).flatMap { i ->
+            p.onAdvert(tag("D1:22:33:44:55:66", i * 60_000L), Geo.destination(home, 90.0, i * 400.0))
+        }.filterIsInstance<PipelineEvent.Following>()
+        assertTrue(follows.isEmpty())
+    }
+
+    @Test fun aFollowerAlertNamesTheRotatedTrackerNotWhateverWasHeardLast() {
+        val p = DetectionPipeline(c)
+        val home = LatLon(45.5, -122.6)
+        fun pos(t: Long) = Geo.destination(home, 90.0, t / 60_000.0 * 400.0)
+        val events = ArrayList<PipelineEvent>()
+        // The tag as A for 5 minutes, then (rotated) as B; a Tile rides along 40 s after each B sighting.
+        for (i in 0..5) events += p.onAdvert(tag("D1:00:00:00:00:0A", i * 60_000L), pos(i * 60_000L))
+        for (k in 0..8) {
+            val t = 310_000L + k * 60_000L
+            events += p.onAdvert(tag("D1:00:00:00:00:0B", t), pos(t))
+            p.snapshot(t + 40_000) // the UI prunes devices not heard for 5 minutes (A)
+            events += p.onAdvert(Fixtures.ble("E4:15:F6:00:11:22", sd = Fixtures.tile.serviceData, t = t + 40_000), pos(t + 40_000))
+        }
+        val f = events.filterIsInstance<PipelineEvent.Following>().first { it.alert.identity == "D1:00:00:00:00:0A" }
+        assertEquals("D1:00:00:00:00:0B", f.classification.advert.address)
+    }
+
+    @Test fun aClockSetBackDoesNotStallFollowerChecks() {
+        val p = DetectionPipeline(c)
+        val home = LatLon(45.5, -122.6)
+        val t0 = 10 * 3_600_000L
+        p.onAdvert(tag("D1:22:33:44:55:66", t0), home)
+        val back = t0 - 3_600_000L // the wall clock is corrected an hour back
+        val follows = (0..14).flatMap { i ->
+            p.onAdvert(tag("D1:22:33:44:55:77", back + i * 60_000L), Geo.destination(home, 90.0, i * 400.0))
+        }.filterIsInstance<PipelineEvent.Following>()
+        assertTrue(follows.isNotEmpty())
+    }
+
+    @Test fun aClockSetBackDoesNotStretchTheCooldown() {
+        val policy = AlertPolicy()
+        val t0 = 10 * 3_600_000L
+        assertIs<Decision.Alert>(policy.decide("k", cam(t0), AlertSettings()))
+        // An hour back: the cooldown measured from the future would stay quiet for 70 minutes.
+        assertIs<Decision.Alert>(policy.decide("k", cam(t0 - 3_600_000L), AlertSettings()))
+    }
 }
