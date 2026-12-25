@@ -17,6 +17,10 @@ One short entry per milestone (PLAN §9), newest first.
   was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
   machine or Ari's phone (`--serial`).
 - Fixes: the app lock now hides the Recents thumbnail on Android 10-12; field captures drop more personal names, names spelling out an address, and probed network names; no "getting closer" re-alert after one weak first packet; forged QR pin times are refused.
+- M13 prep: `docs/field-test.md` (printable sheet for the 10 field checks) and `scripts/battery-report.sh` (batterystats
+  over adb: %/h, Ghost Kit's share, BLE/Wi-Fi/GPS, wakelocks, alarms, jobs; parser tested on a fixture).
+- Battery fixes: Drive's 5-minute grace now counts real time (it stalled while the phone slept), Walk uses the network
+  location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
 
 ## 0.2.1: field captures (2026-12-24)
 

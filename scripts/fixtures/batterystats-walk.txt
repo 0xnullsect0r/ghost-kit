@@ -1,0 +1,122 @@
+Statistics since last charge:
+  System starts: 0, currently on battery: true
+  Estimated battery capacity: 4558 mAh
+  Last learned battery capacity: 4512 mAh
+  Min learned battery capacity: 4512 mAh
+  Max learned battery capacity: 4512 mAh
+  Time on battery: 1h 0m 4s 211ms (99.8%) realtime, 21m 37s 903ms (35.9%) uptime
+  Time on battery screen off: 54m 41s 30ms (91.0%) realtime, 16m 12s 455ms (27.0%) uptime
+  Time on battery screen doze: 0ms (0.0%)
+  Total run time: 1h 0m 11s 520ms realtime, 21m 45s 112ms uptime
+  Discharge: 162 mAh
+  Screen off discharge: 101 mAh
+  Screen doze discharge: 0 mAh
+  Screen on discharge: 61 mAh
+  Device light doze discharge: 38 mAh
+  Device deep doze discharge: 0 mAh
+  Start clock time: 2026-12-27-09-02-15
+  Screen on: 5m 23s 181ms (9.0%) 4x, Interactive: 5m 21s 640ms (8.9%)
+  Screen brightnesses:
+    dark 1m 2s 101ms (19.2%)
+    medium 4m 21s 80ms (80.8%)
+  Device light idling: 31m 4s 600ms (51.7%) 12x
+  Idle mode light time: 30m 59s 12ms (51.6%) 12x -- longest 6m 0s 207ms 
+  Device full idling: 0ms (0.0%) 0x
+  Total partial wakelock time: 2m 41s 330ms
+  Connectivity changes: 2
+
+  CONNECTIVITY POWER SUMMARY START
+  Logging duration for connectivity statistics: 1h 0m 4s 211ms 
+  Cellular Statistics:
+     Cellular kernel active time: 1m 12s 3ms (2.0%)
+     Cellular data received: 2.10MB
+     Cellular data sent: 410.22KB
+  Wifi Statistics:
+     Wifi kernel active time: 48s 640ms (1.3%)
+     WiFi Scan time:  1m 50s 300ms (3.1%)
+     WiFi Sleep time:  57m 0s 1ms (94.9%)
+     WiFi Idle time:   1m 0s 210ms (1.7%)
+     WiFi Rx time:     10s 0ms (0.3%)
+     WiFi Tx time:     3s 700ms (0.1%)
+  GPS Statistics:
+     GPS signal quality (Top 4 Average CN0):
+      poor (less than 20 dBHz): 0ms (0.0%) 
+      good (greater than 20 dBHz): 0ms (0.0%) 
+  CONNECTIVITY POWER SUMMARY END
+
+  Bluetooth total received: 0B, sent: 0B
+  Bluetooth scan time: 58m 2s 10ms 
+     Bluetooth Idle time:   1m 40s 2ms (2.8%)
+     Bluetooth Rx time:     56m 20s 8ms (93.8%)
+     Bluetooth Tx time:     0ms (0.0%)
+
+  Device battery use since last full charge
+    Amount discharged (lower bound): 3
+    Amount discharged (upper bound): 4
+    Amount discharged while screen on: 1
+    Amount discharged while screen off: 3
+    Amount discharged while screen doze: 0
+
+  Estimated power use (mAh):
+    Capacity: 4558, Computed drain: 158, actual drain: 137-182
+    Global
+    screen: 52.1 apps: 52.1 duration: 5m 23s 181ms
+    cpu: 41.3 apps: 38.9 duration: 21m 37s 903ms
+    bluetooth: 21.4 apps: 20.8 duration: 58m 2s 10ms
+    wifi: 6.10 apps: 3.20 duration: 1m 50s 300ms
+    mobile_radio: 9.40 apps: 7.11 duration: 1m 12s 3ms
+    idle: 15.2
+  UID u0a245: 31.6 fg: 3.11 (2m 4s 512ms) bg: 0.502 (40s 3ms) fgs: 28.0 (57m 19s 696ms) cached: 0 (0ms)
+      cpu=9.12 bluetooth=20.1 wifi=1.84 gnss=0 wakelock=0.540
+      (on battery, screen off) cpu=6.20 bluetooth=18.7 wifi=0.310
+  UID 1000: 22.4 bg: 22.4
+      cpu=19.6 wakelock=2.80
+  UID u0a198: 14.0 fg: 13.7 (4m 1s 2ms) bg: 0.300
+      cpu=10.0 screen=4.00
+
+  u0a245:
+    Wi-Fi network: 0B received, 0B sent (packets 0 received, 0 sent)
+    Wifi Running: 0ms (0.0%)
+    Full Wifi Lock: 0ms (0.0%)
+    Wifi Scan (blamed): 9s 112ms (0.3%) 9x
+    Wifi Scan (actual): 9s 112ms (0.3%) 9x
+    Background Wifi Scan: 0ms (0.0%) 0x
+    WiFi Scan time:  9s 112ms (0.3%)
+    Bluetooth Scan (total blamed realtime): 58m 1s 980ms  (11 times)
+    Bluetooth Scan (background realtime): 53m 40s 12ms  (9 times)
+    Bluetooth Scan (total actual realtime): 58m 1s 980ms  (11 times)
+    Bluetooth Scan Results: 41862 (37904 in background)
+    Unoptimized Bluetooth Scan (realtime): 4m 21s 100ms  (2 times) max=3m 1s 0ms 
+    Unoptimized Bluetooth Scan (background realtime): 0ms  (0 times)
+    Wake lock *job*/dev.nullsect0r.ghostkit/androidx.work.impl.background.systemjob.SystemJobService: 1s 812ms partial (1 times) max=1812 actual=1812, 1s 812ms background partial (1 times) max=1812 realtime
+    Wake lock *alarm*: 402ms partial (6 times) max=118 actual=455, 402ms background partial (6 times) max=118 realtime
+    Wake lock NotificationManagerService:post:dev.nullsect0r.ghostkit: 88ms partial (4 times) max=31 realtime
+    Wake lock *launch* realtime
+    TOTAL wake: 2s 302ms blamed partial, 2s 755ms actual partial, 2s 214ms actual background partial realtime
+    Sensor GPS: 0ms realtime (0 times)
+    Sensor 21: 1m 3s 11ms realtime (2 times), 58s 0ms background (1 times)
+    Foreground activities: 2m 4s 512ms realtime (2 times)
+    Foreground services: 57m 19s 696ms realtime (1 times)
+    Top for: 2m 4s 512ms 
+    Fg Service for: 57m 19s 696ms 
+    Total running: 59m 24s 208ms 
+    Total cpu time: u=1m 41s 270ms s=48s 903ms 
+    Total cpu time per freq: 0 0 0
+    Proc dev.nullsect0r.ghostkit:
+      CPU: 1m 39s 0ms usr + 47s 610ms krn ; 2m 1s 0ms fg
+      1 starts
+    Apk dev.nullsect0r.ghostkit:
+      6 wakeup alarms
+      Wakeup alarm *walarm*:WorkManager:dev.nullsect0r.ghostkit: 1 times
+      Wakeup alarm *walarm*:*job.deadline*: 1 times
+      Wakeup alarm *walarm*:*job.delay*: 4 times
+      Service dev.nullsect0r.ghostkit.service.ScanService:
+        Created for: 59m 58s 3ms uptime
+        Starts: 1, launches: 1
+      Service androidx.work.impl.background.systemjob.SystemJobService:
+        Created for: 1s 900ms uptime
+        Starts: 0, launches: 1
+    Job dev.nullsect0r.ghostkit/androidx.work.impl.background.systemjob.SystemJobService: 1s 812ms realtime (1 times), 1s 812ms background (1 times)
+    Job Completions dev.nullsect0r.ghostkit/androidx.work.impl.background.systemjob.SystemJobService: successful_completion(1x)
+    Jobs deferred on launch 0
+    Sync and Job Completions (none)
