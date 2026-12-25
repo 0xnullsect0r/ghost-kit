@@ -1,0 +1,1 @@
+Show on map from any detection. A "getting closer" alert when a device keeps approaching. Your ghost score on the Detector tab. An optional app lock (fingerprint, face or screen lock). Import a friend's pin file or share pins as a QR code. An optional "your trips" map layer.

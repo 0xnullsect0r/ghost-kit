@@ -126,6 +126,11 @@ dependencies {
     implementation("org.commonmark:commonmark:0.24.0")
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Optional app lock (PLAN §7): the system's BiometricPrompt (AndroidX, Apache-2.0; no Google services) on a FragmentActivity.
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.9")
+    // QR codes for sharing pins (Apache-2.0, pure Java, encoder only; no Google services).
+    implementation("com.google.zxing:core:3.5.3")
 
     // The watch link, Play build only (PLAN §4: Google services only in the play flavour and the wear module).
     "playImplementation"("com.google.android.gms:play-services-wearable:20.0.1")

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
@@ -59,8 +61,10 @@ class StatesScreenshotTest {
     private val c = Classifier(SignatureDb.bundled())
     private val now = 1_700_000_000_000L
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, before: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.setContent { GhostKitTheme { Box(Modifier.fillMaxSize().background(Tokens.ink)) { content() } } }
+        compose.waitForIdle()
+        before()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options)
         compose.onRoot().checkRoboAccessibility(a11y, options)
@@ -116,15 +120,19 @@ class StatesScreenshotTest {
         dev.nullsect0r.ghostkit.ui.live.SweepScreen(Category.TRACKER, LiveState(running = true, devices = devices), now, {})
     }
 
+    @Config(qualifiers = PHONE_TALL)
     @Test fun onboarding() = shot("onboarding") { Onboarding({}, {}) }
 
     @Config(qualifiers = PHONE_TALL)
+    @Test fun onboardingWifiTip() = shot("onboarding-wifi-tip", before = { compose.onNodeWithText("Faster Wi-Fi scanning").performClick() }) { Onboarding({}, {}) }
+
+    @Config(qualifiers = PHONE_TALL)
     @Test fun live() = shot("live") {
-        LiveScreen(LiveState(running = true, mode = ScanMode.WALK, devices = devices, unmatched = 214, hasLocation = true), ScanMode.WALK, false, now, LiveActions())
+        LiveScreen(LiveState(running = true, mode = ScanMode.WALK, devices = devices, unmatched = 214, hasLocation = true), ScanMode.WALK, false, now, LiveActions(), score = 42)
     }
 
     @Test fun liveEmpty() = shot("live-empty") {
-        LiveScreen(LiveState(running = true, unmatched = 37, hasLocation = true), ScanMode.WALK, false, now, LiveActions())
+        LiveScreen(LiveState(running = true, unmatched = 37, hasLocation = true), ScanMode.WALK, false, now, LiveActions(), score = 0)
     }
 
     @Test fun liveBluetoothOff() = shot("live-bluetooth-off") {
@@ -139,7 +147,29 @@ class StatesScreenshotTest {
     @Test fun deviceSheet() = shot("device-sheet") { DeviceSheet(devices[0], now) {} }
 
     @Config(qualifiers = PHONE_TALL)
+    @Test fun deviceSheetShowOnMap() = shot("device-sheet-map") { DeviceSheet(devices[0], now, onShowOnMap = {}) {} }
+
+    @Test fun mapChipsWithTrips() = shot("map-chips") {
+        dev.nullsect0r.ghostkit.ui.map.MapChips(dev.nullsect0r.ghostkit.ui.map.MapLayers(showSpots = false, showTrips = true), {}, {})
+    }
+
+    @Config(qualifiers = PHONE_TALL)
     @Test fun droneSheet() = shot("drone-sheet") { DeviceSheet(devices[2], now) {} }
+
+    @Test fun lockScreen() = shot("lock") { dev.nullsect0r.ghostkit.ui.lock.LockScreen({}) }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun qrSheet() = shot("qr-sheet") {
+        val pins = (0 until 40).map { i ->
+            val cat = Category.entries[i % Category.entries.size]
+            dev.nullsect0r.ghostkit.core.memory.Pin("gk:$i", cat, dev.nullsect0r.ghostkit.core.memory.PinRules.kindFor(cat),
+                45.5 + i * 0.0137, -122.6 - i * 0.0091, 100.0, now - i * 3_600_000L, now - i * 3_600_000L, null)
+        }
+        val (text, n) = dev.nullsect0r.ghostkit.data.PinShare.compact(pins, now)
+        Box(Modifier.background(Tokens.ink2)) {
+            dev.nullsect0r.ghostkit.ui.settings.QrSheet(dev.nullsect0r.ghostkit.ui.settings.QrShare(text, n, pins.size), {}, {})
+        }
+    }
 
     @Config(qualifiers = PHONE_XTALL)
     @Test fun settings() = shot("settings") {
@@ -150,7 +180,7 @@ class StatesScreenshotTest {
                 state = SpotState.CONFIRMED, origin = SpotOrigin.MANUAL, lastPass = now),
         )
         val watch = listOf(WatchlistEntry("w", "Apple · AirTag (mine)", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE))
-        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon"), false, "0.1.0", SettingsActions(),
+        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon", appLock = true), false, "0.1.0", SettingsActions(),
             watchlist = watch, spots = spots, pins = 7)
     }
 }

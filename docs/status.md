@@ -2,6 +2,18 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## 0.2.0: features after the closed test (2026-12-24)
+
+- Play review of 0.1.3 and 0.1.5 passed with no feedback; Policy status "No issues found".
+- Detector: "Show on map" in a detection's sheet jumps to the Map tab, centres on it and opens its pin. Your
+  overall ghost score sits under the detections (tap for the guides). A device that keeps getting closer re-alerts
+  once inside the cooldown (Settings, "Alert again when it gets closer", on by default).
+- Map: an optional "your trips" line layer from the recorded trips (off by default, thinned).
+- Privacy and sharing: an optional app lock (system unlock prompt via AndroidX Biometric; alerts keep working while
+  locked; the app hides from Recents when locked). Import a friend's GeoJSON pin file or pasted text (strict
+  validation, size cap, dedupe, never overrides your own marks); show recent pins as a QR code (ZXing core).
+- Onboarding mentions the Wi-Fi scan-throttling tip.
+
 ## M12: release (2026-12-17, in progress)
 
 - `release.yml` on `v*` tags: tests and guards, then the universal and per-ABI GitHub APKs (self-updating), the F-Droid

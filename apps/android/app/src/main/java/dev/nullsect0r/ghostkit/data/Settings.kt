@@ -35,8 +35,12 @@ data class Settings(
     val esp32Name: String? = null,
     /** Weekly signature-database updates from the public repository (PLAN §7; opt-out). */
     val signatureUpdates: Boolean = true,
+    /** Optional app lock (PLAN §7): the phone's screen lock or biometrics to open the app. Alerts still arrive. */
+    val appLock: Boolean = false,
     /** Guide checklist items done (ids from content/guides/checklists). */
     val guideDone: Set<String> = emptySet(),
+    /** The map's "Your trips" layer (PLAN §5.2; off by default). */
+    val mapTrips: Boolean = false,
 )
 
 internal val Context.store by preferencesDataStore("settings")

@@ -23,6 +23,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,13 @@ data class MapActions(
     val deletePin: (Pin) -> Unit = {},
     val routeAround: (LatLon, String) -> Unit = { _, _ -> },
     val undoSpot: (LearnedSpot) -> Unit = {},
+    val showTrips: (Boolean) -> Unit = {},
 )
+
+/** A place to open the map on (a detection's "Show on map"); [pinId] opens that pin's sheet too. Used once per [id]. */
+data class MapFocus(val p: LatLon, val pinId: String? = null, val id: Long = System.nanoTime())
+
+enum class MapLayer { CAMERAS, PINS, SPOTS, TRIPS }
 
 /** The map tab (PLAN §5.2). With no pack it offers the state you're in (and the others); layers are chips. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,6 +90,8 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     blindspotInstalled: Boolean = false,
     startAt: LatLon? = null,
+    focus: MapFocus? = null,
+    onFocused: () -> Unit = {},
 ) {
     var cams by rememberSaveable { mutableStateOf(true) }
     var pinsOn by rememberSaveable { mutableStateOf(true) }
@@ -91,6 +100,13 @@ fun MapScreen(
     // First view: you, or the first state on the phone.
     var move by remember { mutableStateOf((layers.me ?: startAt)?.let { MapMoveTo(it, if (layers.me != null) 14.0 else 11.0) }) }
     var sel by remember { mutableStateOf<Any?>(null) }
+    LaunchedEffect(focus?.id) {
+        val f = focus ?: return@LaunchedEffect
+        packs = false
+        move = MapMoveTo(f.p, 16.0)
+        f.pinId?.let { id -> layers.pins.firstOrNull { it.id == id } }?.let { pinsOn = true; sel = it }
+        onFocused()
+    }
     Box(modifier.fillMaxSize().background(Tokens.ink)) {
         if (installed.isEmpty() && !packs) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -126,14 +142,17 @@ fun MapScreen(
                 }
             }
         } else {
-            GkMap(layers.copy(showCameras = cams, showPins = pinsOn, showSpots = spotsOn), move, nowMs, Modifier.fillMaxSize(),
+            val shown = layers.copy(showCameras = cams, showPins = pinsOn, showSpots = spotsOn)
+            GkMap(shown, move, nowMs, Modifier.fillMaxSize(),
                 onPin = { sel = it }, onCamera = { sel = it }, onSpot = { sel = it })
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
-                Chip(pluralStringResource(R.plurals.map_layer_cameras, layers.cameras.size, layers.cameras.size), color = if (cams) Tokens.accentBright else Tokens.label, onClick = { cams = !cams })
-                Chip(pluralStringResource(R.plurals.map_layer_pins, layers.pins.size, layers.pins.size), color = if (pinsOn) Tokens.accentBright else Tokens.label, onClick = { pinsOn = !pinsOn })
-                Chip(stringResource(R.string.map_layer_spots), color = if (spotsOn) Tokens.accentBright else Tokens.label, onClick = { spotsOn = !spotsOn })
-                Chip(stringResource(R.string.map_states), onClick = { packs = true })
-            }
+            MapChips(shown, onToggle = { l ->
+                when (l) {
+                    MapLayer.CAMERAS -> cams = !cams
+                    MapLayer.PINS -> pinsOn = !pinsOn
+                    MapLayer.SPOTS -> spotsOn = !spotsOn
+                    MapLayer.TRIPS -> actions.showTrips(!layers.showTrips)
+                }
+            }, onStates = { packs = true })
             layers.me?.let { me ->
                 GkIconButton(Icons.Outlined.MyLocation, stringResource(R.string.map_my_location), { move = MapMoveTo(me, 15.0) },
                     Modifier.align(Alignment.BottomEnd).padding(Tokens.space3))
@@ -153,6 +172,19 @@ fun MapScreen(
                 Spacer(Modifier.height(Tokens.space4))
             }
         }
+    }
+}
+
+/** The layer chips over the map: lit when the layer is on. */
+@Composable
+fun MapChips(layers: MapLayers, onToggle: (MapLayer) -> Unit, onStates: () -> Unit, modifier: Modifier = Modifier) {
+    fun tint(on: Boolean) = if (on) Tokens.accentBright else Tokens.label
+    Row(modifier.horizontalScroll(rememberScrollState()).padding(Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+        Chip(pluralStringResource(R.plurals.map_layer_cameras, layers.cameras.size, layers.cameras.size), color = tint(layers.showCameras), onClick = { onToggle(MapLayer.CAMERAS) })
+        Chip(pluralStringResource(R.plurals.map_layer_pins, layers.pins.size, layers.pins.size), color = tint(layers.showPins), onClick = { onToggle(MapLayer.PINS) })
+        Chip(stringResource(R.string.map_layer_spots), color = tint(layers.showSpots), onClick = { onToggle(MapLayer.SPOTS) })
+        Chip(stringResource(R.string.map_layer_trips), color = tint(layers.showTrips), onClick = { onToggle(MapLayer.TRIPS) })
+        Chip(stringResource(R.string.map_states), onClick = onStates)
     }
 }
 

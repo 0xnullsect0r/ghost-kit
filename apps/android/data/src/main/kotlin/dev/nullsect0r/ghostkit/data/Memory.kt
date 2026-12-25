@@ -1,5 +1,6 @@
 package dev.nullsect0r.ghostkit.data
 
+import dev.nullsect0r.blindspot.core.geo.Geo
 import dev.nullsect0r.blindspot.core.geo.LatLon
 import dev.nullsect0r.ghostkit.core.alert.Decision
 import dev.nullsect0r.ghostkit.core.alert.QuietReason
@@ -13,6 +14,9 @@ import dev.nullsect0r.ghostkit.core.memory.Sighting
 import dev.nullsect0r.ghostkit.core.memory.SpotRules
 import dev.nullsect0r.ghostkit.core.memory.SpotState
 import dev.nullsect0r.ghostkit.core.memory.TripClock
+import dev.nullsect0r.ghostkit.core.memory.TripLine
+import dev.nullsect0r.ghostkit.core.memory.TripLines
+import dev.nullsect0r.ghostkit.core.memory.TripPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -156,6 +160,10 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
 
     suspend fun detections(limit: Int = 500) = dao.detections(limit)
 
+    /** Recent trips (within the retention window) as thinned lines for the map's "Your trips" layer. */
+    suspend fun tripLines(): List<TripLine> = TripLines.build(
+        dao.tripPoints(clock() - RETENTION_MS).map { TripPoint(it.tripId, it.time, LatLon(it.lat, it.lon)) })
+
     fun backup(): BackupContent = BackupContent(createdAt = clock(), pins = _pins.value.values.toList(),
         spots = _spots.value.values.toList(), watchlist = _watchlist.value)
 
@@ -169,6 +177,27 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
         _watchlist.value = (_watchlist.value.filter { o -> b.watchlist.none { it.id == o.id } } + b.watchlist)
         pins.size + b.spots.size + b.watchlist.size
     }
+
+    /**
+     * Adds a friend's pins (PLAN §7), marked shared. Never touches the user's own pins or marks: a pin that matches an
+     * existing one (same category within its radius), lands on a spot the user marked False for that category, has
+     * already expired, or repeats one earlier in the same file is skipped.
+     */
+    suspend fun importShared(incoming: List<Pin>): ImportReport = lock.withLock {
+        val now = clock()
+        var added = 0; var duplicates = 0; var expired = 0
+        for (p in incoming.take(PinShare.MAX_PINS)) {
+            if (PinRules.isExpired(p, now)) { expired++; continue }
+            val r = PinRules.radiusFor(p.category)
+            val dup = _pins.value.values.any { it.category == p.category && Geo.distance(it.pos, p.pos) <= maxOf(r, it.radiusM) }
+            val muted = _spots.value.values.any { it.state == SpotState.MUTED && it.category == p.category && Geo.distance(LatLon(it.lat, it.lon), p.pos) <= it.radiusM }
+            if (dup || muted) { duplicates++; continue }
+            savePin(p.copy(shared = true, confirmed = false, expiresAt = p.lastSeen + PinRules.TTL_MS)); added++
+        }
+        ImportReport(added, duplicates, expired)
+    }
+
+    data class ImportReport(val added: Int, val duplicates: Int, val expired: Int)
 
     fun close() = db.close()
 

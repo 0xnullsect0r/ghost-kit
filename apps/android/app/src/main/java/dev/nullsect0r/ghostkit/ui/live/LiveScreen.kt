@@ -20,8 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BluetoothDisabled
 import androidx.compose.material.icons.outlined.LocationOff
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +63,7 @@ import dev.nullsect0r.ghostkit.ui.theme.ButtonKind
 import dev.nullsect0r.ghostkit.ui.theme.Chip
 import dev.nullsect0r.ghostkit.ui.theme.GkButton
 import dev.nullsect0r.ghostkit.ui.theme.LabelRule
+import dev.nullsect0r.ghostkit.ui.theme.ListRow
 import dev.nullsect0r.ghostkit.ui.theme.Rule
 import dev.nullsect0r.ghostkit.ui.theme.Segmented
 import dev.nullsect0r.ghostkit.ui.theme.StateView
@@ -77,15 +80,20 @@ data class LiveActions(
     val mark: (LiveDevice, Boolean) -> Unit = { _, _ -> },
     val sweep: (Category) -> Unit = {},
     val update: () -> Unit = {},
+    /** The detection has a place (its pin or where it was heard), so "Show on map" can go there. */
+    val canShowOnMap: (LiveDevice) -> Boolean = { false },
+    val showOnMap: (LiveDevice) -> Unit = {},
+    val openGuides: () -> Unit = {},
 )
 
 /**
  * The live screen (PLAN §5.1): the mode, what's wrong with the radios (with a fix), category filters, and the
  * devices sorted by threat and then proximity. Tap one for why it matched, its signal history and actions.
+ * The overall ghost score (PLAN §5.3) sits under the list, so it never pushes a detection down.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier, updateText: String? = null) {
+fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier, updateText: String? = null, score: Int? = null) {
     var filter by rememberSaveable { mutableStateOf<Category?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
     val devices = state.devices.filter { filter == null || it.latest.category == filter }
@@ -127,12 +135,16 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
         }
         LabelRule(pluralStringResource(R.plurals.live_count, devices.size, devices.size), Modifier.padding(horizontal = Tokens.space3))
         if (devices.isEmpty()) {
-            StateView(Icons.Outlined.Sensors, stringResource(R.string.live_empty_title),
-                if (state.running) pluralStringResource(R.plurals.live_empty_body, state.unmatched.toInt(), state.unmatched.toInt())
-                else stringResource(R.string.live_stopped_body))
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                StateView(Icons.Outlined.Sensors, stringResource(R.string.live_empty_title),
+                    if (state.running) pluralStringResource(R.plurals.live_empty_body, state.unmatched.toInt(), state.unmatched.toInt())
+                    else stringResource(R.string.live_stopped_body))
+                score?.let { Rule(); ScoreRow(it, actions.openGuides); Rule() }
+            }
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(devices, key = { it.key }) { d -> DeviceRow(d, nowMs) { open = d.key }; Rule() }
+                score?.let { item(key = "score") { ScoreRow(it, actions.openGuides); Rule() } }
             }
         }
     }
@@ -140,8 +152,18 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
     if (sel != null) {
         ModalBottomSheet(onDismissRequest = { open = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape) {
-            DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null }, onMark = { r -> actions.mark(sel, r); open = null })
+            DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null }, onMark = { r -> actions.mark(sel, r); open = null },
+                onShowOnMap = if (actions.canShowOnMap(sel)) ({ open = null; actions.showOnMap(sel) }) else null)
         }
+    }
+}
+
+/** The overall ghost score in one calm row; tap for the Guides tab. */
+@Composable
+private fun ScoreRow(score: Int, onClick: () -> Unit) {
+    ListRow(stringResource(R.string.guides_score), subtitle = stringResource(R.string.live_score_sub), icon = Icons.AutoMirrored.Outlined.MenuBook, onClick = onClick) {
+        Text("$score", style = Type.num(22.sp), color = if (score > 0) Tokens.accentBright else Tokens.label, modifier = Modifier.alignByBaseline())
+        Text(" / 100", style = Type.num(14.sp, androidx.compose.ui.text.font.FontWeight.Normal), color = Tokens.label, modifier = Modifier.alignByBaseline())
     }
 }
 
@@ -185,7 +207,7 @@ private fun summary(d: LiveDevice, nowMs: Long): String {
 }
 
 @Composable
-fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onWatch: (WatchlistEntry.Action) -> Unit) {
+fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onShowOnMap: (() -> Unit)? = null, onWatch: (WatchlistEntry.Action) -> Unit) {
     val c = d.latest
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,6 +225,7 @@ fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onWa
             GkButton(stringResource(R.string.mark_false), { onMark(false) }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
         }
         Text(stringResource(R.string.sheet_mark_help), style = Type.small, color = Tokens.label)
+        onShowOnMap?.let { GkButton(stringResource(R.string.sheet_show_on_map), it, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY, icon = Icons.Outlined.Map, dense = true) }
         LabelRule(stringResource(R.string.sheet_why))
         c.hits.forEach { h ->
             Text(h.reason, style = Type.small, color = Tokens.bone)

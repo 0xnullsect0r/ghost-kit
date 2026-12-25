@@ -29,3 +29,24 @@ own engine.
 Rules for consumers (Blindspot, M6): fixed pins merge with OSM cameras by Blindspot's merge rule; mobile pins are a
 separate "sighting" layer and feed avoidance as soft zones (a penalty, not a block) until `expires_at`. Muted learned
 spots are never exported. Sharing with friends uses the same file (the share sheet); it carries no scan history.
+
+## Importing a friend's pins
+
+Settings → Import pins from a file reads this format (strictly: `FeatureCollection`, at most 500 features and
+512 KiB; each feature needs a Point in range, a known `category` and a numeric `last_seen` not in the future).
+Malformed features are skipped and counted. Imported pins are marked shared, never confirmed, and expire 7 days after
+their own `last_seen`. A pin is skipped if the user already has one of the same category within its radius, has
+marked a spot False there for that category, or it has already expired. The user's own pins and marks are never
+changed.
+
+## QR text
+
+Settings → Show pins as a QR code encodes the newest pins that fit in 500 characters (QR at low error correction):
+
+```
+GK1:<generated, epoch s>;<c>,<lat>,<lon>,<minutes before generated>;…
+```
+
+`<c>` is one letter per category: `t` tracker, `p` police, `d` drone, `c` camera, `a` alpr, `s` audio_sensor,
+`r` radar, `o` other. Coordinates have 5 decimals. Import pins from copied text (and the file importer) accept it
+with the same rules as the file.

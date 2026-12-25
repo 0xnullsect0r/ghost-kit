@@ -3,6 +3,7 @@ package dev.nullsect0r.ghostkit.core.alert
 import dev.nullsect0r.ghostkit.core.Category
 import dev.nullsect0r.ghostkit.core.detect.Classification
 import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
 
 /** Per-category alert settings (PLAN §5.1). */
 @Serializable
@@ -13,6 +14,8 @@ data class AlertSettings(
     val categories: Map<Category, CategoryAlert> = Category.entries.associateWith { CategoryAlert(it.alertsByDefault) },
     /** Below this confidence an alertable match is logged, not announced. */
     val minConfidence: Double = 0.5,
+    /** Alert once more inside the cooldown when the device is clearly getting closer (PLAN §5.1 RSSI trend). */
+    val alertWhenCloser: Boolean = true,
 ) {
     fun of(c: Category) = categories[c] ?: CategoryAlert(c.alertsByDefault)
 }
@@ -22,7 +25,7 @@ enum class Trend { CLOSER, STEADY, FARTHER, UNKNOWN }
 /** What to do with one classified advert. */
 sealed interface Decision {
     /** Show it as an alert: a notification with sound/haptic per settings. */
-    data class Alert(val reason: String, val sound: Boolean, val haptic: Boolean, val trend: Trend) : Decision
+    data class Alert(val reason: String, val sound: Boolean, val haptic: Boolean, val trend: Trend, val closer: Boolean = false) : Decision
     /** Record it (live list, history) without announcing: the reason says why it was quiet. */
     data class Quiet(val why: QuietReason) : Decision
 }
@@ -32,13 +35,20 @@ enum class QuietReason { NOT_ALERTABLE, CATEGORY_OFF, LOW_CONFIDENCE, COOLDOWN, 
 /**
  * Decides, per advert, whether to alert (PLAN §5.1 alert rules): the watchlist first (ignore wins, then
  * always-alert), then learned-spot muting (passed in by the caller, PLAN §7), category switches, the confidence
- * floor and a per-device cooldown. Stateful only for the cooldowns and RSSI history; the clock is the advert's.
+ * floor and a per-device cooldown. Inside the cooldown a device that is clearly getting closer may alert once more
+ * (see [closerDb]). Stateful only for the cooldowns and RSSI history; the clock is the advert's.
  */
 class AlertPolicy(
     private val cooldownMs: (Category) -> Long = ::defaultCooldown,
     private val historyMs: Long = 60_000,
+    /** How much stronger (dB, smoothed) than at the last alert a CLOSER device must be to alert again in its cooldown. */
+    private val closerDb: Double = 8.0,
 ) {
     private val lastAlert = HashMap<String, Long>()
+    /** Smoothed RSSI at each device's last alert. */
+    private val alertRssi = HashMap<String, Double>()
+    /** Devices that already had their one "getting closer" alert in the current cooldown. */
+    private val closerSent = HashSet<String>()
     private val rssi = HashMap<String, ArrayDeque<Pair<Long, Int>>>()
 
     fun decide(
@@ -60,12 +70,25 @@ class AlertPolicy(
             if (!cat.enabled) return Decision.Quiet(QuietReason.CATEGORY_OFF)
             if (c.confidence < settings.minConfidence) return Decision.Quiet(QuietReason.LOW_CONFIDENCE)
         }
+        val watch = if (forced) "On your watchlist (${w.label}). " else ""
+        val smoothed = smoothedRssi(key)
         val last = lastAlert[key]
-        if (last != null && now - last < cooldownMs(c.category)) return Decision.Quiet(QuietReason.COOLDOWN)
+        if (last != null && now - last < cooldownMs(c.category)) {
+            val rise = smoothed - (alertRssi[key] ?: return Decision.Quiet(QuietReason.COOLDOWN))
+            if (!settings.alertWhenCloser || trend != Trend.CLOSER || key in closerSent || rise < closerDb) return Decision.Quiet(QuietReason.COOLDOWN)
+            closerSent += key
+            alertRssi[key] = smoothed
+            val why = "Getting closer: the signal is ${rise.roundToInt()} dB stronger than at the last alert. " + watch + c.reason
+            return Decision.Alert(why, cat.sound, cat.haptic, trend, closer = true)
+        }
         lastAlert[key] = now
-        val why = (if (forced) "On your watchlist (${w!!.label}). " else "") + c.reason
-        return Decision.Alert(why, cat.sound, cat.haptic, trend)
+        alertRssi[key] = smoothed
+        closerSent -= key
+        return Decision.Alert(watch + c.reason, cat.sound, cat.haptic, trend)
     }
+
+    /** The mean of the last few readings, so one strong packet doesn't count as an approach. */
+    private fun smoothedRssi(key: String): Double = rssi[key].orEmpty().takeLast(4).map { it.second }.average()
 
     /** Signal trend over the last [historyMs]: the mean of the newer half against the older half (>= 4 dB). */
     private fun recordRssi(key: String, t: Long, r: Int): Trend {

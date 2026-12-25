@@ -11,6 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Wifi
@@ -60,6 +63,11 @@ data class SettingsActions(
     val exportBackup: (CharArray) -> Unit = {},
     val importBackup: (CharArray) -> Unit = {},
     val sharePins: () -> Unit = {},
+    val showQr: () -> Unit = {},
+    val importPins: () -> Unit = {},
+    val pastePins: () -> Unit = {},
+    /** Turn the app lock on (after the prompt succeeds) or off. */
+    val setAppLock: (Boolean) -> Unit = {},
     val wipe: () -> Unit = {},
     /** Scan for an add-on ("radar" | "esp32"): found(address, name) for each, then done(). */
     val findAddOn: (String, (String, String) -> Unit, () -> Unit) -> Unit = { _, _, done -> done() },
@@ -75,10 +83,12 @@ fun SettingsScreen(
     watchlist: List<WatchlistEntry> = emptyList(), spots: List<LearnedSpot> = emptyList(), pins: Int = 0,
     updateStatus: String? = null,
     signaturesDate: String = "",
+    lockAvailable: Boolean = true,
 ) {
     var pickCar by remember { mutableStateOf(false) }
     var passFor by remember { mutableStateOf<String?>(null) } // "export" | "import"
     var confirmWipe by remember { mutableStateOf(false) }
+    var noScreenLock by remember { mutableStateOf(false) }
     var pickAddOn by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf<Category?>(null) }
     val up = actions.update
@@ -117,6 +127,8 @@ fun SettingsScreen(
                 }
             }
         }
+        ToggleRow(stringResource(R.string.set_alert_closer), s.alerts.alertWhenCloser, { v -> up { it.copy(alerts = it.alerts.copy(alertWhenCloser = v)) } },
+            stringResource(R.string.set_alert_closer_desc), Icons.Outlined.NearMe)
         Rule()
 
         LabelRule(stringResource(R.string.set_watchlist), Modifier.padding(horizontal = Tokens.space3))
@@ -153,7 +165,12 @@ fun SettingsScreen(
 
         LabelRule(stringResource(R.string.set_data), Modifier.padding(horizontal = Tokens.space3))
         Text(stringResource(R.string.set_data_body), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        ToggleRow(stringResource(R.string.lock_setting), s.appLock, { v -> if (v && !lockAvailable) noScreenLock = true else actions.setAppLock(v) },
+            stringResource(if (lockAvailable || s.appLock) R.string.lock_setting_desc else R.string.lock_setting_unavailable), Icons.Outlined.Lock)
         ListRow(stringResource(R.string.data_share_pins), subtitle = pluralStringResource(R.plurals.data_share_pins_sub, pins, pins), onClick = actions.sharePins)
+        ListRow(stringResource(R.string.data_qr_pins), subtitle = stringResource(R.string.data_qr_pins_sub), icon = Icons.Outlined.QrCode2, onClick = actions.showQr)
+        ListRow(stringResource(R.string.data_import_pins), subtitle = stringResource(R.string.data_import_pins_sub), onClick = actions.importPins)
+        ListRow(stringResource(R.string.data_paste_pins), subtitle = stringResource(R.string.data_paste_pins_sub), onClick = actions.pastePins)
         ListRow(stringResource(R.string.data_export), subtitle = stringResource(R.string.data_export_sub), onClick = { passFor = "export" })
         ListRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), onClick = { passFor = "import" })
         GkButton(stringResource(R.string.data_wipe), { confirmWipe = true }, Modifier.fillMaxWidth().padding(Tokens.space3), kind = ButtonKind.DANGER)
@@ -178,6 +195,14 @@ fun SettingsScreen(
     }
     passFor?.let { which ->
         PassphraseDialog(confirm = which == "export", onDone = { p -> passFor = null; if (which == "export") actions.exportBackup(p) else actions.importBackup(p) }, onCancel = { passFor = null })
+    }
+    if (noScreenLock) {
+        AlertDialog(
+            onDismissRequest = { noScreenLock = false }, containerColor = Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape,
+            title = { Text(stringResource(R.string.lock_none_title), style = Type.h3, color = Tokens.bone) },
+            text = { Text(stringResource(R.string.lock_none_body), style = Type.body, color = Tokens.paper) },
+            confirmButton = { TextButton({ noScreenLock = false }) { Text(stringResource(R.string.action_ok), style = Type.control, color = Tokens.accentBright) } },
+        )
     }
     if (confirmWipe) {
         AlertDialog(

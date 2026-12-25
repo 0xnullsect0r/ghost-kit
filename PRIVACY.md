@@ -20,6 +20,10 @@ Full MAC addresses are never stored. Location is used only to place pins and lea
 
 **Wipe everything** (Settings) deletes the database, its key and every cache.
 
+**Lock Ghost Kit** (Settings, off by default) asks for your phone's own fingerprint, face or screen lock to open the
+app, and again after a minute away. It is Android's system prompt: Ghost Kit never sees your biometrics or PIN.
+Alerts and their Real/False buttons keep working while it's locked.
+
 ## Network
 
 The only network requests Ghost Kit makes:
@@ -32,7 +36,9 @@ The only network requests Ghost Kit makes:
 ## Sharing
 
 Off by default. When you turn it on, you can submit confirmed fixed cameras to OpenStreetMap, and share mobile
-sightings with friends as a file or QR code. There is no live crowd-sourced sighting server, by design.
+sightings with friends as a file or QR code. There is no live crowd-sourced sighting server, by design. A pin file
+or QR code holds only each pin's category, place and time (the file also the vendor and count), never scan history.
+Importing a friend's pins reads the file or text on your phone; nothing is fetched.
 
 ## Your watch
 
