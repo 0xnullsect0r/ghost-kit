@@ -15,16 +15,30 @@ object Fixtures {
 
     // Apple offline-finding advert of a separated AirTag: type 0x12, length 0x19, status 0x10 (AirTag), key bytes.
     val airTag = ble("D1:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 19 10 " + "AB".repeat(22) + " 01 00")))
-    // A third-party Find My accessory: status device-type bits 0x08.
-    val findMyThirdParty = ble("D2:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 19 08 " + "CD".repeat(22) + " 01 00")))
+    // Status device type is bits 4-5 ((status & 0x30) >> 4): 0 Apple device, 1 AirTag, 2 Find My accessory, 3 AirPods.
+    val findMyThirdParty = ble("D2:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 19 20 " + "CD".repeat(22) + " 01 00")))
+    val airPodsSeparated = ble("D3:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 19 30 " + "CD".repeat(22) + " 01 00")))
+    val appleDeviceOffline = ble("D4:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 19 00 " + "CD".repeat(22) + " 01 00")))
+    // An AirTag near its owner: 2-byte offline-finding payload (status, key hint). Not a separated tracker.
+    val airTagNearOwner = ble("D5:22:33:44:55:66", mfg = mapOf(0x004C to hex("12 02 10 01")))
     // An iPhone's "nearby info" advert (type 0x10): must not match anything.
     val iphoneNearby = ble(mfg = mapOf(0x004C to hex("10 05 1B 18 AA BB CC")))
     val tile = ble("E4:15:F6:00:11:22", sd = mapOf("0000feed-0000-1000-8000-00805f9b34fb" to hex("02 00 11 22 33 44")))
+    val tileFd84 = ble("E4:15:F6:00:11:23", uuids = listOf("fd84"))
+    // SmartTag service data byte 0: 0b00010 + connection state in the low 3 bits (011 overmature offline, 101 connected).
     val smartTag = ble(sd = mapOf("fd5a" to hex("13 AA BB CC DD")))
-    val fmdn = ble(sd = mapOf("feaa" to hex("41 " + "EE".repeat(20))))
+    val smartTagConnected = ble(sd = mapOf("fd5a" to hex("15 AA BB CC DD")))
+    val smartTag2 = ble(name = "Smart Tag2", sd = mapOf("fd5a" to hex("15 AA BB CC DD")))
+    // Find Hub frame 0x41 = unwanted tracking protection mode (separated); 0x40 = normal.
+    val fmdn = ble(sd = mapOf("feaa" to hex("41 " + "EE".repeat(20) + " 80")))
+    val fmdnNormal = ble(sd = mapOf("feaa" to hex("40 " + "EE".repeat(20) + " 00")))
+    // DULT: byte 0 network ID, byte 1 bit 0 near-owner (0 = separated).
     val dult = ble(sd = mapOf("fcb2" to hex("01 02 03 04")))
+    val dultNearOwner = ble(sd = mapOf("fcb2" to hex("02 01 03 04 05 06 07 08")))
     val chipolo = ble(uuids = listOf("0000fe33-0000-1000-8000-00805f9b34fb"))
+    val chipoloFe65 = ble(uuids = listOf("fe65"))
     val pebblebee = ble(uuids = listOf("fa25"))
+    val iTag = ble("FF:FF:C1:23:45:67", name = "iTAG            ", uuids = listOf("ffe0"))
 
     // Axon body camera: BWCDEVICE in service data (field-validated pattern), random address.
     val axonPayload = ble(sd = mapOf("fe6c" to "..BWCDEVICE..".toByteArray()))
