@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-25",
   "license": "CC-BY-SA-4.0",
   "signatures": [
     {
@@ -556,12 +556,12 @@
         ]
       },
       "confidence": 0.35,
+      "alone": false,
       "source": "https://standards-oui.ieee.org/oui/oui.txt",
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "IEEE MA-L blocks registered to CradlePoint, Inc. Common in police cruisers, but also in buses, ambulances, utility trucks and shops, so low confidence; it adds weight to the patrol-vehicle inference.",
-      "alone": true
+      "notes": "IEEE MA-L blocks registered to CradlePoint, Inc. Common in police cruisers, but also in buses, ambulances, utility trucks and shops, so it never alerts on its own; it adds weight to the patrol-vehicle inference."
     },
     {
       "id": "sierra-wireless",
@@ -580,12 +580,12 @@
         ]
       },
       "confidence": 0.3,
+      "alone": false,
       "source": "https://standards-oui.ieee.org/oui/oui.txt",
       "added": "2026-12-17",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-25",
       "status": "active",
-      "notes": "IEEE MA-L blocks registered to Sierra Wireless (AirLink vehicle routers). Fleet vehicles of every kind.",
-      "alone": true
+      "notes": "IEEE MA-L blocks registered to Sierra Wireless (AirLink vehicle routers). Fleet vehicles of every kind, so it never alerts on its own; it adds weight to the patrol-vehicle inference."
     },
     {
       "id": "motorola-solutions-wifi",
@@ -663,6 +663,388 @@
       "last_verified": "2026-12-17",
       "status": "active",
       "notes": "IEEE MA-L blocks registered to Zebra Technologies. Also in warehouses and shops, so weight only."
+    },
+    {
+      "id": "zepcam",
+      "category": "police",
+      "vendor": "Zepcam",
+      "device": "Body camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "48:46:8D"
+        ]
+      },
+      "confidence": 0.7,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Zepcam B.V. (Delft), a maker of body-worn cameras for police and security.",
+      "alone": true
+    },
+    {
+      "id": "zepcam-ble",
+      "category": "police",
+      "vendor": "Zepcam",
+      "device": "Body camera",
+      "radio": "ble",
+      "match": {
+        "oui": [
+          "48:46:8D"
+        ]
+      },
+      "confidence": 0.7,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "alone": true,
+      "notes": ""
+    },
+    {
+      "id": "vievu",
+      "category": "police",
+      "vendor": "Vievu (Axon)",
+      "device": "Body camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "FC:01:9E"
+        ]
+      },
+      "confidence": 0.7,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to VIEVU. Police body cameras; Axon bought Vievu in 2018, older units are still worn.",
+      "alone": true
+    },
+    {
+      "id": "vievu-ble",
+      "category": "police",
+      "vendor": "Vievu (Axon)",
+      "device": "Body camera",
+      "radio": "ble",
+      "match": {
+        "oui": [
+          "FC:01:9E"
+        ]
+      },
+      "confidence": 0.7,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "alone": true,
+      "notes": ""
+    },
+    {
+      "id": "l3-mobile-vision",
+      "category": "police",
+      "vendor": "L3 Mobile-Vision",
+      "device": "In-car or body camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "38:73:EA:0"
+        ]
+      },
+      "confidence": 0.7,
+      "source": "https://standards-oui.ieee.org/oui28/mam.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-M (28-bit) block registered to L-3 Communications Mobile-Vision, Inc. (Flashback in-car video).",
+      "alone": true
+    },
+    {
+      "id": "icop-digital",
+      "category": "police",
+      "vendor": "ICOP Digital (Safety Vision)",
+      "device": "In-car camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:1B:BE"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to ICOP Digital, a police in-car video maker (now part of Safety Vision). Legacy units.",
+      "alone": true
+    },
+    {
+      "id": "ipt-visionhawk",
+      "category": "police",
+      "vendor": "International Police Technologies",
+      "device": "In-car camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:1C:3F"
+        ]
+      },
+      "confidence": 0.65,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to International Police Technologies, Inc. (VisionHawk in-car video). Legacy units.",
+      "alone": true
+    },
+    {
+      "id": "kustom-signals",
+      "category": "police",
+      "vendor": "Kustom Signals",
+      "device": "Police radar, lidar or in-car camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "58:E8:76:C"
+        ]
+      },
+      "confidence": 0.65,
+      "source": "https://standards-oui.ieee.org/oui28/mam.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-M (28-bit) block registered to Kustom Signals Inc. (Chanute, KS): traffic radar, lidar and Eyewitness in-car video. All 28 bits must match; the rest of 58:E8:76 belongs to unrelated companies.",
+      "alone": true
+    },
+    {
+      "id": "stalker-applied-concepts",
+      "category": "police",
+      "vendor": "Applied Concepts (Stalker)",
+      "device": "Police radar, lidar or in-car camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "1C:82:59:D"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui28/mam.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-M (28-bit) block registered to Applied Concepts, Inc. (Richardson, TX), maker of Stalker police radar, lidar and in-car video. Stalker also sells sports radar guns, so not 0.7.",
+      "alone": true
+    },
+    {
+      "id": "decatur-radar",
+      "category": "police",
+      "vendor": "Decatur Electronics",
+      "device": "Police radar or speed sign",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "6C:18:11"
+        ]
+      },
+      "confidence": 0.5,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Decatur Electronics, a police radar maker. Decatur also makes roadside speed-display signs, which are fixed and not police, so the confidence is at the alert floor.",
+      "alone": true
+    },
+    {
+      "id": "cyberkar",
+      "category": "police",
+      "vendor": "Cyberkar Systems",
+      "device": "Patrol-car console (Kommander)",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "8C:1F:64:DF:0"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui36/oui36.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-S (36-bit) block registered to Cyberkar Systems inc. (Quebec), which builds in-vehicle consoles for police duty vehicles. All 36 bits must match; neighbouring 8C:1F:64 blocks belong to other companies.",
+      "alone": true
+    },
+    {
+      "id": "safety-vision",
+      "category": "police",
+      "vendor": "Safety Vision",
+      "device": "Mobile video (police cars and transit)",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:22:AF",
+          "E4:1E:0A:B"
+        ]
+      },
+      "confidence": 0.35,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L 00:22:AF and MA-M E4:1E:0A:B (https://standards-oui.ieee.org/oui28/mam.txt) registered to Safety Vision, LLC. Police in-car video, but more often bus and school-bus cameras, so weight only."
+    },
+    {
+      "id": "pro-vision",
+      "category": "police",
+      "vendor": "Pro-Vision",
+      "device": "Body or vehicle camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "9C:83:BF"
+        ]
+      },
+      "confidence": 0.35,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to PRO-VISION, Inc. (Byron Center, MI). Body cameras for police, but mostly school-bus, truck and fleet cameras, so weight only."
+    },
+    {
+      "id": "federal-signal",
+      "category": "police",
+      "vendor": "Federal Signal",
+      "device": "Emergency-vehicle lightbar or siren",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "08:3C:03:0"
+        ]
+      },
+      "confidence": 0.3,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui28/mam.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-M (28-bit) block registered to Federal Signal SSG (Safety and Security Group): lightbars, sirens and controllers. Police, fire and EMS vehicles alike, so weight for the patrol-vehicle inference only."
+    },
+    {
+      "id": "motorola-solutions-ble-uuids",
+      "category": "police",
+      "vendor": "Motorola Solutions",
+      "device": "Two-way radio, body camera or accessory",
+      "radio": "ble",
+      "match": {
+        "service_uuid": [
+          "fd8e",
+          "fe04"
+        ]
+      },
+      "confidence": 0.3,
+      "alone": false,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/uuids/member_uuids.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Bluetooth SIG member UUIDs 0xFD8E and 0xFE04 (Motorola Solutions). Same caveat as the company ID: mostly radios and their accessories, also on commercial radios, so weight only."
+    },
+    {
+      "id": "l3harris-radio",
+      "category": "police",
+      "vendor": "L3Harris",
+      "device": "P25 two-way radio",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:00:C3",
+          "00:06:EC",
+          "00:17:F3",
+          "00:08:B8"
+        ]
+      },
+      "confidence": 0.25,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Harris Corporation (now L3Harris) and E.F. Johnson (P25 radios). Harris blocks also cover defence and broadcast gear, and the same radios serve fire, EMS and utilities, so weight only."
+    },
+    {
+      "id": "sepura-radio",
+      "category": "police",
+      "vendor": "Sepura",
+      "device": "TETRA two-way radio",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:1E:96"
+        ]
+      },
+      "confidence": 0.3,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Sepura Limited. TETRA radios used by many European police forces, also transport."
+    },
+    {
+      "id": "tait-radio",
+      "category": "police",
+      "vendor": "Tait Communications",
+      "device": "Two-way radio",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:0D:CA",
+          "8C:1F:64:A7:8"
+        ]
+      },
+      "confidence": 0.25,
+      "alone": false,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L 00:0D:CA (Tait Electronics) and MA-S 8C:1F:64:A7:8 (TAIT Global LLC, https://standards-oui.ieee.org/oui36/oui36.txt). Police radios in Australia, New Zealand and North America, also utilities and transport, so weight only."
+    },
+    {
+      "id": "tait-ble",
+      "category": "police",
+      "vendor": "Tait Communications",
+      "device": "Two-way radio",
+      "radio": "ble",
+      "match": {
+        "company_id": 2191
+      },
+      "confidence": 0.25,
+      "alone": false,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/company_identifiers/company_identifiers.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Company identifier 0x088F, Tait International Limited. Weight only, like the Motorola company ID."
+    },
+    {
+      "id": "cradlepoint-default-ssid",
+      "category": "police",
+      "vendor": "Cradlepoint",
+      "device": "Vehicle router (fleet, police, EMS)",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^(IBR|MBR|CBR|AER|CTR|R)[0-9]{3,4}[A-Z]{0,3}-[0-9a-fA-F]{3}$"
+      },
+      "confidence": 0.3,
+      "alone": false,
+      "source": "https://www.manualsdir.com/manuals/67457/cradlepoint-mbr1400le.html?page=18",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Cradlepoint's factory network name is the model plus the last three hex digits of the MAC address (\"MBR1400-xxx\", \"IBR600-xxx\"; vendor manuals). Catches routers with a randomised BSSID that the prefix entry misses. Same fleet caveat as the prefix, so weight only."
     },
     {
       "id": "shotspotter",

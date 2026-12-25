@@ -39,7 +39,9 @@ class AlertAndScanTest {
         val off = AlertSettings(categories = Category.entries.associateWith { CategoryAlert(false) })
         assertEquals(Decision.Quiet(QuietReason.CATEGORY_OFF), AlertPolicy().decide("k", cam(0), off))
         val router = c.classify(Fixtures.cradlepoint)!!
-        assertEquals(Decision.Quiet(QuietReason.LOW_CONFIDENCE), AlertPolicy().decide("r", router, AlertSettings()))
+        assertEquals(Decision.Quiet(QuietReason.NOT_ALERTABLE), AlertPolicy().decide("r", router, AlertSettings()))
+        val weak = c.classify(Fixtures.wifi("00:1C:3F:00:00:01"))!!.copy(confidence = 0.4) // alertable, but below the floor
+        assertEquals(Decision.Quiet(QuietReason.LOW_CONFIDENCE), AlertPolicy().decide("w", weak, AlertSettings()))
         val radio = c.classify(Fixtures.motorolaRadio)!!
         assertEquals(Decision.Quiet(QuietReason.NOT_ALERTABLE), AlertPolicy().decide("m", radio, AlertSettings()))
         assertEquals(Decision.Quiet(QuietReason.MUTED_SPOT), AlertPolicy().decide("k", cam(0), AlertSettings(), mutedHere = true))
