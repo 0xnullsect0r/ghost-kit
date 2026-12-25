@@ -13,6 +13,9 @@ import dev.nullsect0r.ghostkit.core.memory.Sighting
 import dev.nullsect0r.ghostkit.core.memory.SpotRules
 import dev.nullsect0r.ghostkit.core.memory.SpotState
 import dev.nullsect0r.ghostkit.core.memory.TripClock
+import dev.nullsect0r.ghostkit.core.memory.TripLine
+import dev.nullsect0r.ghostkit.core.memory.TripLines
+import dev.nullsect0r.ghostkit.core.memory.TripPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -155,6 +158,10 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
     suspend fun removeWatch(id: String) = lock.withLock { dao.deleteWatch(id); _watchlist.value = _watchlist.value.filter { it.id != id } }
 
     suspend fun detections(limit: Int = 500) = dao.detections(limit)
+
+    /** Recent trips (within the retention window) as thinned lines for the map's "Your trips" layer. */
+    suspend fun tripLines(): List<TripLine> = TripLines.build(
+        dao.tripPoints(clock() - RETENTION_MS).map { TripPoint(it.tripId, it.time, LatLon(it.lat, it.lon)) })
 
     fun backup(): BackupContent = BackupContent(createdAt = clock(), pins = _pins.value.values.toList(),
         spots = _spots.value.values.toList(), watchlist = _watchlist.value)

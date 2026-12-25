@@ -24,6 +24,7 @@ import dev.nullsect0r.ghostkit.service.Resume
 import dev.nullsect0r.ghostkit.service.ScanService
 import dev.nullsect0r.ghostkit.ui.ComingSoon
 import dev.nullsect0r.ghostkit.ui.Shell
+import dev.nullsect0r.ghostkit.ui.Tab
 import dev.nullsect0r.ghostkit.ui.live.LiveActions
 import dev.nullsect0r.ghostkit.ui.live.LiveScreen
 import dev.nullsect0r.ghostkit.ui.onboarding.Onboarding
@@ -44,6 +45,7 @@ import dev.nullsect0r.ghostkit.ui.guides.GuidePage
 import dev.nullsect0r.ghostkit.ui.guides.GuidesScreen
 import dev.nullsect0r.ghostkit.ui.live.SweepScreen
 import dev.nullsect0r.ghostkit.ui.map.MapActions
+import dev.nullsect0r.ghostkit.ui.map.MapFocus
 import dev.nullsect0r.ghostkit.ui.map.MapLayers
 import dev.nullsect0r.ghostkit.ui.map.MapScreen
 
@@ -86,6 +88,8 @@ class MainActivity : ComponentActivity() {
                     val live by g.scanner.state.collectAsStateWithLifecycle()
                     var sweep by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<dev.nullsect0r.ghostkit.core.Category?>(null) }
                     var guidePage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<GuidePage>(GuidePage.Home) }
+                    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(Tab.DETECTOR) }
+                    var focus by remember { androidx.compose.runtime.mutableStateOf<MapFocus?>(null) }
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
                     LaunchedEffect(Unit) { StoreUpdates.onLaunch(this@MainActivity) }
@@ -113,6 +117,8 @@ class MainActivity : ComponentActivity() {
                                     g.scope.launch { g.memory.mark(d.latest, m?.at ?: g.scanner.location.here, real, m?.pinId) }
                                 },
                                 update = { g.scope.launch { StoreUpdates.install(this@MainActivity) } },
+                                canShowOnMap = { d -> placeOf(d.key) != null },
+                                showOnMap = { d -> placeOf(d.key)?.let { focus = it; tab = Tab.MAP } },
                             ), m, updateText = updText?.takeIf { it.second }?.first)
                         },
                         map = { m ->
@@ -122,8 +128,15 @@ class MainActivity : ComponentActivity() {
                             val installed by g.packs.installed.collectAsStateWithLifecycle()
                             val progress by g.packProgress.collectAsStateWithLifecycle()
                             val here = g.scanner.location.here
+                            // Your trips: read when the layer is on, refreshed each minute while the map is open.
+                            val trips by androidx.compose.runtime.produceState(emptyList<dev.nullsect0r.ghostkit.core.memory.TripLine>(), s.mapTrips) {
+                                while (s.mapTrips) {
+                                    value = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { g.memory.tripLines() } }.getOrDefault(value)
+                                    delay(60_000)
+                                }
+                            }
                             MapScreen(
-                                MapLayers(g.packs.basemaps, cams, pins.values.toList(), spots.values.toList(), here),
+                                MapLayers(g.packs.basemaps, cams, pins.values.toList(), spots.values.toList(), here, trips = trips, showTrips = s.mapTrips),
                                 g.packs.bundledRegions, installed.map { it.region }.toSet(), progress,
                                 here?.let { g.packs.regionAt(it) }, now,
                                 MapActions(
@@ -134,7 +147,9 @@ class MainActivity : ComponentActivity() {
                                     deletePin = { p -> g.scope.launch { g.memory.removePin(p.id) } },
                                     routeAround = ::routeAround,
                                     undoSpot = { sp -> g.scope.launch { g.memory.undoSpot(sp.id) } },
+                                    showTrips = { on -> g.settings.update { it.copy(mapTrips = on) } },
                                 ), m, blindspotInstalled = Blindspot.installed(this),
+                                focus = focus, onFocused = { focus = null },
                                 startAt = installed.firstOrNull()?.box?.let { b -> dev.nullsect0r.blindspot.core.geo.LatLon((b.south + b.north) / 2, (b.west + b.east) / 2) },
                             )
                         },
@@ -175,6 +190,7 @@ class MainActivity : ComponentActivity() {
                                 checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
                             ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated)
                         },
+                        tab = tab, onTab = { tab = it },
                     )
                 }
             }
@@ -217,6 +233,13 @@ class MainActivity : ComponentActivity() {
     private fun routeAround(p: dev.nullsect0r.blindspot.core.geo.LatLon, label: String) {
         if (!Blindspot.installed(this)) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Blindspot.SITE))); return }
         runCatching { startActivity(Blindspot.routeIntent(p, label)) }
+    }
+
+    /** Where a live detection is on the map: its pin, else where it was last heard. Null if it has no place. */
+    private fun placeOf(key: String): MapFocus? {
+        val m = graph.recent[key] ?: return null
+        val pin = m.pinId?.let { graph.memory.pins.value[it] }
+        return (pin?.pos ?: m.at)?.let { MapFocus(it, pin?.id) }
     }
 
     private fun toast(msg: String) = runOnUiThread { android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }

@@ -139,6 +139,13 @@ class StatesScreenshotTest {
     @Test fun deviceSheet() = shot("device-sheet") { DeviceSheet(devices[0], now) {} }
 
     @Config(qualifiers = PHONE_TALL)
+    @Test fun deviceSheetShowOnMap() = shot("device-sheet-map") { DeviceSheet(devices[0], now, onShowOnMap = {}) {} }
+
+    @Test fun mapChipsWithTrips() = shot("map-chips") {
+        dev.nullsect0r.ghostkit.ui.map.MapChips(dev.nullsect0r.ghostkit.ui.map.MapLayers(showSpots = false, showTrips = true), {}, {})
+    }
+
+    @Config(qualifiers = PHONE_TALL)
     @Test fun droneSheet() = shot("drone-sheet") { DeviceSheet(devices[2], now) {} }
 
     @Config(qualifiers = PHONE_XTALL)

@@ -18,10 +18,6 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -39,15 +35,17 @@ enum class Tab(val label: Int, val icon: ImageVector) {
 
 /** The four tabs. Map and Guides are filled in by later milestones (M5, M7). */
 @Composable
-fun Shell(detector: @Composable (Modifier) -> Unit, map: @Composable (Modifier) -> Unit, guides: @Composable (Modifier) -> Unit, settings: @Composable (Modifier) -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(Tab.DETECTOR) }
+fun Shell(
+    detector: @Composable (Modifier) -> Unit, map: @Composable (Modifier) -> Unit, guides: @Composable (Modifier) -> Unit, settings: @Composable (Modifier) -> Unit,
+    tab: Tab, onTab: (Tab) -> Unit,
+) {
     Scaffold(
         containerColor = Tokens.ink,
         bottomBar = {
             NavigationBar(containerColor = Tokens.ink2, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
-                        selected = tab == t, onClick = { tab = t },
+                        selected = tab == t, onClick = { onTab(t) },
                         icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label), style = Type.label) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Tokens.ink, selectedTextColor = Tokens.accentBright, indicatorColor = Tokens.accent,

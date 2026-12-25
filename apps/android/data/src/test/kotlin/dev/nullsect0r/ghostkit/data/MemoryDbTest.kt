@@ -62,6 +62,16 @@ class MemoryDbTest {
         now += 2 * day; m.retain(); assertEquals(0, db.dao().observationCount())
     }
 
+    @Test fun tripLinesFollowTheRouteWithinRetention() = runBlocking {
+        for (i in 0 until 6) { val t = now + i * 31_000L; m.record("k", bodycam(t), alert(bodycam(t)), at(i * 100.0), 8f, "walk", 0.5) }
+        m.record("k2", bodycam(now + 200_000), alert(bodycam(now + 200_000)), null, null, "walk", 0.5) // no place: not on the line
+        val lines = m.tripLines()
+        assertEquals(1, lines.size)
+        assertEquals((0 until 6).map { at(it * 100.0).let { p -> LatLon(Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5) } }, lines.single().points)
+        now += 31 * day; m.retain()
+        assertTrue(m.tripLines().isEmpty())
+    }
+
     @Test fun falseMutesTheSpotAndRemovesThePin() = runBlocking {
         val cl = bodycam(now)
         val pin = m.record("k", cl, alert(cl), home, 8f, "walk", 0.5)

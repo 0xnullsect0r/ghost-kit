@@ -94,6 +94,7 @@
     <string name="sheet_watchlist">Watchlist</string>
     <string name="sheet_ignore">Ignore it</string>
     <string name="sheet_always">Always alert</string>
+    <string name="sheet_show_on_map">Show on map</string>
     <string name="watch_ignore">Ignored</string>
     <string name="watch_always">Always alerts</string>
 
@@ -191,6 +192,7 @@
         <item quantity="other">%d pins</item>
     </plurals>
     <string name="map_layer_spots">Learned spots</string>
+    <string name="map_layer_trips">Your trips</string>
     <string name="map_my_location">Go to my location</string>
     <plurals name="pin_count">
         <item quantity="one">Detected %1$d time: %2$s</item>

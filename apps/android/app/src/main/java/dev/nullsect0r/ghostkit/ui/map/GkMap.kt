@@ -25,6 +25,7 @@ import dev.nullsect0r.ghostkit.core.memory.LearnedSpot
 import dev.nullsect0r.ghostkit.core.memory.Pin
 import dev.nullsect0r.ghostkit.core.memory.PinKind
 import dev.nullsect0r.ghostkit.core.memory.SpotState
+import dev.nullsect0r.ghostkit.core.memory.TripLine
 import dev.nullsect0r.ghostkit.ui.theme.Tokens
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -44,11 +45,12 @@ import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import java.io.File
 
-/** What the map shows (PLAN §5.2): the basemap packs, ALPR cameras, Ghost Kit pins, learned spots, you. */
+/** What the map shows (PLAN §5.2): the basemap packs, ALPR cameras, Ghost Kit pins, learned spots, your trips, you. */
 data class MapLayers(
     val pmtiles: List<File> = emptyList(),
     val cameras: List<Camera> = emptyList(),
@@ -58,6 +60,8 @@ data class MapLayers(
     val showCameras: Boolean = true,
     val showPins: Boolean = true,
     val showSpots: Boolean = true,
+    val trips: List<TripLine> = emptyList(),
+    val showTrips: Boolean = false,
 )
 
 data class MapMoveTo(val p: LatLon, val zoom: Double, val id: Long = System.nanoTime())
@@ -66,6 +70,7 @@ private const val SRC_CAM = "cams"
 private const val SRC_PINS = "pins"
 private const val SRC_SPOTS = "spots"
 private const val SRC_ME = "me"
+private const val SRC_TRIPS = "trips"
 
 @Composable
 fun GkMap(
@@ -175,6 +180,14 @@ fun GkMap(
         s.getSourceAs<GeoJsonSource>(SRC_SPOTS)?.setGeoJson(FeatureCollection.fromFeatures(feats))
     }
 
+    LaunchedEffect(style, layers.trips, layers.showTrips) {
+        val s = style ?: return@LaunchedEffect
+        val feats = if (!layers.showTrips) emptyList() else layers.trips.map { t ->
+            Feature.fromGeometry(LineString.fromLngLats(t.points.map { Point.fromLngLat(it.lon, it.lat) }))
+        }
+        s.getSourceAs<GeoJsonSource>(SRC_TRIPS)?.setGeoJson(FeatureCollection.fromFeatures(feats))
+    }
+
     LaunchedEffect(style, layers.me) {
         val s = style ?: return@LaunchedEffect
         val me = layers.me
@@ -201,6 +214,11 @@ private fun addOverlays(s: Style, d: Float) {
     val t = Tokens
     s.addImage("cam", MapIcons.camera(d).at(d))
     s.addImage("me", MapIcons.me(d).at(d))
+
+    // Your trips: a thin, quiet line under everything else.
+    s.addSource(GeoJsonSource(SRC_TRIPS))
+    s.addLayer(LineLayer("trip-line", SRC_TRIPS).withProperties(lineColor(c(t.paper)), lineOpacity(0.45f), lineWidth(1.5f),
+        lineJoin(org.maplibre.android.style.layers.Property.LINE_JOIN_ROUND), lineCap(org.maplibre.android.style.layers.Property.LINE_CAP_ROUND)))
 
     // Learned spots: muted = a dashed grey ring, confirmed = an accent ring.
     s.addSource(GeoJsonSource(SRC_SPOTS))

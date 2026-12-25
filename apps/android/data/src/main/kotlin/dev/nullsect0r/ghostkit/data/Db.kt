@@ -80,6 +80,9 @@ data class WatchRow(@PrimaryKey val id: String, val json: String)
 @Entity(tableName = "kv")
 data class KvRow(@PrimaryKey val key: String, val value: String)
 
+/** A position recorded on a trip, for the "Your trips" map layer. */
+data class TripPointRow(val tripId: String, val time: Long, val lat: Double, val lon: Double)
+
 @Dao
 interface GhostDao {
     @Upsert suspend fun observation(o: ObservationRow): Long
@@ -96,6 +99,10 @@ interface GhostDao {
     @Query("SELECT * FROM detection ORDER BY lastSeen DESC LIMIT :limit") suspend fun detections(limit: Int = 500): List<DetectionRow>
     @Query("SELECT * FROM detection WHERE id = :id") suspend fun detection(id: Long): DetectionRow?
     @Query("SELECT * FROM trip ORDER BY startedAt DESC") suspend fun trips(): List<TripRow>
+    /** Every placed observation since [since] on a recorded trip, ordered by trip and then time. */
+    @Query("SELECT o.tripId AS tripId, o.time AS time, o.lat AS lat, o.lon AS lon FROM observation o JOIN trip t ON t.id = o.tripId " +
+        "WHERE o.time >= :since AND o.lat IS NOT NULL AND o.lon IS NOT NULL ORDER BY o.tripId, o.time")
+    suspend fun tripPoints(since: Long): List<TripPointRow>
     @Query("SELECT value FROM kv WHERE `key` = :key") suspend fun kv(key: String): String?
     @Query("SELECT COUNT(*) FROM observation") suspend fun observationCount(): Int
 

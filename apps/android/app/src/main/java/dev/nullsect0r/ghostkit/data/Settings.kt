@@ -37,6 +37,8 @@ data class Settings(
     val signatureUpdates: Boolean = true,
     /** Guide checklist items done (ids from content/guides/checklists). */
     val guideDone: Set<String> = emptySet(),
+    /** The map's "Your trips" layer (PLAN §5.2; off by default). */
+    val mapTrips: Boolean = false,
 )
 
 internal val Context.store by preferencesDataStore("settings")
