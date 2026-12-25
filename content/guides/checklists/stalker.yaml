@@ -8,7 +8,7 @@ summary: A stalker, an abuser or a doxxer. Sweep for trackers, take back your ac
 items:
 - id: stalker-sweep
   section: setup
-  text: 'Sweep for trackers: Ghost Kit''s tracker sweep, plus your phone''s own unknown-tracker alerts.'
+  text: 'Sweep for trackers: Ghost Kit''s tracker sweep, plus your phone''s own unknown-tracker alerts (iPhone and Android both alert on AirTags and Find Hub tags).'
   rating: 3
   cost: $0
   legal: L
@@ -17,6 +17,12 @@ items:
   section: setup
   text: Physically check the car (wheel wells, bumpers, OBD port) and your bags.
   rating: 3
+  cost: $0
+  legal: L
+- id: stalker-safety-first
+  section: setup
+  text: Before removing a tracker or stalkerware, make a safety plan; removing it can alert the person. Photograph what you find.
+  rating: 4
   cost: $0
   legal: L
 - id: stalker-passwords
@@ -31,6 +37,18 @@ items:
   rating: 4
   cost: $0
   legal: L
+- id: stalker-stalkerware
+  section: setup
+  text: Check your phone for stalkerware (guides at stopstalkerware.org).
+  rating: 3
+  cost: $0
+  legal: L
+- id: stalker-line-separation
+  section: setup
+  text: On a shared phone plan with them? Ask your carrier to split your line off (Safe Connections Act, within two business days).
+  rating: 3
+  cost: $0
+  legal: L
 - id: stalker-address
   section: setup
   text: Apply for Safe at Home (CA), file people-search removals and the DROP request, freeze your credit.
@@ -39,7 +57,7 @@ items:
   legal: L
 - id: stalker-help
   section: setup
-  text: 'Get help: a local DV advocate, or the National DV Hotline (1-800-799-7233), which does tech safety planning.'
+  text: 'Get help: a local DV advocate, or the National DV Hotline (call 1-800-799-7233, or text START to 88788), which does tech safety planning.'
   rating: 5
   cost: $0
   legal: L

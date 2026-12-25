@@ -1,6 +1,6 @@
 # Ghost Kit research notes: Home & Online layer
 
-Researched 2026-12-12. These are US notes with California legal detail. This is not legal advice.
+Researched 2026-12-12, refreshed 2026-12-25. These are US notes with California legal detail. This is not legal advice.
 
 **Method and confidence.** Claims tagged **[V]** were checked this session against the cited URL, using a search-result summary or a page fetch. A fact-check pass on 2026-12-12 replaced the old **[U]** (unverified) tags. Each claim is now either [V] with a fetched URL, corrected, labeled "unconfirmed:" (do not publish as fact), or labeled "(editorial)" (our judgment, not a factual claim). See the Verification log in §6.
 
@@ -65,6 +65,7 @@ Researched 2026-12-12. These are US notes with California legal detail. This is 
 - **Texas AG lawsuits (Dec 2025)** against Sony, Samsung, LG, Hisense and TCL. Vizio was *not* a defendant. Vizio had already paid the FTC and New Jersey **$2.2M in 2017**.
   - The Hisense complaint says opt-outs span 4+ menus and "over 200 clicks."
   - Texas obtained TROs against Hisense and Samsung. [V] https://therecord.media/texas-sues-5-smart-tv-makers-over-acr-tech , https://www.privacyguides.org/news/2025/12/24/texas-sues-smart-tv-makers-for-spying-on-peoples-watch-habits.md
+  - **2026 settlements:** Samsung agreed in February 2026 to stop collecting ACR data from Texans without informed consent, and LG settled in May 2026. The Sony, Hisense and TCL cases were still pending as of May 2026. [V-secondary, news and law-firm reports via search] Settlements cover consent screens, not the technology, so offline is still the fix.
 - **Countermeasure ranking:**
   1. **Never connect the TV to the network** (forget the Wi-Fi, no Ethernet). Use an external streamer instead.
   2. Opt out of ACR in every menu.
@@ -76,9 +77,9 @@ Researched 2026-12-12. These are US notes with California legal detail. This is 
 - **Honest take:** there is no privacy-preserving way to use a cloud voice assistant. The physical mic-mute button is the only control you can rely on. A local alternative is Home Assistant Assist, which "can run fully on your own hardware," with speech-to-text and text-to-speech both local. [V] https://www.home-assistant.io/voice_control/ (The page names Piper but not Whisper.)
 
 ### 1.5 ISP data (DNS, netflow, CPNI)
-- **FTC 6(b) report (Oct 2021):** major ISPs collect browsing data, app usage and real-time location. Some combine it for ad targeting, and opt-outs are confusing. [V] https://www.ftc.gov/system/files/documents/reports/look-what-isps-know-about-you-examining-privacy-practices-six-major-internet-service-providers/p195402_isp_6b_staff_report.pdf
+- **FTC 6(b) report (Oct 2021):** major ISPs collect browsing data, app usage and real-time location. Some combine it for ad targeting, and opt-outs are confusing. [V] https://web.archive.org/web/20261223202348/https://www.ftc.gov/system/files/documents/reports/look-what-isps-know-about-you-examining-privacy-practices-six-major-internet-service-providers/p195402_isp_6b_staff_report.pdf (archived)
 - **FCC, April 2024:** **$196M** in fines for selling real-time location through aggregators, under §222 (CPNI). The carriers appealed. [V] https://therecord.media/fcc-fines-carriers-selling-customer-data
-  - **Update:** The carriers' Seventh Amendment (jury-trial) challenge reached the Supreme Court as *Verizon Communications v. FCC*, consolidated with *FCC v. AT&T* (No. 25-406). Cert was granted January 9, 2026, the case was argued April 21, 2026, and it was **decided June 4, 2026, 8-1 (Roberts, C.J.; Thomas dissenting)**. The Court held that FCC forfeiture orders under 47 U.S.C. §503(b)(4) do not violate the Seventh Amendment, because they do not definitively resolve liability. Verizon's loss was affirmed, and AT&T's win below was reversed and remanded. [V] https://www.scotusblog.com/cases/case-files/verizon-communications-inc-v-federal-communications-commission/ (The SCOTUSblog page does not itself say "location data." The link to the April 2024 location fines rests on the case names and parties and should be confirmed against the opinion.)
+  - **Update:** The carriers' Seventh Amendment (jury-trial) challenge reached the Supreme Court as *Verizon Communications v. FCC*, consolidated with *FCC v. AT&T* (No. 25-406). Cert was granted January 9, 2026, the case was argued April 21, 2026, and it was **decided June 4, 2026, 8-1 (Roberts, C.J.; Thomas dissenting)**. The Court held that FCC forfeiture orders under 47 U.S.C. §503(b)(4) do not violate the Seventh Amendment, because they do not definitively resolve liability. Verizon's loss was affirmed, and AT&T's win below was reversed and remanded. [V] https://www.scotusblog.com/cases/case-files/verizon-communications-inc-v-federal-communications-commission/ The forfeitures at issue are the 2024 location-data fines (about $57M AT&T, $47M Verizon). [V-secondary, case summaries via search]
 - **Federal broadband privacy rules:** Congress repealed the FCC's 2016 rules in 2017 via the CRA. (Unconfirmed this pass: no source was fetched. Cite S.J.Res. 34 / Pub. L. 115-22 from congress.gov before publishing.)
   - ISPs remain the cleanest single viewpoint on your household: every DNS query, plus SNI and IP flows even under HTTPS.
 - **Comcast "WiFi Motion" (Xfinity, 2026):**
@@ -202,6 +203,7 @@ Researched 2026-12-12. These are US notes with California legal detail. This is 
 - **iCloud Mail, Contacts and Calendars are NOT E2EE**, because of interoperability. iWork collaboration, Shared Albums and "anyone with link" shares are excluded too. [V] https://support.apple.com/en-us/102651 , https://support.apple.com/en-us/108756
 - **UK:** Apple pulled ADP for UK users in Feb 2025 after a secret IPA Technical Capability Notice. The UK reportedly dropped the US-user demand in Aug 2025. [V] https://www.macrumors.com/2025/02/21/apple-pulls-encrypted-icloud-security-feature-uk/ , https://9to5mac.com/2025/08/18/apple-wont-have-to-build-a-backdoor-for-uk-access-to-american-data/
   - **Still not restored.** Apple's support page (published September 22, 2025) says ADP can no longer be offered to new UK users, that existing UK users must turn it off themselves, and that Apple is "hopeful" it can return. [V] https://support.apple.com/en-us/122234
+  - As of December 2026 it is still unavailable to new UK users. The UK reportedly renewed its access demand in 2026, and the Investigatory Powers Tribunal case is expected to be heard in the first half of 2027. [V-secondary, news reports via search]
   - **Lesson:** E2EE availability is a policy decision that governments can pressure.
 - **Without ADP**, iCloud Backup includes "a copy of the Messages in iCloud encryption key," so police with a warrant to Apple can read messages. [V] https://support.apple.com/en-us/102651
 - **Google Android backups (corrected):** Google says only that "**some** of your data is end to end encrypted" with the screen-lock PIN, pattern or password, without listing which data. Google Photos content and carrier MMS media are explicitly *not* screen-lock encrypted. The page does not say whether Drive is. [V] https://support.google.com/android/answer/2819582
@@ -350,7 +352,9 @@ Researched 2026-12-12. These are US notes with California legal detail. This is 
 | Law | What it does for you | Source |
 |---|---|---|
 | **CCPA/CPRA + GPC** | Know, delete, correct and opt-out rights. GPC is a binding opt-out. CPPA plus AG enforcement. | [V] https://www.coblentzlaw.com/news/cppa-enforcement-actions-key-lessons-from-honda-todd-snyder-and-healthline/ |
-| **Delete Act / DROP** | One request deletes you from every registered data broker (~500–600). Live for consumers since **2026-01-01**. Brokers must process every 45 days from **2026-08-01**, with a $200/day/request penalty. First enforcement action: LocateSmarter (Aug 2026). | [V] https://privacy.ca.gov/drop/ , https://cppa.ca.gov/data_brokers , https://www.gov.ca.gov/2026/08/13/icymi-california-takes-historic-action-against-data-brokers/ |
+| **Delete Act / DROP** | One request deletes you from every registered data broker (~500–600). Live for consumers since **2026-01-01**. Brokers must process every 45 days from **2026-08-01** (every 30 days from **2027-01-01**, AB 883), with a $200/day/request penalty. First enforcement action: LocateSmarter (Aug 2026). | [V] https://privacy.ca.gov/drop/ , https://cppa.ca.gov/data_brokers , https://www.gov.ca.gov/2026/08/13/icymi-california-takes-historic-action-against-data-brokers/ |
+| **SB 923 (2026)** | From 2027-01-01, CCPA deletion covers data a business holds "from or about" you, including bought data. | [V-secondary] https://natlawreview.com/article/california-closes-third-party-data-gap-ccpa-right-delete-what-sb-923-requires-whom |
+| **AB 2561 (2026)** | An operating system or app may not change a privacy setting you chose without consent (with exceptions). Useful against updates that quietly re-enable ACR, ad IDs or sharing. | [V-secondary] https://www.insideprivacy.com/state-privacy/california-enacts-new-privacy-legislation-affecting-consumer-rights-data-brokers-and-website-tracking-litigation/ |
 | **AB 566 Opt Me Out Act** | Browsers must ship an opt-out signal from 2027-01-01. | [V] https://cppa.ca.gov/announcements/2025/20251008_2.html |
 | **CalECPA (Penal Code §1546 et seq.)** | CA government entities generally need a **warrant** for electronic communication information, *including metadata*, from providers and devices, with exceptions for consent, wiretap or pen orders and emergencies. Notice to the target is required, with possible delay. Binds CA agencies only; federal agents use federal law. | [V] https://law.justia.com/codes/california/code-pen/part-2/title-12/chapter-3-6/section-1546-1 |
 | **Penal Code §632** | All-party consent for recording **confidential** communications. **Audio on your doorbell or outdoor cams can be illegal.** Video is generally fine. Fine up to $2,500 and/or jail; civil damages under §637.2. *Mezger v. Bick* (2021) found no violation where the speech was loud and the neighbor had safety reasons, but the result was fact-specific. **Disable audio or post signage.** | [V] https://law.justia.com/codes/california/code-pen/part-1/title-15/chapter-1-5/section-632 , https://law.justia.com/cases/california/court-of-appeal/2021/b305745.html |
@@ -412,7 +416,17 @@ Effectiveness means how much the countermeasure reduces *mass* (not targeted) su
 
 ---
 
-## 6. Verification log (2026-12-12)
+## 6. Verification log
+
+**Refresh, 2026-12-25 (web search available):**
+- *Verizon v. FCC* / *FCC v. AT&T*: confirmed as the location-data fine litigation; fines upheld 8-1.
+- Texas ACR suits: Samsung (Feb 2026) and LG (May 2026) settled; Sony, Hisense, TCL pending as of May 2026.
+- Apple ADP still unavailable to new UK users; tribunal hearing expected 2027.
+- DROP moves to a 30-day cycle on 2027-01-01 (AB 883); SB 923 and AB 2561 added to §4.
+- Ring: Community Requests continue through Axon; the Oct 2025 Flock expansion ended with the Feb 2026 cancellation.
+- Dead link replaced with an archive.org snapshot: FTC ISP 6(b) staff report.
+
+**2026-12-12 pass:**
 
 This pass had **no web-search budget left**. Verification used direct fetches of primary or known URLs only.
 

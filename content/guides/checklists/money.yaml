@@ -18,6 +18,12 @@ items:
   rating: 4
   cost: $0
   legal: L
+- id: money-ccpa-requests
+  section: setup
+  text: 'California: send delete and do-not-sell requests to your loyalty programs, your card issuer''s offers program and retail media networks. From 2027 deletion also covers data they bought about you.'
+  rating: 3
+  cost: $0
+  legal: L
 - id: money-prescreen
   section: setup
   text: Prescreen opt-out (optoutprescreen.com).

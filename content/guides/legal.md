@@ -1,7 +1,7 @@
 # Legal notes (US federal and California)
 
 **Not legal advice.** This is a map of the lines current as of
-2026-12-12, with sources in the per-layer notes. Laws change, and local
+2026-12-25, with sources in the per-layer notes. Laws change, and local
 ordinances vary. If you're in doubt, ask a lawyer, or the ACLU or EFF in
 your state.
 
@@ -44,14 +44,28 @@ your state.
 * Some ALPRs and Raven units reportedly expose unauthenticated BLE services.
   **Connecting to or reading them** may violate the CFAA (18 U.S.C. 1030)
   or CA Penal Code 502. Ghost Kit only reads advertisements.
+* **Drone Remote ID** is meant to be received by the public. The FAA rule
+  (14 CFR Part 89, fully enforced since 2024-03-16) has drones broadcast
+  their serial number, position and the control-station or take-off location
+  over Bluetooth and Wi-Fi so ordinary phones can pick it up. Only the FAA
+  (and police who ask it) can match a serial number to the owner. Receiving
+  is fine; jamming, spoofing or "taking down" a drone is a federal crime
+  (18 U.S.C. 32; 47 U.S.C. 333).
+* **Tracking a person** is the line on the other side. Putting a tracker on
+  someone's car or bag without consent is a crime in California (PC 637.7)
+  and can be stalking under PC 646.9 and federal law (18 U.S.C. 2261A). Many
+  other states have similar laws, so treat it as a crime everywhere. Finding a
+  tracker on your own car or bag and keeping it as evidence is fine; give it
+  to the police rather than destroying it.
 
 ## 4. Your rights and leverage (California)
 
 | Law | What it gives you |
 |---|---|
 | **CCPA/CPRA** (Civ. Code 1798.100 ff.) | Rights to know, delete, correct, opt out of sale and sharing, and limit sensitive data (including biometrics and precise geolocation). **GPC is binding** (11 CCR 7025), with fines against Honda, Todd Snyder, Healthline and Sephora |
-| **Delete Act** (SB 362, Civ. Code 1798.99.80 ff.) | **DROP**: one deletion request to every registered broker. Processing has been required since 2026-08-01 and must be repeated every 45 days. Audits from 2028 |
-| **SB 923** (2026) | Extends CCPA deletion to data obtained from third parties, effective 2027-01-01 |
+| **Delete Act** (SB 362, Civ. Code 1798.99.80 ff.) | **DROP**: one deletion request to every registered broker. Processing has been required since 2026-08-01 and must be repeated every 45 days; **AB 883 (2026) shortens that to 30 days from 2027-01-01**. Audits from 2028 |
+| **SB 923** (2026, ch. 482) | Extends CCPA deletion to data collected "from or about" you, including from third parties, effective 2027-01-01. Online-only businesses must offer a web form, not just an email address |
+| **AB 2561** (2026) | An operating system or app may not change a privacy setting you chose without your consent (with exceptions) |
 | **AB 566** (2025) | Every browser must offer an opt-out signal from 2027-01-01 |
 | **ALPR law, SB 34** (Civ. Code 1798.90.5–.55) | Every operator, private ones included, must publish a usage and privacy policy. **Private right of action, $2,500 minimum** (.54). Public agencies may share only with other public agencies (.55); the AG reads that as **no out-of-state or federal sharing** (Bulletin 2023-DLE-06; *People v. City of El Cajon* is pending) |
 | **CalECPA** (PC 1546 ff., SB 178) | California government needs a warrant for electronic information, including location. It doesn't bind federal agents or stop data *purchases*; *People v. Meza* (2023) shows its limits |
@@ -65,30 +79,36 @@ your state.
 | **Pub. Util. Code 8380** | Limits on utilities sharing smart-meter data; a warrant or subpoena is required only for immigration authorities |
 | **CA Constitution Art. I §1** | Privacy is an inalienable right, enforceable against private parties (*Hill v. NCAA*) |
 
-Bills that **failed**: AB 1355 (location data sale ban, died in
-committee), AB 1542 (sensitive data sale ban, vetoed September 2026), SB 274
-(ALPR 60-day retention cap, vetoed October 2025). No statewide retention cap
-applies to local ALPR data.
+Bills that **failed**: AB 1355 (location data sale ban; failed February
+2026), AB 1542 (sensitive data sale ban, vetoed September 2026), SB 274 (ALPR
+60-day retention cap, vetoed October 2025), SB 1013 (ALPR warrant and
+sharing limits; passed the Senate, never got an Assembly vote at the end of the 2026 session).
+No statewide retention cap applies to local ALPR data.
 
-## 5. Federal picture (as of 2026-12-12)
+## 5. Federal picture (as of 2026-12-25)
 
 * **Fourth Amendment:** *Jones* (2012; GPS tracker = search) and *Carpenter*
   (2018; 7+ days of historical cell location = search). *Chatrie v. United
   States* (2026): a geofence-warrant demand for Google Location History is a
-  search (remanded on particularity). **No federal appellate court has held
+  search (remanded for the 4th Circuit to decide whether the warrant was
+  reasonable). **No federal appellate court has held
   an ALPR network to be a search.** *Schmidt v. Norfolk* lost at summary
   judgment (2026-01-27); the 4th Circuit hears argument 2027-01-26.
-* **FISA 702:** the statute **lapsed on 2026-06-12**. Collection continues
-  under FISC certifications until about 2027-03-16. As of 2026-12-10,
-  reauthorization was stalled (the House rejected the NDAA rule 197-224). The
-  political lever: support reauthorization only with a warrant requirement
-  for US-person queries.
+* **FISA 702:** the statute **lapsed on 2026-06-12**, and collection carried
+  on under FISC certifications good until about March 2027. In December 2026
+  Congress passed a short extension to **2027-06-17** (House 333-88, Senate
+  73-25 on 2026-12-20) with **no warrant requirement** for US-person queries;
+  check that it was signed. The fight resumes before June. The political
+  lever: support reauthorization only with a warrant requirement.
 * **Fourth Amendment Is Not For Sale Act:** passed the House in 2024; not enacted.
-* **FTC:** orders against X-Mode, InMarket, Kochava (settled June 2026),
+* **FTC:** orders against X-Mode, InMarket, Kochava (settled May 2026),
   Gravy/Venntel and Mobilewalla limit some sales of sensitive location data,
   **but carve out law enforcement and national security**. The GM/OnStar
   order (final January 2026) bans selling driving data to consumer reporting
   agencies for 5 years. The Rite Aid order (2024) bans its face recognition use.
+* **FCC:** the Supreme Court upheld the 2024 fines on carriers that sold
+  customers' real-time location (*FCC v. AT&T* / *Verizon v. FCC*, 2026-06-04,
+  8-1).
 * **Corporate Transparency Act:** domestic companies are exempt from BOI
   reporting under FinCEN's final rule (August 2026).
 * **Airports:** US citizens can decline the CBP biometric photo and TSA
@@ -100,6 +120,10 @@ applies to local ALPR data.
 | State | Law |
 |---|---|
 | Illinois | BIPA (consent for biometrics, private right of action). 2023 ALPR law bars sharing for immigration or abortion enforcement |
+| Washington | ESSB 6002 (2026, RCW 10.130): agency ALPR data purged after **21 days**, no immigration use, no sharing outside Washington agencies without legal process, private right of action |
+| Oregon | SB 1516 (2026): **30-day** retention, every search logged, limits on out-of-state searches, suits against vendors who sell the data |
+| Connecticut | SB 397 (2026, reportedly from 2026-10-01): 21-day retention unless needed for an investigation |
+| New Mexico | SB 40 (2026): no ALPR sharing for immigration or reproductive-care investigations |
 | Texas | CUBI (AG-enforced biometrics law). Transp. Code 504.945 bans plate obscuring |
 | New Hampshire | RSA 261:75-b: plate reads purged within **3 minutes** unless there's a hit |
 | Maine | 29-A §2117-A: ALPR limited to a few agencies, 21-day storage |
