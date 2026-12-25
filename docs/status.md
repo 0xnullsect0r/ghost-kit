@@ -7,6 +7,15 @@ One short entry per milestone (PLAN §9), newest first.
 - Remote ID over Wi-Fi Aware (NaN): passive subscribe to `org.opendroneid.remoteid` on phones with Wi-Fi Aware
   (Drive, screen-on Walk), classified by the existing `remote-id-wifi` signature. Unit-tested; not yet on hardware.
 - Fixes: an ignored ("my own") tracker no longer raises "following you"; a follower alert after a MAC rotation names the right tracker; a clock set back no longer silences alerts; an expired pin is not revived before the daily cleanup; an auto-muted spot you keep passing no longer unmutes after 90 days.
+- Zero-telemetry check (PLAN §10 Privacy, §11): `scripts/check-network.py` in CI and release fails on any URL host in
+  source or in the built APKs/AABs (dex, resources, native libs) that isn't in `scripts/network-allowlist.txt`, on a
+  new file using a network API, on mapbox:// or maptiler:// URLs, and on any analytics/crash/ads SDK package. Release
+  builds of 2026-12-25 pass: no SDKs; app fetch hosts are only the pack server, GitHub releases (and api.github.com in
+  the github build); the rest are inert library strings. PRIVACY.md lists each server and when it is contacted.
+- `scripts/net-audit.sh` (runtime: headless GMS-free emulator with `-tcpdump`, uid-attributed sockets, DNS/SNI names
+  vs the allow-list, plus the DB-encrypted and wipe checks) is written but has **not been run yet**: the emulator run
+  was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
+  machine or Ari's phone (`--serial`).
 
 ## 0.2.1: field captures (2026-12-24)
 

@@ -1,8 +1,10 @@
 # Google Play: data safety and declarations (answers for the Console)
 
 **Data collected: none. Data shared: none.** Ghost Kit has no server. Nothing leaves the phone except requests the user
-starts or that fetch public data (map packs from blindspot.aricummings.com; on the GitHub build only, the GitHub
-releases API for updates). No identifiers, location or scan data are ever sent.
+starts or that fetch public data (map packs from blindspot.aricummings.com; signed signature-database updates from
+this project's public GitHub releases; OpenStreetMap only when the user submits a camera; on the GitHub build only, the
+GitHub releases API for updates). No identifiers, location or scan data are ever sent. No analytics, crash-reporting
+or ads SDK is in any build (CI checks: `scripts/check-network.py`).
 
 - Location: used on the device only, to place detections on the user's own map. Not collected or shared.
 - Nearby devices (Bluetooth, Wi-Fi scan results): processed on the device; not collected or shared.
