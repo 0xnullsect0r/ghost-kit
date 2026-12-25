@@ -44,7 +44,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -127,9 +130,9 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
         val present = state.devices.map { it.latest.category }.toSet()
         if (present.size > 1) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.space3, vertical = Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
-                Chip(stringResource(R.string.filter_all), color = if (filter == null) Tokens.accentBright else Tokens.paper, onClick = { filter = null })
+                Chip(stringResource(R.string.filter_all), color = if (filter == null) Tokens.accentBright else Tokens.paper, onClick = { filter = null }, selected = filter == null)
                 Category.entries.filter { it in present }.forEach { c ->
-                    Chip(stringResource(c.label()), icon = c.icon(), color = if (filter == c) Tokens.accentBright else Tokens.paper, onClick = { filter = if (filter == c) null else c })
+                    Chip(stringResource(c.label()), icon = c.icon(), color = if (filter == c) Tokens.accentBright else Tokens.paper, onClick = { filter = if (filter == c) null else c }, selected = filter == c)
                 }
             }
         }
@@ -161,9 +164,12 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
 /** The overall ghost score in one calm row; tap for the Guides tab. */
 @Composable
 private fun ScoreRow(score: Int, onClick: () -> Unit) {
+    val desc = stringResource(R.string.score_desc, score)
     ListRow(stringResource(R.string.guides_score), subtitle = stringResource(R.string.live_score_sub), icon = Icons.AutoMirrored.Outlined.MenuBook, onClick = onClick) {
-        Text("$score", style = Type.num(22.sp), color = if (score > 0) Tokens.accentBright else Tokens.label, modifier = Modifier.alignByBaseline())
-        Text(" / 100", style = Type.num(14.sp, androidx.compose.ui.text.font.FontWeight.Normal), color = Tokens.label, modifier = Modifier.alignByBaseline())
+        Row(Modifier.clearAndSetSemantics { text = AnnotatedString(desc) }) {
+            Text("$score", style = Type.num(22.sp), color = if (score > 0) Tokens.accentBright else Tokens.label, modifier = Modifier.alignByBaseline())
+            Text(" / 100", style = Type.num(14.sp, androidx.compose.ui.text.font.FontWeight.Normal), color = Tokens.label, modifier = Modifier.alignByBaseline())
+        }
     }
 }
 
@@ -252,7 +258,7 @@ fun DeviceSheet(d: LiveDevice, nowMs: Long, onMark: (Boolean) -> Unit = {}, onSh
 @Composable
 fun SignalGraph(history: List<Pair<Long, Int>>, nowMs: Long, modifier: Modifier = Modifier) {
     val line = Tokens.accentBright; val grid = Tokens.line
-    val desc = stringResource(R.string.sheet_graph_desc, history.lastOrNull()?.second ?: 0)
+    val desc = stringResource(R.string.sheet_graph_desc, history.lastOrNull()?.second ?: 0, history.maxOfOrNull { it.second } ?: 0)
     Canvas(modifier.background(Tokens.ink).semantics { contentDescription = desc }) {
         for (i in 1..3) drawLine(grid, Offset(0f, size.height * i / 4), Offset(size.width, size.height * i / 4))
         if (history.size < 2) return@Canvas

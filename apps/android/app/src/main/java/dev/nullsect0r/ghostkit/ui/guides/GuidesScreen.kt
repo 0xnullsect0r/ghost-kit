@@ -25,7 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -74,8 +77,10 @@ fun GuidesScreen(b: GuideBundle, done: Set<String>, page: GuidePage, go: (GuideP
 private fun Home(b: GuideBundle, done: Set<String>, go: (GuidePage) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Tokens.space3)) {
         Text(stringResource(R.string.guides_score).uppercase(), style = Type.label, color = Tokens.label)
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("${GhostScore.overall(b, done)}", style = Type.num(56.sp), color = Tokens.accentBright)
+        val overall = GhostScore.overall(b, done)
+        val overallDesc = stringResource(R.string.score_desc, overall)
+        Row(Modifier.clearAndSetSemantics { text = AnnotatedString(overallDesc) }, verticalAlignment = Alignment.Bottom) {
+            Text("$overall", style = Type.num(56.sp), color = Tokens.accentBright)
             Text(" / 100", style = Type.num(20.sp, androidx.compose.ui.text.font.FontWeight.Normal), color = Tokens.label, modifier = Modifier.padding(bottom = 8.dp))
         }
         Text(stringResource(R.string.guides_score_body), style = Type.small, color = Tokens.paper)
@@ -83,8 +88,11 @@ private fun Home(b: GuideBundle, done: Set<String>, go: (GuidePage) -> Unit) {
         LabelRule(stringResource(R.string.guides_layers))
         b.scored.forEach { l ->
             val s = GhostScore.layer(l, done)
+            val sDesc = stringResource(R.string.score_desc, s)
             NumberedRow(l.order, l.title, l.summary, onClick = { go(GuidePage.OfLayer(l.layer)) }, trailing = {
-                Text("$s", style = Type.num(22.sp), color = if (s > 0) Tokens.accentBright else Tokens.label, modifier = Modifier.padding(start = Tokens.space2))
+                Box(Modifier.clearAndSetSemantics { text = AnnotatedString(sDesc) }) {
+                    Text("$s", style = Type.num(22.sp), color = if (s > 0) Tokens.accentBright else Tokens.label, modifier = Modifier.padding(start = Tokens.space2))
+                }
             })
         }
         Spacer(Modifier.height(Tokens.space3))
@@ -111,7 +119,11 @@ private fun LayerPage(l: Layer, done: Set<String>, go: (GuidePage) -> Unit, a: G
             GkIconButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back), { go(GuidePage.Home) }, filled = false)
             Spacer(Modifier.width(Tokens.space2))
             Text(l.title, style = Type.h2, color = Tokens.bone, modifier = Modifier.weight(1f).semantics { heading() })
-            if (l.scored) Text("${GhostScore.layer(l, done)}", style = Type.num(28.sp), color = Tokens.accentBright)
+            if (l.scored) {
+                val ls = GhostScore.layer(l, done)
+                val lsDesc = stringResource(R.string.score_desc, ls)
+                Box(Modifier.clearAndSetSemantics { text = AnnotatedString(lsDesc) }) { Text("$ls", style = Type.num(28.sp), color = Tokens.accentBright) }
+            }
         }
         Text(l.summary, style = Type.body, color = Tokens.paper, modifier = Modifier.padding(vertical = Tokens.space2))
         GhostScore.next(l, done)?.takeIf { l.scored }?.let { Text(stringResource(R.string.guides_next, it.text), style = Type.small, color = Tokens.bone) }
@@ -135,7 +147,7 @@ private fun CheckRow(it: Item, checked: Boolean, a: GuideActions) {
                 .semantics { stateDescription = state }.heightIn(min = 56.dp).padding(vertical = Tokens.space2),
             verticalAlignment = Alignment.Top,
         ) {
-            Box(Modifier.size(22.dp).background(if (checked) Tokens.accent else Tokens.lineStrong).padding(2.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(22.dp).background(if (checked) Tokens.accent else Tokens.lineStrong).padding(2.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxSize().background(if (checked) Tokens.accent else Tokens.ink))
                 if (checked) Text("✓", style = Type.label, color = Tokens.ink)
             }

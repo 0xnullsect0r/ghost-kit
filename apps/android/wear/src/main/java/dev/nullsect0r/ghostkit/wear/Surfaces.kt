@@ -39,7 +39,7 @@ class GhostTileService : TileService() {
         val button = LayoutElementBuilders.Box.Builder().setWidth(dp(120f)).setHeight(dp(48f))
             .setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(toggle)
                 .setBackground(ModifiersBuilders.Background.Builder().setColor(argb(ACCENT)).build())
-                .setSemantics(ModifiersBuilders.Semantics.Builder().setContentDescription(getString(if (s?.mode == "drive") R.string.mode_walk else R.string.mode_drive)).build()).build())
+                .setSemantics(ModifiersBuilders.Semantics.Builder().setContentDescription(getString(R.string.switch_to, getString(if (s?.mode == "drive") R.string.mode_walk else R.string.mode_drive))).build()).build())
             .addContent(text(getString(if (s?.mode == "drive") R.string.mode_walk else R.string.mode_drive).uppercase(), 14f, INK, true)).build()
         val col = LayoutElementBuilders.Column.Builder().setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .addContent(text("GHOST KIT", 12f, LABEL, true))

@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +40,7 @@ import kotlinx.coroutines.tasks.await
 private val W = dev.nullsect0r.ghostkit.wear.ui.theme.WearTokens
 
 @Composable
-private fun GkWearTheme(content: @Composable () -> Unit) = MaterialTheme(
+internal fun GkWearTheme(content: @Composable () -> Unit) = MaterialTheme(
     colorScheme = ColorScheme(primary = W.accent, onPrimary = W.ink, background = W.ink, onBackground = W.bone, onSurface = W.bone, surfaceContainer = W.ink2),
     content = content,
 )
@@ -49,25 +51,7 @@ class AlertActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val a = intent.getStringExtra(EXTRA)?.let { WearProtocol.decode(WearProtocol.Alert.serializer(), it.toByteArray()) } ?: run { finish(); return }
         val node = intent.getStringExtra(EXTRA_NODE)
-        setContent {
-            GkWearTheme {
-                AppScaffold { ScreenScaffold {
-                    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Text(a.title, color = W.bone, fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 3)
-                        Text(stringResource(R.string.sure, a.confidence), color = W.paper, fontSize = 13.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button({ send(node, a.key, true) }, Modifier.width(72.dp).height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = W.accent, contentColor = W.ink)) {
-                                Text(stringResource(R.string.mark_real), fontSize = 15.sp)
-                            }
-                            Button({ send(node, a.key, false) }, Modifier.width(72.dp).height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = W.ink2, contentColor = W.bone)) {
-                                Text(stringResource(R.string.mark_false), fontSize = 15.sp)
-                            }
-                        }
-                    }
-                } }
-            }
-        }
+        setContent { GkWearTheme { AppScaffold { ScreenScaffold { AlertContent(a, { send(node, a.key, true) }, { send(node, a.key, false) }) } } } }
     }
 
     private fun send(node: String?, key: String, real: Boolean) {
@@ -84,6 +68,46 @@ class AlertActivity : ComponentActivity() {
     companion object { const val EXTRA = "alert"; const val EXTRA_NODE = "node" }
 }
 
+/** The alert screen's content (screenshot-tested): the detection, how sure, and two big buttons. */
+@Composable
+internal fun AlertContent(a: WearProtocol.Alert, onReal: () -> Unit, onFalse: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(a.title, color = W.bone, fontSize = 15.sp, textAlign = TextAlign.Center, maxLines = 3)
+        Text(stringResource(R.string.sure, a.confidence), color = W.paper, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onReal, Modifier.width(72.dp).height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = W.accent, contentColor = W.ink)) {
+                Text(stringResource(R.string.mark_real), fontSize = 15.sp)
+            }
+            Button(onFalse, Modifier.width(72.dp).height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = W.ink2, contentColor = W.bone)) {
+                Text(stringResource(R.string.mark_false), fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+/** The status screen's content (screenshot-tested): no phone yet, or the mode, today's count and the last detection. */
+@Composable
+internal fun StatusContent(st: WearProtocol.State?, today: Int, onToggle: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("GHOST KIT", color = W.paper, fontSize = 12.sp)
+        if (st == null) Text(stringResource(R.string.no_phone), color = W.bone, fontSize = 14.sp, textAlign = TextAlign.Center)
+        else {
+            Text(if (st.paused) stringResource(R.string.paused) else modeName(st.mode), color = W.accentBright, fontSize = 20.sp)
+            Text(stringResource(R.string.today, today), color = W.bone, fontSize = 14.sp)
+            Text(st.lastTitle?.let { stringResource(R.string.last, it) } ?: stringResource(R.string.none_yet), color = W.paper, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+            Spacer(Modifier.height(6.dp))
+            val next = modeName(if (st.mode == "drive") "walk" else "drive")
+            val desc = stringResource(R.string.switch_to, next)
+            Button({ onToggle(st.mode) }, Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = desc }) {
+                Text(next, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+@Composable private fun modeName(m: String) = stringResource(when (m) { "drive" -> R.string.mode_drive; "low_power" -> R.string.mode_low_power; else -> R.string.mode_walk })
+
 /** The app screen: mode (tap to switch), the last detection and today's count. */
 class StatusActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,27 +116,10 @@ class StatusActivity : ComponentActivity() {
         setContent {
             GkWearTheme {
                 val s by WearState.state.collectAsState()
-                AppScaffold { ScreenScaffold {
-                    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Text("GHOST KIT", color = W.paper, fontSize = 12.sp)
-                        val st = s
-                        if (st == null) Text(stringResource(R.string.no_phone), color = W.bone, fontSize = 14.sp, textAlign = TextAlign.Center)
-                        else {
-                            Text(if (st.paused) stringResource(R.string.paused) else modeName(st.mode), color = W.accentBright, fontSize = 20.sp)
-                            Text(stringResource(R.string.today, WearState.todayCount(st)), color = W.bone, fontSize = 14.sp)
-                            Text(st.lastTitle?.let { stringResource(R.string.last, it) } ?: stringResource(R.string.none_yet), color = W.paper, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
-                            Spacer(Modifier.height(6.dp))
-                            Button({ ModeActivity.toggle(this@StatusActivity, st.mode) }, Modifier.fillMaxWidth().height(48.dp)) {
-                                Text(modeName(if (st.mode == "drive") "walk" else "drive"), fontSize = 15.sp)
-                            }
-                        }
-                    }
-                } }
+                AppScaffold { ScreenScaffold { StatusContent(s, WearState.todayCount(s)) { m -> ModeActivity.toggle(this@StatusActivity, m) } } }
             }
         }
     }
-
-    @Composable private fun modeName(m: String) = stringResource(when (m) { "drive" -> R.string.mode_drive; "low_power" -> R.string.mode_low_power; else -> R.string.mode_walk })
 }
 
 /** Invisible: sends a mode switch to the phone (from the tile's button) and closes. */

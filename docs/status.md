@@ -2,6 +2,10 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Screenshot + accessibility (ATF) tests now cover every designed state: each detection kind, radio problems, map sheets, settings dialogs, QR edge cases, the watch's alert/status screens and tile, and the car's POI list; TalkBack fixes for scores, chips, the map and the signal graph.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

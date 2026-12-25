@@ -15,5 +15,7 @@
     <string name="channel_alerts">Alerts</string>
     <string name="complication_title">GHOST</string>
     <string name="complication_desc">Ghost Kit alerts today: %1$d</string>
+    <!-- TalkBack: the mode button names what it does, not just the other mode's name. -->
+    <string name="switch_to">Switch to %1$s</string>
     <string name="tile_desc">Ghost Kit: %1$s mode, %2$s</string>
 </resources>
