@@ -1,6 +1,8 @@
 package dev.nullsect0r.ghostkit.lock
 
+import android.app.Activity
 import android.content.Context
+import android.view.WindowManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.biometric.BiometricManager
@@ -57,6 +59,16 @@ object AppLock {
         })
         val info = BiometricPrompt.PromptInfo.Builder().setTitle(title).setSubtitle(subtitle).setAllowedAuthenticators(authenticators).build()
         runCatching { p.authenticate(info) }.onFailure { prompting = false; onResult(false) }
+    }
+
+    /**
+     * With the lock on, the recent-apps thumbnail doesn't show the app's screens. Android 13+ can turn off just the
+     * thumbnail; on Android 10-12 the only way is FLAG_SECURE (which also blocks screenshots while the lock is on).
+     */
+    fun hideFromRecents(activity: Activity, hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(!hide)
+        else if (hide) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     /** Unlocks with the prompt. */

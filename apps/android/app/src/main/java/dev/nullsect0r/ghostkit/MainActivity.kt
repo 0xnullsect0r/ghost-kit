@@ -272,10 +272,7 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** With the lock on, the recent-apps thumbnail doesn't show the app's screens (Android 13+). */
-    private fun hideFromRecents(hide: Boolean) {
-        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!hide)
-    }
+    private fun hideFromRecents(hide: Boolean) = AppLock.hideFromRecents(this, hide)
 
     private suspend fun importPins(bytes: ByteArray?) {
         val r = runCatching { graph.memory.importShared(PinShare.read(bytes!!, System.currentTimeMillis()).pins) }.getOrNull()

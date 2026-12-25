@@ -16,6 +16,7 @@ One short entry per milestone (PLAN §9), newest first.
   vs the allow-list, plus the DB-encrypted and wipe checks) is written but has **not been run yet**: the emulator run
   was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
   machine or Ari's phone (`--serial`).
+- Fixes: the app lock now hides the Recents thumbnail on Android 10-12; field captures drop more personal names, names spelling out an address, and probed network names; no "getting closer" re-alert after one weak first packet; forged QR pin times are refused.
 
 ## 0.2.1: field captures (2026-12-24)
 

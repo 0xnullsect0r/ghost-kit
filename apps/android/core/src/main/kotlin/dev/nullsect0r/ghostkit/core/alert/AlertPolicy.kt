@@ -47,6 +47,8 @@ class AlertPolicy(
     private val lastAlert = HashMap<String, Long>()
     /** Smoothed RSSI at each device's last alert. */
     private val alertRssi = HashMap<String, Double>()
+    /** How many readings went into [alertRssi]; until it is [SMOOTH_N], the baseline follows the readings. */
+    private val baselineN = HashMap<String, Int>()
     /** Devices that already had their one "getting closer" alert in the current cooldown. */
     private val closerSent = HashSet<String>()
     private val rssi = HashMap<String, ArrayDeque<Pair<Long, Int>>>()
@@ -74,21 +76,30 @@ class AlertPolicy(
         val smoothed = smoothedRssi(key)
         val last = lastAlert[key]
         if (last != null && now - last in 0 until cooldownMs(c.category)) { // a clock set back ends the cooldown
+            val n = rssi[key].orEmpty().size.coerceAtMost(SMOOTH_N)
+            if ((baselineN[key] ?: SMOOTH_N) < SMOOTH_N) {
+                // The alert came on the first packet or two: one weak reading must not be the yardstick for "closer".
+                alertRssi[key] = smoothed
+                baselineN[key] = n
+                return Decision.Quiet(QuietReason.COOLDOWN)
+            }
             val rise = smoothed - (alertRssi[key] ?: return Decision.Quiet(QuietReason.COOLDOWN))
             if (!settings.alertWhenCloser || trend != Trend.CLOSER || key in closerSent || rise < closerDb) return Decision.Quiet(QuietReason.COOLDOWN)
             closerSent += key
             alertRssi[key] = smoothed
+            baselineN[key] = n
             val why = "Getting closer: the signal is ${rise.roundToInt()} dB stronger than at the last alert. " + watch + c.reason
             return Decision.Alert(why, cat.sound, cat.haptic, trend, closer = true)
         }
         lastAlert[key] = now
         alertRssi[key] = smoothed
+        baselineN[key] = rssi[key].orEmpty().size.coerceAtMost(SMOOTH_N)
         closerSent -= key
         return Decision.Alert(watch + c.reason, cat.sound, cat.haptic, trend)
     }
 
     /** The mean of the last few readings, so one strong packet doesn't count as an approach. */
-    private fun smoothedRssi(key: String): Double = rssi[key].orEmpty().takeLast(4).map { it.second }.average()
+    private fun smoothedRssi(key: String): Double = rssi[key].orEmpty().takeLast(SMOOTH_N).map { it.second }.average()
 
     /** Signal trend over the last [historyMs]: the mean of the newer half against the older half (>= 4 dB). */
     private fun recordRssi(key: String, t: Long, r: Int): Trend {
@@ -107,6 +118,8 @@ class AlertPolicy(
     }
 
     companion object {
+        private const val SMOOTH_N = 4
+
         /** Trackers re-alert every 15 min; mobile gear every 10 (BWCDEVICE only shows in some packets: hold 2+ min); fixed gear every hour. */
         fun defaultCooldown(c: Category): Long = when (c) {
             Category.TRACKER -> 15 * 60_000L

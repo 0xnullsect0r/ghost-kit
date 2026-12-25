@@ -1,5 +1,6 @@
 package dev.nullsect0r.ghostkit.core.capture
 
+import dev.nullsect0r.ghostkit.core.Radio
 import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.isLocallyAdministered
 import kotlinx.serialization.Serializable
@@ -14,7 +15,9 @@ import kotlinx.serialization.json.Json
  * - no location and no time of day, only the date;
  * - manufacturer and service data cut to their first [PAYLOAD_BYTES] bytes (enough for a type byte or a frame
  *   header, not a tracker's key or a serial number);
- * - names and Wi-Fi network names that look personal ("Ari's iPhone", "Smith Family WiFi") are left out.
+ * - names and Wi-Fi network names that look personal ("Ari's iPhone", "Smith Family WiFi") are left out, and so are
+ *   names that spell out a hardware address ("BT_A4C138D2E1F0");
+ * - the network name a phone probes for is never kept: it is a place its owner has been.
  */
 object FieldCapture {
     const val PAYLOAD_BYTES = 4
@@ -74,7 +77,7 @@ object FieldCapture {
             radio = a.radio.name.lowercase(),
             oui = a.oui?.takeIf { !isLocallyAdministered(it) },
             name = a.name?.trim()?.takeIf { it.isNotEmpty() && !looksPersonal(it) },
-            ssid = a.ssid?.trim()?.takeIf { it.isNotEmpty() && !looksPersonal(it) },
+            ssid = a.ssid?.trim()?.takeIf { it.isNotEmpty() && !looksPersonal(it) && a.probeFingerprint == null && a.radio != Radio.ESP32 },
             serviceUuids = a.serviceUuids.distinct().sorted(),
             serviceData = a.serviceData.mapValues { hexPrefix(it.value) }.toSortedMap(),
             manufacturer = a.manufacturerData.entries.associate { "%04x".format(it.key and 0xffff) to hexPrefix(it.value) }.toSortedMap(),
@@ -86,11 +89,20 @@ object FieldCapture {
 
     private fun hexPrefix(b: ByteArray): String = b.take(PAYLOAD_BYTES).joinToString("") { "%02x".format(it) }
 
-    private val possessive = Regex("""[A-Za-z]['’]s\b""")
+    private val possessive = Regex("""\p{L}['’]s\b""", RegexOption.IGNORE_CASE)
     private val personalWords = Regex("""\b(iphone|ipad|macbook|imac|galaxy|pixel|airpods|phone|laptop|apt|guest)\b""", RegexOption.IGNORE_CASE)
     private val homeWords = Regex("""(family|home|house|apartment)""", RegexOption.IGNORE_CASE)
-    private val fullName = Regex("""^[A-Z][a-z]+ [A-Z][a-z]+$""")
+    private val fullName = Regex("""^\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+$""")
+    /** A first name in brackets, "Bose QC35 (Mike)"; product words like "(Pro)" are not names. */
+    private val bracketName = Regex("""\((\p{Lu}\p{Ll}+)\)""")
+    private val productWords = setOf("pro", "max", "plus", "mini", "lite", "ultra", "air", "home", "gen", "black", "white")
+    /** "Echo Dot de María", "Bose von Jürgen": a device "of" someone. */
+    private val ofName = Regex("""\b(de|del|da|di|do|du|von|van|of)\s+\p{Lu}\p{Ll}+""")
+    /** Six hex bytes, bare or with one separator throughout: a hardware address spelt out in a name. */
+    private val macInName = Regex("""(?<![0-9a-f])[0-9a-f]{2}([:._\- ]?)[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}(?![0-9a-f])""", RegexOption.IGNORE_CASE)
 
     /** Names that are probably someone's own device or home network rather than a product's default name. */
-    fun looksPersonal(s: String): Boolean = possessive.containsMatchIn(s) || personalWords.containsMatchIn(s) || homeWords.containsMatchIn(s) || fullName.matches(s)
+    fun looksPersonal(s: String): Boolean = possessive.containsMatchIn(s) || personalWords.containsMatchIn(s) ||
+        homeWords.containsMatchIn(s) || fullName.matches(s) || ofName.containsMatchIn(s) || macInName.containsMatchIn(s) ||
+        bracketName.findAll(s).any { it.groupValues[1].lowercase() !in productWords }
 }
