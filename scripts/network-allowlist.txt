@@ -1,0 +1,71 @@
+# Every network endpoint Ghost Kit may reach (PLAN §7 Privacy, §10 Privacy test, §11 "Zero telemetry verified").
+# Checked by scripts/check-network.py (CI, on the source and on the built APKs/AABs) and scripts/net-audit.sh
+# (runtime, on an emulator or a phone). Add a line here only with a matching line in PRIVACY.md ("Network").
+#
+# kind       value                                  when / why
+#
+# fetch: hosts the app itself connects to. Each must be named in PRIVACY.md.
+fetch        blindspot.aricummings.com              map packs: signed manifest, basemap, cameras, hourly camera delta; only for regions the user downloads
+fetch        github.com                             signature-database updates (weekly, opt-out; signatures-latest release) and the github build's APK download
+fetch        api.github.com                         github build only: the self-updater's "latest release" check on launch
+fetch        release-assets.githubusercontent.com   where github.com redirects release downloads (signature DB, updater APK)
+fetch        objects.githubusercontent.com          older host for the same GitHub release-download redirect
+fetch        api.openstreetmap.org                  user-initiated OSM camera submission, item by item after a preview (OAuth/PKCE)
+fetch        www.openstreetmap.org                  the OSM OAuth sign-in page for that submission (opened by the user)
+#
+# link: opened only in the user's browser or store app by an explicit tap (an ACTION_VIEW intent); the app itself
+# never connects to them.
+link         ghostkit.aricummings.com               "About" / site links
+link         play.google.com                        play build: "update" opens the Play listing
+link         f-droid.org                            fdroid build: "update" opens the F-Droid listing
+#
+# ns: XML namespace identifiers (never requested; allowed in source and builds).
+ns           schemas.android.com                    Android XML namespaces
+ns           www.w3.org                             XML / SVG namespaces
+#
+# inert: URL strings inside libraries (XML namespaces, licence/doc links, unused defaults) that the app never
+# requests. Found by scanning the release dex/resources/native libraries; no code path in Ghost Kit reaches them.
+inert        ns.adobe.com                           XMP namespace in image metadata (AndroidX ExifInterface)
+inert        xmlpull.org                            XmlPull feature names
+inert        xml.org                                SAX feature names
+inert        java.sun.com                           JAXP property names
+inert        apache.org                             SAX/Xerces property names
+inert        www.apache.org                         Apache licence text
+inert        developer.android.com                  doc links in AndroidX error messages
+inert        goo.gle                                short doc links in AndroidX/Compose error messages
+inert        issuetracker.google.com                bug links in AndroidX error messages
+inert        github.com                             doc links in library error messages (also a fetch host above)
+inert        www.bouncycastle.org                   BouncyCastle provider info string
+inert        www.example.com                        placeholder in library docs
+inert        example.com                            placeholder in library docs
+inert        localhost                              loopback defaults in library code
+inert        maplibre.org                           MapLibre attribution/doc strings (no telemetry in MapLibre 11+)
+inert        demotiles.maplibre.org                 MapLibre's default demo style URL; Ghost Kit always sets its own offline style
+inert        api.mapbox.com                         MapLibre's legacy mapbox:// URL resolver; Ghost Kit's style has no mapbox:// URLs
+inert        www.mapbox.com                         MapLibre legacy attribution string
+inert        publicsuffix.org                       OkHttp's bundled public-suffix list comment
+inert        square.github.io                       OkHttp doc links in error messages
+inert        kotlinlang.org                         Kotlin doc links in error messages
+inert        tools.ietf.org                         RFC links in library comments
+inert        www.ietf.org                           RFC links in library comments
+#
+# citations: bundled data whose URLs are source citations, shown as links in the guides and on signatures, opened
+# only in the user's browser when tapped. Their URLs are not checked host by host.
+citations    guides.json
+citations    signatures.json
+#
+# io: the only source files allowed to use a network API (OkHttp, java.net, WebView, DownloadManager, ...).
+io           apps/android/app/src/main/java/dev/nullsect0r/ghostkit/packs/Http.kt
+io           apps/android/app/src/github/java/dev/nullsect0r/ghostkit/Updater.kt
+#
+# system: hosts the Android system itself contacts on a test emulator (not the app). net-audit.sh reports them
+# separately and never counts them against the app.
+system       connectivitycheck.gstatic.com          Android's captive-portal check
+system       www.google.com                         Android's captive-portal fallback check
+system       play.googleapis.com                    captive-portal / platform checks on stock images
+system       time.android.com                       NTP time sync
+system       *.pool.ntp.org                         NTP time sync
+system       android.clients.google.com             platform services on Google images
+system       www.gstatic.com                        captive-portal check on some images
+system       dns.google                             private-DNS probe
+system       *.googleapis.com                       platform services on Google images (never in a GMS-free image's app traffic)

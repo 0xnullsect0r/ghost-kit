@@ -9,9 +9,11 @@ import dev.nullsect0r.ghostkit.core.detect.Advert
 /**
  * Debug builds only: inject a recorded-style advert, to exercise alerts, pins and marks on an emulator (which has
  * no Bluetooth to scan). adb shell am broadcast -n dev.nullsect0r.ghostkit/.DebugInject --es kind bodycam|airtag|drone|flock|unknown|personal
+ * `--es pack <region id>` instead starts that region's map-pack download, as the Map tab would (scripts/net-audit.sh).
  */
 class DebugInject : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        intent.getStringExtra("pack")?.let { dev.nullsect0r.ghostkit.packs.PackWorker.start(ctx, it); return }
         val now = System.currentTimeMillis()
         val rssi = intent.getIntExtra("rssi", -62)
         val a = when (intent.getStringExtra("kind")) {

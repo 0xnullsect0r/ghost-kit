@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { submodules: recursive, fetch-depth: 0 }
       - name: Guards
-        run: scripts/check-clean-room.sh && scripts/check-style.sh
+        run: scripts/check-clean-room.sh && scripts/check-style.sh && python3 scripts/check-network.py
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml && python scripts/build-signatures.py --check && python scripts/build-guides.py --check
@@ -63,6 +63,7 @@ jobs:
           cp app/build/outputs/bundle/playRelease/app-play-release.aab "$d/GhostKit-$v-play.aab"
           cp wear/build/outputs/bundle/release/wear-release.aab "$d/GhostKit-$v-wear.aab"
           cp wear/build/outputs/apk/release/wear-release.apk "$d/GhostKit-$v-wear.apk"
+          "$GITHUB_WORKSPACE/scripts/check-network.py" "$d"/GhostKit-$v.apk "$d"/GhostKit-$v-fdroid.apk "$d"/GhostKit-*.aab "$d/GhostKit-$v-wear.apk"
           (cd app/build/outputs/mapping && zip -q -r "$d/GhostKit-$v-mapping.zip" playRelease/mapping.txt githubRelease/mapping.txt fdroidRelease/mapping.txt)
           (cd "$d" && sha256sum -- * > SHA256SUMS)
           ls -la "$d"

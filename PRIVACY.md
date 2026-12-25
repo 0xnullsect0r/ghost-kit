@@ -26,12 +26,21 @@ Alerts and their Real/False buttons keep working while it's locked.
 
 ## Network
 
-The only network requests Ghost Kit makes:
+The only network requests Ghost Kit makes, and the only servers it talks to:
 
-- downloading map packs (the same offline packs as Blindspot);
-- signature-database updates from this public GitHub repository (signed; can be turned off);
-- the self-updater in the GitHub build (checks this repository's releases);
-- OpenStreetMap, only when you choose to submit a camera, item by item, after a preview.
+| Server | When | What is sent |
+|---|---|---|
+| `blindspot.aricummings.com` | when you download a state's map pack (the same offline packs as Blindspot), and, while a pack is installed, its small camera update (on app start, at most every 6 hours) | the file names of the pack; a generic `GhostKit-Android/<version>` user agent |
+| `github.com`, redirected to `release-assets.githubusercontent.com` / `objects.githubusercontent.com` | weekly on Wi-Fi, signature-database updates from this public repository's `signatures-latest` release (signed with the app's key; can be turned off in Settings); and, GitHub build only, the update APK you agree to install | nothing but the request for the public file |
+| `api.github.com` | GitHub build only: on launch, the self-updater asks for this repository's latest release | nothing but the request for the public release list |
+| `api.openstreetmap.org`, `www.openstreetmap.org` | only when you choose to submit a camera to OpenStreetMap, item by item, after a preview (sign-in through OpenStreetMap's own page) | the camera you chose to submit, under your OSM account |
+
+No request carries your location (beyond a camera you submit to OSM yourself), scan data, an identifier or a cookie.
+There is no analytics, crash-reporting or advertising library in any build. Links you tap (this project's site, the
+sources cited in the guides and signatures, the Play or F-Droid listing) open in your own browser or store app, not in
+Ghost Kit. A check in CI fails the build if any other server appears in the app or its libraries
+(`scripts/check-network.py`, list in `scripts/network-allowlist.txt`), and `scripts/net-audit.sh` records what a
+running build actually contacts.
 
 ## Sharing
 

@@ -16,6 +16,8 @@ jobs:
         run: scripts/check-clean-room.sh
       - name: Style guard (colours, fonts, radii only in ui/theme; tokens match the brand)
         run: scripts/check-style.sh
+      - name: Network guard, source (every URL and network-API file is on scripts/network-allowlist.txt)
+        run: python3 scripts/check-network.py
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Signature database (schema, sources, regex safety; JSON up to date)
@@ -50,6 +52,11 @@ jobs:
       - name: No-GMS guard (github flavour)
         working-directory: .
         run: scripts/check-no-gms.sh apps/android/app/build/outputs/apk/github/release/*.apk
+      - name: Network guard, builds (URLs in dex/resources/native libs allow-listed; no analytics/crash/ads SDK)
+        working-directory: .
+        run: |
+          python3 scripts/check-network.py apps/android/app/build/outputs/apk/github/release/app-github-universal-release.apk \
+            apps/android/app/build/outputs/bundle/playRelease/app-play-release.aab apps/android/wear/build/outputs/apk/release/wear-release.apk
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
