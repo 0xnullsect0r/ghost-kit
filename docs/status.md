@@ -2,6 +2,17 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## 0.2.1: field captures (2026-12-24)
+
+- Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched
+  no signature, as JSON for a "new signature" issue. Vendor prefixes only, no addresses, no location, no time of day;
+  names that look personal are left out; payloads cut to 4 bytes. Kept in memory only (max 200). Spec in
+  `docs/spec/signatures.md`, covered in `PRIVACY.md`. Tested in core (`FieldCaptureTest`) and on the emulator.
+- Every PLAN §5-§7 item that doesn't need new hardware or an outside account is now built. Open: M13 (Ari's field
+  test), Play production access after the closed test (12 testers, 14 days), the F-Droid submission, per-item OSM
+  submission (needs an OSM OAuth app), Wi-Fi NaN Remote ID (needs Wi-Fi Aware hardware), in-car "imminent" alerts and
+  reusing Blindspot's downloaded packs (both need Blindspot changes).
+
 ## 0.2.0: features after the closed test (2026-12-24)
 
 - Play review of 0.1.3 and 0.1.5 passed with no feedback; Policy status "No issues found".
