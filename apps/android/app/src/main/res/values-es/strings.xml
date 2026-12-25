@@ -89,6 +89,10 @@
     <string name="sheet_supporting">Este tipo de señal es común, así que nunca alerta por sí sola. Solo da más peso a otras coincidencias.</string>
     <string name="sheet_why">Por qué coincidió</string>
     <string name="sheet_remote_id">Remote ID</string>
+    <string name="sheet_drone_maker">Fabricante: %1$s</string>
+    <string name="sheet_operator_pos">Piloto o punto de despegue en %1$s</string>
+    <string name="sheet_operator_id">ID del operador: %1$s</string>
+    <string name="sheet_drone_note">Dice: \"%1$s\"</string>
     <string name="sheet_uas_id">ID del dron: %1$s</string>
     <string name="sheet_drone_pos">Dron en %1$s, a %2$d m de altura</string>
     <string name="sheet_signal">Señal, últimos 5 minutos</string>
