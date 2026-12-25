@@ -2,6 +2,13 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Map packs: when Blindspot already has a state, Ghost Kit copies its `basemap.pmtiles` and `cameras.geojson.gz`
+  over the link instead of downloading them (app-link.md §5), still checking the manifest signature with its own key
+  and every file's sha256; without Blindspot (or an older one) it downloads as before. Needs Blindspot's pack provider
+  (0xnullsect0r/blindspot#3); tested with Robolectric, not yet on a phone.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched
