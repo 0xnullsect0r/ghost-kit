@@ -20,7 +20,8 @@ items:
   legal: L
 - id: phone-location-perms
   section: setup
-  text: Location "while using" only, precise off where possible; delete or reset and turn off the advertising ID.
+  text: 'Location "while using" only, precise off where possible. Android: delete (not just reset) the advertising ID. iPhone:
+    turn off "Allow Apps to Request to Track" and Significant Locations & Routes.'
   rating: 3
   cost: $0
   legal: L
@@ -61,6 +62,18 @@ items:
   rating: 3
   cost: $0
   legal: L
+- id: phone-2g-off
+  section: setup
+  text: 'Turn off 2G: Android''s "Allow 2G" switch (or Advanced Protection on Android 16), Lockdown Mode on iPhone.'
+  rating: 2
+  cost: $0
+  legal: L
+- id: phone-carrier-optout
+  section: setup
+  text: Opt out of your carrier's marketing and analytics programs (CPNI, "insights") for every line on the account.
+  rating: 2
+  cost: $0
+  legal: L
 - id: phone-bt-off
   section: habit
   text: Bluetooth off when you're not using it; leave the smartwatch home on quiet days.
@@ -75,7 +88,8 @@ items:
   legal: L
 - id: phone-leave-home
   section: trip
-  text: 'Leave the phone home. Second best: off and in a tested Faraday bag before you leave home, not at the destination.'
+  text: 'Leave the phone home. Second best: off and in a tested Faraday bag before you leave home, not at the destination.
+    "Off" alone isn''t enough: Find My and Find Hub can still locate a powered-off phone.'
   rating: 5
   cost: $0
   legal: L
