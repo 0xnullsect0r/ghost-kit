@@ -1,6 +1,6 @@
 # Ghost Kit research notes: Money & Identity layer
 
-Researched 2026-12-12. US focus, with California legal notes. Every claim has a source. Where a source is secondary, advocacy-driven, or a vendor, the note says so. Items marked "unconfirmed" still need a primary-source check before publication (see the verification log in §5).
+Researched 2026-12-12, refreshed 2026-12-25. US focus, with California legal notes. Every claim has a source. Where a source is secondary, advocacy-driven, or a vendor, the note says so. Items marked "unconfirmed" still need a primary-source check before publication (see the verification log in §5).
 
 > **Ground rule for the guide:** every technique below is legal. The guide does not cover, and must not cover, structuring, false identities, fake documents, or lying on government, bank, KYC, or credit forms. Section 3 explains where the legal lines are so readers stay on the right side of them.
 
@@ -20,10 +20,10 @@ Researched 2026-12-12. US focus, with California legal notes. Every claim has a 
 - **Mastercard** sells "aggregated and anonymized" transaction insights. According to US PIRG, Mastercard advertises access to more than 125 billion purchase transactions across its data products, sold through its Data & Services division and third-party data marketplaces. Mastercard says it does not sell personal cardholder data for marketing, location tracking, or targeted ads. The FTC sent Mastercard and seven other firms 6(b) orders about "surveillance pricing." Sources: https://pirg.org/updates/ftc-orders-mastercard-to-answer-questions-about-its-data-collection-monetization-practices/ ; https://www.cbsnews.com/news/mastercard-credit-card-customer-data-sold
 - **Visa**, per Marketing Brew as cited by CBS, sold cardholder data for a time and shut down that private data-selling operation in 2021. https://www.cbsnews.com/news/mastercard-credit-card-customer-data-sold
 - **Your own bank monetizes your spending.** Chase Media Solutions launched in April 2024. It lets brands target Chase customers based on their transaction history, through cash-back offers inside Chase's own app and site. Chase says it does not share PII with advertisers. Critics point out that no opt-out was announced. https://www.bloomberg.com/news/articles/2024-04-03/jpmorgan-is-creating-an-advertising-agency-based-on-credit-card-data ; https://www.chase.com/mediasolutions/home.html
-- **Gramm-Leach-Bliley (GLBA) gives only a narrow opt-out.** You can opt out of your bank sharing nonpublic personal information with *nonaffiliated* third parties. The opt-out does not cover affiliates, service providers, joint-marketing partners (16 CFR 313.13), or transaction processing (313.14–15). https://www.ftc.gov/business-guidance/resources/how-comply-privacy-consumer-financial-information-rule-gramm-leach-bliley-act ; https://www.govinfo.gov/content/pkg/CFR-2023-title16-vol1/pdf/CFR-2023-title16-vol1-part313.pdf
+- **Gramm-Leach-Bliley (GLBA) gives only a narrow opt-out.** You can opt out of your bank sharing nonpublic personal information with *nonaffiliated* third parties. The opt-out does not cover affiliates, service providers, joint-marketing partners (16 CFR 313.13), or transaction processing (313.14–15). https://web.archive.org/web/20261207140415/https://www.ftc.gov/business-guidance/resources/how-comply-privacy-consumer-financial-information-rule-gramm-leach-bliley-act (archived) ; https://www.govinfo.gov/content/pkg/CFR-2023-title16-vol1/pdf/CFR-2023-title16-vol1-part313.pdf
 
 ### 1.2 Government financial surveillance (Bank Secrecy Act)
-- **CTRs (Currency Transaction Reports):** banks file one automatically for cash transactions over $10,000 in a business day. Multiple cash transactions are aggregated (31 CFR 1010.311, 1010.313). FinCEN logged about **20.5 million CTRs in FY2024**. https://www.law.cornell.edu/cfr/text/31/1010.311 ; https://www.fincen.gov/sites/default/files/shared/FinCEN-Infographic-Public-2025-508.pdf
+- **CTRs (Currency Transaction Reports):** banks file one automatically for cash transactions over $10,000 in a business day. Multiple cash transactions are aggregated (31 CFR 1010.311, 1010.313). FinCEN logged about **20.5 million CTRs in FY2024**. https://www.law.cornell.edu/cfr/text/31/1010.311 ; https://web.archive.org/web/20250804184245/https://www.fincen.gov/sites/default/files/shared/FinCEN-Infographic-Public-2025-508.pdf (archived)
 - **SARs (Suspicious Activity Reports):** banks file these for suspicious transactions, generally at $5,000 and up for banks (31 CFR 1020.320). Filing is confidential and the customer is never told. There were about **4.7 million SARs in FY2024**, roughly 12,870 a day. https://www.law.cornell.edu/cfr/text/31/1020.320 ; https://www.cato.org/blog/reporting-fincens-suspicious-activity-again
 - **314(a):** law enforcement agencies (federal, state, local, and some foreign) send names through FinCEN. Every two weeks, FinCEN pushes the lists to thousands of financial institutions, which must search their records for matching accounts and transactions and may not tell the customer. 31 CFR 1010.520. https://www.fincen.gov/system/files/shared/314afactsheet.pdf
 - **Implication:** cash deposits over $10k are reported whatever you do. Trying to avoid the report is itself the crime (see 3.5).
@@ -45,11 +45,11 @@ Researched 2026-12-12. US focus, with California legal notes. Every claim has a 
 
 ### 1.6 Retail loyalty programs and receipts
 - **Kroger/84.51°:** American Economic Liberties Project says Kroger's data business brings in hundreds of millions of dollars a year (advocacy figure). In May 2025 Consumer Reports found that Kroger profiles include an "income predictor" and that data is shared with more than 50 companies. Kroger disputes the pricing claims. https://therecord.media/kroger-using-loyalty-program-to-sell-customer-data ; https://www.consumerreports.org/media-room/press-releases/2025/05/consumer-reports-investigation-uncovers-krogers-widespread-data-collection-of-loyalty-program-members-to-create-secret-shopper-profiles
-- **Email receipts:** Google's account "Purchases" page has compiled purchase history parsed from Gmail receipts. Items could historically only be removed by deleting the email. Reports date from 2019. Unconfirmed: current (2026) behavior. https://www.digitaltrends.com/web/gmail-purchases-delete-data/ ; https://www.buzzfeednews.com/article/katienotopoulos/gmail-google-tracks-online-shopping
+- **Email receipts:** Google's account "Purchases" page has compiled purchase history parsed from Gmail receipts. Items could historically only be removed by deleting the email. Reports date from 2019. Unconfirmed: current (2026) behavior. https://www.digitaltrends.com/web/gmail-purchases-delete-data/ ; https://web.archive.org/web/20240422033006/https://www.buzzfeednews.com/article/katienotopoulos/gmail-google-tracks-online-shopping (archived)
 - Many point-of-sale systems link a card number to your email for e-receipts, so a cash or card purchase can become an identified one.
 
 ### 1.7 P2P payment feeds
-- **Venmo:** the FTC's 2018 settlement found that transactions were public by default and that the privacy settings misled users. Changing the default audience did not protect past transactions. The global public feed is gone, but friends lists and social feeds still leak a social graph unless you lock them down. https://www.ftc.gov/system/files/documents/cases/1623102_c-4651_paypal_venmo_complaint_final.pdf ; https://cdt.org/insights/the-ftc-venmo-privacy-settlement-is-all-about-design/
+- **Venmo:** the FTC's 2018 settlement found that transactions were public by default and that the privacy settings misled users. Changing the default audience did not protect past transactions. The global public feed is gone, but friends lists and social feeds still leak a social graph unless you lock them down. https://web.archive.org/web/20260912180422/https://www.ftc.gov/system/files/documents/cases/1623102_c-4651_paypal_venmo_complaint_final.pdf (archived) ; https://cdt.org/insights/the-ftc-venmo-privacy-settlement-is-all-about-design/
 - **Cash App:** $Cashtags are searchable, and sources disagree on feed defaults. Check Privacy & Security settings yourself. https://proton.me/blog/venmo-vs-cash-app-privacy
 
 ### 1.8 Crypto
@@ -116,7 +116,7 @@ Effectiveness scale: 1 = token, 3 = meaningful partial, 5 = closes the gap for t
 ### 2.6 Credit and specialty-report freezes — **4/5** against new-account fraud and pull-based lookups, **free**, legal
 - Freezes are free by federal law at the three big bureaus (FCRA 605A(i), 15 USC 1681c-1).
 - **Also freeze these** (each one is separate and free):
-  - **Equifax, Experian, TransUnion** — https://www.consumer.ftc.gov/articles/what-know-about-credit-freezes-and-fraud-alerts
+  - **Equifax, Experian, TransUnion** — https://consumer.ftc.gov/articles/what-know-about-credit-freezes-and-fraud-alerts
   - **Innovis** — https://www.innovis.com/personal/securityFreeze
   - **ChexSystems** (bank accounts) — https://www.experian.com/blogs/ask-experian/how-to-freeze-chexsystems-report
   - **NCTUE** (utility and telecom), 1-866-349-5355 — https://experian.com/blogs/ask-experian/how-to-freeze-and-unfreeze-nctue-report
@@ -127,13 +127,14 @@ Effectiveness scale: 1 = token, 3 = meaningful partial, 5 = closes the gap for t
   - Thaw temporarily before applying for credit, a bank account, or utilities.
 
 ### 2.7 Prescreen opt-out — **2/5**, free, legal
-- Use optoutprescreen.com or 1-888-5-OPT-OUT. You can opt out for five years online, or permanently by mailing a signed form. It stops bureau-sourced prescreened credit and insurance offers, which reduces mail and identity-theft risk. It does not stop other marketing. https://consumer.ftc.gov/articles/prescreened-credit-insurance-offers
+- Use optoutprescreen.com or 1-888-5-OPT-OUT. You can opt out for five years online, or permanently by mailing a signed form. It stops bureau-sourced prescreened credit and insurance offers, which reduces mail and identity-theft risk. It does not stop other marketing. https://web.archive.org/web/20250823063255/https://consumer.ftc.gov/articles/prescreened-credit-insurance-offers (archived)
 
 ### 2.8 California DROP (Delete Act, SB 362) — **4/5 for California residents**, free, legal
 - **Status as of December 2026:**
   - The consumer platform has been live since January 1, 2026.
   - **Since August 1, 2026, registered brokers must access DROP at least once every 45 days and process requests within 45 days of receipt, then re-delete matching data at least every 45 days** (Civ. Code 1798.99.86(c)–(d)). Deletion is ongoing, not a one-time event.
   - Brokers have up to 90 days to report status. https://privacy.ca.gov/drop/how-drop-works ; https://privacy.ca.gov/drop-for-data-brokers/
+  - **From January 1, 2027, the cycle is 30 days, not 45.** AB 883 (signed September 27, 2026, ch. 507) makes brokers check DROP and process requests every 30 days. From July 1, 2027, election and court officials must also tell elected officials and judges they can use DROP. https://www.hunton.com/privacy-and-cybersecurity-law-blog/california-amends-data-broker-law
 - **How to submit:**
   - Verify California residency through the CA Identity Gateway.
   - Provide name, DOB, and ZIP. Emails, phones, mobile ad IDs, connected-TV IDs, and VINs are optional and can be added.
@@ -183,6 +184,7 @@ Effectiveness scale: 1 = token, 3 = meaningful partial, 5 = closes the gap for t
   - Your bank's marketing affiliates.
   - Your card issuer's "offers" program.
   - Retail media networks.
+- **From January 1, 2027 (SB 923, ch. 482):** the deletion right covers data a business holds "from or about" you, including data it bought from third parties, not only what you gave it. Online-only businesses must offer a web form or portal for requests. https://natlawreview.com/article/california-closes-third-party-data-gap-ccpa-right-delete-what-sb-923-requires-whom
 - Note that GLBA-covered data at banks is largely exempt from CCPA. Use the bank's GLBA opt-out form *and* any CCPA form for non-GLBA data.
 
 ### 2.12 Mail and receiving address — **3/5**, $10–$30/mo, legal
@@ -251,7 +253,7 @@ Effectiveness scale: 1 = token, 3 = meaningful partial, 5 = closes the gap for t
 
 ### 3.2 Delete Act (SB 362, Civ. Code 1798.99.80 et seq.)
 - Data brokers must register annually; the 2026 registration fee was $6,000.
-- DROP processing began August 1, 2026, and brokers must check for new requests every 45 days.
+- DROP processing began August 1, 2026, and brokers must check for new requests every 45 days, or every 30 days from January 1, 2027 (AB 883).
 - Beginning January 1, 2028, and every three years after, brokers must undergo an independent third-party audit, provide it to CalPrivacy within five business days on request, and keep it for six years (Civ. Code 1798.99.86(e)). https://california.public.law/codes/civil_code_section_1798.99.86
 - https://privacy.ca.gov/drop-for-data-brokers/ ; https://www.gov.ca.gov/2026/08/13/icymi-california-takes-historic-action-against-data-brokers/
 
@@ -326,7 +328,15 @@ Effectiveness scale: 1 = token, 3 = meaningful partial, 5 = closes the gap for t
 
 ---
 
-## 5. Verification log (2026-12-12)
+## 5. Verification log
+
+**Refresh, 2026-12-25**
+- AB 883 (ch. 507, 2026): the DROP cycle drops from 45 to 30 days on 2027-01-01 (Hunton; insideprivacy.com). The privacy.ca.gov how-it-works page still says 45 days, which is correct until then.
+- SB 923 (ch. 482, signed 2026-09-27): CCPA deletion covers data "from or about" the consumer from 2027-01-01 (NatLawReview; insideprivacy.com).
+- CTA final rule (domestic companies exempt) re-checked on fincen.gov/boi. Privacy.com plans ($0/$5/$10/$25) and Mullvad (€5, cash and Monero, 10% crypto discount) re-checked.
+- Dead links replaced with archive.org snapshots: FinCEN FY2024 infographic, FTC GLBA guide, FTC Venmo complaint, FTC prescreen article. The FTC freeze article moved to consumer.ftc.gov.
+
+**2026-12-12 pass**
 
 Web search was unavailable in this pass, so checks used direct fetches of primary sources only.
 
