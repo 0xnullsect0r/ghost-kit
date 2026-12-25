@@ -1223,7 +1223,6 @@
       "radio": "wifi",
       "match": {
         "oui": [
-          "00:0A:B1",
           "00:BF:15",
           "0C:BF:15"
         ]
@@ -1231,9 +1230,171 @@
       "confidence": 0.4,
       "source": "https://standards-oui.ieee.org/oui/oui.txt",
       "added": "2026-12-17",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-25",
       "status": "active",
-      "notes": "IEEE MA-L blocks registered to Genetec (AutoVu ALPR, also building security).",
+      "notes": "IEEE MA-L blocks registered to Genetec Inc., Montreal (AutoVu ALPR, also building security). 00:0A:B1 was dropped on 2026-12-25: it belongs to GENETEC Corporation of Tokyo, an unrelated company.",
+      "alone": true
+    },
+    {
+      "id": "flock-oui-esp32",
+      "category": "alpr",
+      "vendor": "Flock Safety",
+      "device": "ALPR camera (Wi-Fi probe requests)",
+      "radio": "esp32",
+      "match": {
+        "oui": [
+          "B4:1E:52"
+        ]
+      },
+      "confidence": 0.75,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Flock's own IEEE MA-L block, seen by the ESP32 sensor as the sender of probe requests (a phone only sees access points, so flock-oui-wifi rarely fires). Only on a public (burned-in) address.",
+      "alone": true
+    },
+    {
+      "id": "flock-probe-module-oui",
+      "category": "alpr",
+      "vendor": "Flock Safety",
+      "device": "ALPR camera Wi-Fi module (probe requests)",
+      "radio": "esp32",
+      "match": {
+        "oui": [
+          "00:F4:8D",
+          "08:3A:88",
+          "14:5A:FC",
+          "14:B5:CD",
+          "24:B2:B9",
+          "3C:71:BF",
+          "3C:91:80",
+          "58:00:E3",
+          "58:8E:81",
+          "5C:93:A2",
+          "64:6E:69",
+          "70:08:94",
+          "70:C9:4E",
+          "74:4C:A1",
+          "80:30:49",
+          "90:35:EA",
+          "94:08:53",
+          "9C:2F:9D",
+          "B8:1E:A4",
+          "C0:35:32",
+          "D0:39:57",
+          "D8:F3:BC",
+          "E0:0A:F6",
+          "E0:4F:43",
+          "E4:AA:EA",
+          "E8:D0:FC",
+          "EC:1B:BD",
+          "F4:6A:DD"
+        ]
+      },
+      "confidence": 0.3,
+      "alone": false,
+      "source": "https://github.com/nitekry/nite-oui-collection",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Prefixes that @NitekryDPaul and DeFlockJoplin saw on Flock cameras' Wi-Fi traffic (groups/flockers/ my_tested_flock.md, as mirrored in flock-you's datasets/NitekryDPaul_wifi_ouis.md, MIT). They are IEEE blocks of module makers (Liteon, USI, Silicon Labs, Espressif) that are in laptops and TVs too, so they only add weight to the probe fingerprint or Flock's own prefix. Left out: b8:35:32 (unregistered), 82:6b:f2 (locally administered), 48:27:ea and a4:cf:12 (flagged low confidence upstream)."
+    },
+    {
+      "id": "flock-qca-default-mac",
+      "category": "alpr",
+      "vendor": "Flock Safety",
+      "device": "ALPR camera Wi-Fi radio (factory-default address)",
+      "radio": "esp32",
+      "match": {
+        "oui": [
+          "00:03:7F"
+        ]
+      },
+      "confidence": 0.2,
+      "alone": false,
+      "source": "https://github.com/colonelpanichacks/flock-you/blob/main/datasets/firmware_derived_signatures.md",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Atheros Communications block. flock-you reports the camera's Qualcomm QCA9377 radio keeps its default addresses under this prefix. Any unprogrammed Atheros radio uses it too, so it is weight for the probe fingerprint only."
+    },
+    {
+      "id": "elsag-alpr",
+      "category": "alpr",
+      "vendor": "Leonardo (ELSAG)",
+      "device": "ELSAG ALPR system",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "70:B3:D5:1C:5",
+          "70:B3:D5:52:1",
+          "70:B3:D5:F5:E"
+        ]
+      },
+      "confidence": 0.5,
+      "source": "https://standards-oui.ieee.org/oui36/oui36.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-S (36-bit) blocks registered to ELSAG and Selex ES Inc., both in Greensboro, NC, the US home of Leonardo's ELSAG plate readers (fixed and in-car). Most units are wired to a laptop or modem, so hits are rare.",
+      "alone": true
+    },
+    {
+      "id": "perceptics",
+      "category": "alpr",
+      "vendor": "Perceptics",
+      "device": "Licence-plate reader",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "70:B3:D5:88:A"
+        ]
+      },
+      "confidence": 0.45,
+      "source": "https://standards-oui.ieee.org/oui36/oui36.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-S block registered to Perceptics, LLC (Farragut, TN), maker of border and toll plate readers.",
+      "alone": true
+    },
+    {
+      "id": "neology",
+      "category": "alpr",
+      "vendor": "Neology",
+      "device": "Tolling / plate-reader equipment",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:17:3D"
+        ]
+      },
+      "confidence": 0.35,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L block registered to Neology (Poway, CA). Neology also makes RFID toll readers, so low confidence.",
+      "alone": true
+    },
+    {
+      "id": "ubicquia",
+      "category": "alpr",
+      "vendor": "Ubicquia",
+      "device": "Streetlight hub (may carry ALPR cameras)",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "94:7B:BE"
+        ]
+      },
+      "confidence": 0.35,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L block registered to Ubicquia LLC. Its UbiHub streetlight node offers public Wi-Fi and powers plate readers (Flock, Genetec), e.g. San Diego's smart streetlights (https://www.businesswire.com/news/home/20220726005865/en/). Many nodes only control the light, so low confidence; the auto-learn mutes fixed ones.",
       "alone": true
     },
     {
@@ -1399,7 +1560,8 @@
           "EC:A9:71",
           "EC:C8:9C",
           "F8:4D:FC",
-          "FC:9F:FD"
+          "FC:9F:FD",
+          "B4:71:7E"
         ]
       },
       "confidence": 0.6,
@@ -1450,7 +1612,8 @@
           "F4:B1:C2",
           "F8:CE:07",
           "FC:5F:49",
-          "FC:B6:9D"
+          "FC:B6:9D",
+          "40:12:33"
         ]
       },
       "confidence": 0.6,
@@ -1514,7 +1677,8 @@
           "7C:78:B2",
           "80:48:2C",
           "D0:3F:27",
-          "F0:C8:8B"
+          "F0:C8:8B",
+          "A4:DA:22:2"
         ]
       },
       "confidence": 0.55,
@@ -1645,7 +1809,9 @@
           "E4:AE:E4",
           "F8:17:2D",
           "FC:3C:D7",
-          "FC:67:1F"
+          "FC:67:1F",
+          "2C:1D:BB",
+          "A8:AB:18"
         ]
       },
       "confidence": 0.2,
@@ -1671,6 +1837,518 @@
       "last_verified": "2026-12-17",
       "status": "active",
       "notes": "Setup hotspots named after common cheap-camera apps and models (V380, LookCam, Yoosee, CamHi), as printed in their own manuals and app-store listings. A hint for the room sweep, never proof.",
+      "alone": true
+    },
+    {
+      "id": "blink",
+      "category": "camera",
+      "vendor": "Blink (Amazon)",
+      "device": "Home camera / Sync Module",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "3C:A0:70",
+          "70:AD:43",
+          "74:13:48",
+          "74:AB:93",
+          "C8:19:D8",
+          "F0:74:C1"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Blink by Amazon.",
+      "alone": true
+    },
+    {
+      "id": "ezviz",
+      "category": "camera",
+      "vendor": "EZVIZ",
+      "device": "Home camera / doorbell",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "08:53:B1",
+          "0C:A6:4C",
+          "20:BB:BC",
+          "34:C6:DD",
+          "38:F2:5D",
+          "54:D6:0D",
+          "58:8F:CF",
+          "64:24:4D",
+          "64:F2:FB",
+          "78:A6:A0",
+          "78:C1:AE",
+          "94:EC:13",
+          "AC:1C:26",
+          "EC:97:E0",
+          "F4:70:18",
+          "FC:24:22"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Hangzhou Ezviz Software (Hikvision's consumer brand).",
+      "alone": true
+    },
+    {
+      "id": "amcrest",
+      "category": "camera",
+      "vendor": "Amcrest",
+      "device": "Home camera / recorder",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:65:1E",
+          "9C:8E:CD",
+          "A0:60:32",
+          "34:46:63:2"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L and MA-M blocks registered to Amcrest Technologies (Houston, TX).",
+      "alone": true
+    },
+    {
+      "id": "lorex-swann",
+      "category": "camera",
+      "vendor": "Lorex / Swann",
+      "device": "Home camera / recorder",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:1F:54",
+          "BC:51:FE",
+          "0C:0E:C1:4"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE blocks registered to Lorex Technology and Swann Communications. Newer Lorex units use Dahua prefixes (see dahua).",
+      "alone": true
+    },
+    {
+      "id": "uniview",
+      "category": "camera",
+      "vendor": "Uniview",
+      "device": "IP camera / recorder",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "14:BA:88",
+          "48:EA:63",
+          "6C:F1:7E",
+          "88:26:3F",
+          "C4:79:05"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Zhejiang Uniview Technologies.",
+      "alone": true
+    },
+    {
+      "id": "hanwha-vision",
+      "category": "camera",
+      "vendor": "Hanwha Vision (formerly Samsung Techwin)",
+      "device": "IP camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:09:18",
+          "44:B4:23",
+          "E4:30:22"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Samsung Techwin and Hanwha Vision Vietnam.",
+      "alone": true
+    },
+    {
+      "id": "vivotek-mobotix",
+      "category": "camera",
+      "vendor": "Vivotek / Mobotix",
+      "device": "IP camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:02:D1",
+          "00:03:C5"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Vivotek, Inc. and Mobotix AG.",
+      "alone": true
+    },
+    {
+      "id": "verkada",
+      "category": "camera",
+      "vendor": "Verkada",
+      "device": "Business camera, sensor or door reader",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "E0:A7:00"
+        ]
+      },
+      "confidence": 0.5,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L block registered to Verkada Inc. Some Verkada cameras read plates; it also makes door readers and air- quality sensors, so the category stays camera.",
+      "alone": true
+    },
+    {
+      "id": "avigilon-alta",
+      "category": "camera",
+      "vendor": "Avigilon Alta (Motorola Solutions)",
+      "device": "Cloud camera or door reader",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "70:1A:D5"
+        ]
+      },
+      "confidence": 0.45,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L block registered to Avigilon Alta (cloud cameras and Openpath door readers).",
+      "alone": true
+    },
+    {
+      "id": "canary",
+      "category": "camera",
+      "vendor": "Canary",
+      "device": "Home camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "D8:42:E2",
+          "7C:70:BC:5"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L and MA-M blocks registered to Canary Connect, Inc.",
+      "alone": true
+    },
+    {
+      "id": "simplisafe",
+      "category": "camera",
+      "vendor": "SimpliSafe",
+      "device": "Home camera or alarm base station",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "F8:51:28"
+        ]
+      },
+      "confidence": 0.35,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L block registered to SimpliSafe. Base stations and keypads share it, so low confidence.",
+      "alone": true
+    },
+    {
+      "id": "budget-home-camera",
+      "category": "camera",
+      "vendor": "Zmodo / Night Owl / Netvue",
+      "device": "Home camera / doorbell",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "04:5C:06",
+          "54:2B:57",
+          "64:D4:F0"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Zmodo Technology, Night Owl SP and NETVUE, Inc., all camera makers.",
+      "alone": true
+    },
+    {
+      "id": "yi-hualai",
+      "category": "camera",
+      "vendor": "YI / Hualai (Wyze OEM)",
+      "device": "Home camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "58:70:C6",
+          "18:50:73",
+          "E4:AA:EC"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Shanghai Xiaoyi Technology (YI, Kami) and Tianjin Hualai Technology (which builds Wyze and Xiaomi-ecosystem cameras).",
+      "alone": true
+    },
+    {
+      "id": "imilab",
+      "category": "camera",
+      "vendor": "Imilab (Xiaomi ecosystem)",
+      "device": "Home camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "60:7E:A4",
+          "78:DF:72",
+          "94:F8:27",
+          "B4:10:1C",
+          "B8:88:80"
+        ]
+      },
+      "confidence": 0.4,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Shanghai Imilab Technology. Imilab also sells watches, so lower confidence.",
+      "alone": true
+    },
+    {
+      "id": "cheap-camera-oem",
+      "category": "camera",
+      "vendor": "Gwell / Jooan / Ansjer",
+      "device": "Cheap Wi-Fi camera",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "4C:B0:08",
+          "0C:AA:EE",
+          "74:19:F8:D",
+          "0C:CC:47:0",
+          "18:74:E2:B",
+          "34:C8:D6:A",
+          "4C:6E:44:E",
+          "4C:81:BE:9",
+          "5C:5C:75:D",
+          "74:33:36:A",
+          "9C:E5:49:3",
+          "A0:24:90:A",
+          "CC:E7:DE:0"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L and MA-M blocks registered to Shenzhen Gwelltimes (Yoosee cameras), Ansjer Electronics and Shenzhen Jooan Technology, white-label camera makers common in cheap and hidden cameras.",
+      "alone": true
+    },
+    {
+      "id": "arlo-ble",
+      "category": "camera",
+      "vendor": "Arlo",
+      "device": "Home camera / doorbell (Bluetooth)",
+      "radio": "ble",
+      "match": {
+        "company_id": 3097
+      },
+      "confidence": 0.45,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/company_identifiers/company_identifiers.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Company identifier 0x0C19, Arlo Technologies. Arlo also sells alarm sensors.",
+      "alone": true
+    },
+    {
+      "id": "hikvision-ble",
+      "category": "camera",
+      "vendor": "Hikvision",
+      "device": "Camera or door reader (Bluetooth)",
+      "radio": "ble",
+      "match": {
+        "company_id": 3621
+      },
+      "confidence": 0.4,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/company_identifiers/company_identifiers.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Company identifier 0x0E25, Hangzhou Hikvision Digital Technology. Also on access-control readers.",
+      "alone": true
+    },
+    {
+      "id": "yi-ble",
+      "category": "camera",
+      "vendor": "YI (Shanghai Xiaoyi)",
+      "device": "Home or dash camera (Bluetooth)",
+      "radio": "ble",
+      "match": {
+        "company_id": 1441
+      },
+      "confidence": 0.4,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/company_identifiers/company_identifiers.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Company identifier 0x05A1, Shanghai Xiaoyi Technology (YI home, dash and action cameras).",
+      "alone": true
+    },
+    {
+      "id": "verkada-ble",
+      "category": "camera",
+      "vendor": "Verkada",
+      "device": "Camera, sensor or door reader (Bluetooth)",
+      "radio": "ble",
+      "match": {
+        "service_uuid": [
+          "fd3a",
+          "fd3b",
+          "fc2c"
+        ]
+      },
+      "confidence": 0.4,
+      "source": "https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/uuids/member_uuids.yaml",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Bluetooth SIG member UUIDs 0xFD3A, 0xFD3B and 0xFC2C, assigned to Verkada Inc. Door readers and sensors use them too.",
+      "alone": true
+    },
+    {
+      "id": "v380-hotspot",
+      "category": "camera",
+      "vendor": "V380 (Macro-Video)",
+      "device": "Cheap Wi-Fi camera hotspot",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^MV[0-9]{6,10}$"
+      },
+      "confidence": 0.5,
+      "source": "https://m.media-amazon.com/images/I/B1sS9sOwZuL.pdf",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "V380 cameras broadcast their device ID as the hotspot name, MV plus digits (MVXXXXXXXX in this manual, MV564547 in https://cdn.shopify.com/s/files/1/0953/7320/files/V380P_WIRELESS_WIFI_HOME_CAMERA_INSTRUCTION_MANUAL.pdf). Common in bulb and hidden cameras, which often stay in hotspot mode to record offline.",
+      "alone": true
+    },
+    {
+      "id": "yoosee-hotspot",
+      "category": "camera",
+      "vendor": "Yoosee (Gwell)",
+      "device": "Cheap Wi-Fi camera hotspot",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^GW_(AP|IPC)_?[0-9A-Za-z]{2,16}$"
+      },
+      "confidence": 0.5,
+      "source": "https://www.unifore.net/company-highlights/yoosee-updates-camera-s-wifi-to-enhance-stability-of-internet-connection.html",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Yoosee cameras keep broadcasting GW_AP_<id> (example GW_AP_2661480; some models GW_IPC...) until joined to a router (also https://help.zetronix.com/hc/en-us/articles/9254306223885-How-to-Setup-Device-on-Yoosee-App).",
+      "alone": true
+    },
+    {
+      "id": "tapo-cam-setup",
+      "category": "camera",
+      "vendor": "TP-Link Tapo",
+      "device": "Camera in setup mode",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^Tapo_Cam_[0-9A-Fa-f]{4}$"
+      },
+      "confidence": 0.6,
+      "source": "https://www.tp-link.com/us/support/faq/2710/",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Setup network Tapo_Cam_XXXX (last four digits of the camera's MAC), per TP-Link's setup FAQ. TP-Link's own IEEE prefixes are not used: they are mostly routers.",
+      "alone": true
+    },
+    {
+      "id": "ezviz-setup",
+      "category": "camera",
+      "vendor": "EZVIZ",
+      "device": "Camera in setup mode",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^EZVIZ_[0-9A-Za-z]{6,12}$"
+      },
+      "confidence": 0.6,
+      "source": "https://support.ezviz.com/faq/article/What-should-I-do-if-the-app-says-Unable-to-join-network-during-the-configuration-process",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Setup hotspot EZVIZ_ plus the camera's serial number, per EZVIZ support.",
+      "alone": true
+    },
+    {
+      "id": "ring-setup",
+      "category": "camera",
+      "vendor": "Ring",
+      "device": "Doorbell or camera in setup mode",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^Ring(-| Setup ?)[0-9A-Za-z]{2,6}$"
+      },
+      "confidence": 0.5,
+      "source": "https://ring.com/support/articles/0m8ts/ring-doorbell-setup-guide",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Temporary setup network Ring- or Ring Setup followed by letters and numbers, per Ring support. Chimes and alarm parts may use it too.",
+      "alone": true
+    },
+    {
+      "id": "blink-setup",
+      "category": "camera",
+      "vendor": "Blink (Amazon)",
+      "device": "Sync Module in setup mode",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^BLINK-[0-9A-Za-z]{4}$"
+      },
+      "confidence": 0.5,
+      "source": "https://support.blinkforhome.com/en_US/setting-up-your-sync-module-2",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Temporary network BLINK-xxxx (last four digits of the Sync Module's serial), per Blink support. The hub of a Blink camera system, not a camera itself.",
       "alone": true
     }
   ]

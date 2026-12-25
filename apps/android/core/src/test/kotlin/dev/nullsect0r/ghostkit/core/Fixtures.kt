@@ -56,6 +56,13 @@ object Fixtures {
     val flockBattery = ble(mfg = mapOf(0x09C8 to "TN72023022000771".toByteArray()))
     val flockProbe = Advert(Radio.ESP32, "70:C9:4E:01:02:03", true, -60, 0,
         probeFingerprint = "2,12,127,221:506f9a16030103,45,191,221:0050f208000000")
+    // The same probe fingerprint from Flock's own burned-in prefix, and a module-maker prefix with no fingerprint.
+    val flockProbeOwnOui = Advert(Radio.ESP32, "B4:1E:52:0A:0B:0C", true, -60, 0,
+        probeFingerprint = "2,12,127,221:506f9a16030103,45,191,221:0050f208000000")
+    val liteonProbeOnly = Advert(Radio.ESP32, "70:C9:4E:01:02:03", true, -60, 0, probeFingerprint = "1,50,3,45")
+    val elsag = wifi("70:B3:D5:1C:51:23") // MA-S 70:B3:D5:1C:5 (ELSAG); 70:B3:D5:1C:4x is someone else
+    val notElsag = wifi("70:B3:D5:1C:41:23")
+    val genetecTokyo = wifi("00:0A:B1:00:00:01") // GENETEC Corporation (Tokyo), not Genetec Inc.
 
     // Remote ID over Bluetooth: app code 0x0D, counter, then a Location message (type 1, protocol 2).
     // Lat 45.5 (455000000 LE C0 BF 1E 1B), lon -122.6 (-1226000000 LE 80 B9 EC B6),
@@ -72,4 +79,15 @@ object Fixtures {
     val cheapCam = wifi("12:34:56:78:9A:BC", ssid = "V380_A1B2C3")
     val tuyaPlug = wifi("D8:1F:12:00:00:01", ssid = "SmartLife-1234")
     val homeRouter = wifi("F0:9F:C2:00:00:01", ssid = "NETGEAR42")
+    // Setup hotspots, as named in each vendor's public setup guide (random BSSIDs: SSID only).
+    val v380Hotspot = wifi("12:00:00:00:00:01", ssid = "MV564547")
+    val yooseeHotspot = wifi("12:00:00:00:00:02", ssid = "GW_AP_2661480")
+    val tapoSetup = wifi("60:83:E7:00:00:01", ssid = "Tapo_Cam_1A2B")
+    val ezvizSetup = wifi("12:00:00:00:00:03", ssid = "EZVIZ_D12345678")
+    val ringSetup = wifi("12:00:00:00:00:04", ssid = "Ring-3F2A1C")
+    val blinkSetup = wifi("12:00:00:00:00:05", ssid = "BLINK-1234")
+    val ezvizCam = wifi("34:C6:DD:01:02:03", ssid = "HomeNet")
+    val jooanCam = wifi("18:74:E2:B1:02:03") // MA-M 18:74:E2:B
+    val arloBle = ble(mfg = mapOf(0x0C19 to hex("01 02 03")))
+    val verkadaBle = ble(uuids = listOf("0000fd3a-0000-1000-8000-00805f9b34fb"))
 }

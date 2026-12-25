@@ -111,7 +111,18 @@ class ClassifierTest {
         assertEquals("flock-battery-serial", battery.signatureIds.single())
         assertEquals(Status.REPORTED_DEAD, battery.hits.single().signature.status)
         assertEquals(0.75 * 0.8, battery.confidence, 1e-9) // dead signatures count for less
-        assertEquals(setOf("flock-probe-fingerprint"), ids(Fixtures.flockProbe))
+        // The fixture's Liteon prefix adds support weight to the fingerprint but never alerts on its own.
+        assertEquals(setOf("flock-probe-fingerprint", "flock-probe-module-oui"), ids(Fixtures.flockProbe))
+        val probe = c.classify(Fixtures.flockProbe)!!
+        assertEquals("flock-probe-fingerprint", probe.hits.first { it.signature.alone }.signature.id)
+        assertTrue(probe.confidence > 0.75)
+        assertEquals(setOf("flock-probe-fingerprint", "flock-oui-esp32"), ids(Fixtures.flockProbeOwnOui))
+        val moduleOnly = c.classify(Fixtures.liteonProbeOnly)!!
+        assertFalse(moduleOnly.alertable)
+        assertEquals(Category.ALPR, moduleOnly.category)
+        assertEquals(setOf("elsag-alpr"), ids(Fixtures.elsag))
+        assertNull(c.classify(Fixtures.notElsag))
+        assertNull(c.classify(Fixtures.genetecTokyo))
     }
 
     @Test fun dronesAndRemoteIdDecoding() {
@@ -142,6 +153,23 @@ class ClassifierTest {
         assertEquals(setOf("camera-ssid-hint"), ids(Fixtures.cheapCam))
         assertFalse(Category.CAMERA.alertsByDefault)
         assertNull(c.classify(Fixtures.homeRouter))
+        assertEquals(setOf("v380-hotspot"), ids(Fixtures.v380Hotspot))
+        assertEquals(setOf("yoosee-hotspot"), ids(Fixtures.yooseeHotspot))
+        assertTrue("tapo-cam-setup" in ids(Fixtures.tapoSetup))
+        assertEquals(setOf("ezviz-setup"), ids(Fixtures.ezvizSetup))
+        assertEquals(setOf("ring-setup"), ids(Fixtures.ringSetup))
+        assertEquals(setOf("blink-setup"), ids(Fixtures.blinkSetup))
+        assertEquals(setOf("ezviz"), ids(Fixtures.ezvizCam))
+        assertEquals(setOf("cheap-camera-oem"), ids(Fixtures.jooanCam))
+        assertEquals(setOf("arlo-ble"), ids(Fixtures.arloBle))
+        assertEquals(setOf("verkada-ble"), ids(Fixtures.verkadaBle))
+        listOf(Fixtures.v380Hotspot, Fixtures.ezvizCam, Fixtures.arloBle).forEach {
+            assertEquals(Category.CAMERA, c.classify(it)!!.category)
+        }
+        // Lookalike names that must not match: a home network called Ring, a Tapo plug, a phone named MV.
+        assertNull(c.classify(Fixtures.wifi("12:00:00:00:00:06", ssid = "Ringo's WiFi")))
+        assertNull(c.classify(Fixtures.wifi("12:00:00:00:00:07", ssid = "Tapo_Plug_1A2B")))
+        assertNull(c.classify(Fixtures.wifi("12:00:00:00:00:08", ssid = "MV-Guest")))
     }
 
     @Test fun everyCategoryWithSignaturesIsCoveredByAFixture() {
