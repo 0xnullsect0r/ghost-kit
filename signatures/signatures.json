@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-25",
   "license": "CC-BY-SA-4.0",
   "signatures": [
     {
@@ -733,7 +733,7 @@
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "Service data 0xFFFA (ASTM International) with application code 0x0D (Open Drone ID). The classifier decodes the Basic ID and Location messages (UAS ID, position, height, speed). Required on most US drones since March 2024.",
+      "notes": "Service data 0xFFFA (ASTM International) with application code 0x0D (Open Drone ID), over Bluetooth 4 legacy adverts (one 25-byte message each) and Bluetooth 5 long range / extended adverts (a message pack). The classifier decodes Basic ID, Location, Self-ID, System (pilot position) and Operator ID; the live list merges the messages a drone sends one at a time. Required on most US drones since March 2024, and sent by add-on broadcast modules (Dronetag, BlueMark db120) on older drones.",
       "alone": true
     },
     {
@@ -750,7 +750,7 @@
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "Vendor-specific element with the ASD-STAN/ASTM OUI FA:0B:BC and type 0x0D in a Wi-Fi beacon.",
+      "notes": "Vendor-specific element with the ASD-STAN/ASTM OUI FA:0B:BC and type 0x0D in a Wi-Fi beacon: a counter, then a message pack, decoded like remote-id-ble.",
       "alone": true
     },
     {
@@ -772,6 +772,7 @@
           "88:29:85",
           "8C:58:23",
           "9C:5A:8A",
+          "C8:A1:62",
           "E4:7A:2C",
           "EC:72:F7",
           "F8:40:68"
@@ -782,7 +783,270 @@
       "added": "2026-12-17",
       "last_verified": "2026-12-17",
       "status": "active",
-      "notes": "IEEE MA-L blocks registered to SZ DJI Technology and DJI Baiwang. Also gimbals and action cameras. DJI's own DroneID needs an SDR and is not attempted.",
+      "notes": "IEEE MA-L blocks registered to SZ DJI Technology and DJI Baiwang (plus F8:40:68, DJI Ronin). Also gimbals and action cameras. DJI's OcuSync DroneID needs an SDR and is not attempted; its Wi-Fi DroneID is dji-droneid-wifi.",
+      "alone": true
+    },
+    {
+      "id": "remote-id-wifi-parrot",
+      "category": "drone",
+      "vendor": "ASTM F3411 Remote ID",
+      "device": "Drone broadcasting Remote ID (Wi-Fi beacon, Parrot)",
+      "radio": "wifi",
+      "match": {
+        "wifi_ie": "903AE60D"
+      },
+      "confidence": 0.9,
+      "source": "https://github.com/kismetwireless/kismet/blob/master/phy_80211_dissectors.cc",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "The same Open Drone ID message pack as remote-id-wifi, but under Parrot's own OUI 90:3A:E6 (IEEE MA-L, Parrot SA), which Parrot drones used before the ASD-STAN OUI existed. Kismet accepts both. Decoded like remote-id-wifi.",
+      "alone": true
+    },
+    {
+      "id": "dji-droneid-wifi",
+      "category": "drone",
+      "vendor": "DJI",
+      "device": "DJI drone broadcasting DroneID (Wi-Fi beacon)",
+      "radio": "wifi",
+      "match": {
+        "wifi_ie": "263712"
+      },
+      "confidence": 0.85,
+      "source": "https://github.com/kismetwireless/kismet/blob/master/dot11_parsers/dot11_ie_221_dji_droneid.h",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "DJI's pre-Remote-ID DroneID in a vendor element with OUI 26:37:12, sent by Wi-Fi-linked DJI drones (Mavic Pro, Spark, Mavic Air) every 200 ms: subcommand 0x10 carries the serial number and position, 0x11 the flight purpose. Decoded by Freek van Tienen and Jan Dumon (Department 13 white paper, 2017, https://petapixel.com/assets/uploads/2022/08/Anatomy-of-DJI-Drone-ID-Implementation1.pdf). Spoofable with any Wi-Fi card. OcuSync drones send DroneID on their own radio (NDSS 2023), which a phone can't hear.",
+      "alone": true
+    },
+    {
+      "id": "skydio-wifi",
+      "category": "drone",
+      "vendor": "Skydio",
+      "device": "Skydio drone, dock or controller",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "38:1D:14"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Skydio Inc., which makes only drones and their docks and controllers. Skydio X10 and X2 fly in many police drone-as-first-responder programs. Only seen on a public (burned-in) address.",
+      "alone": true
+    },
+    {
+      "id": "parrot-wifi",
+      "category": "drone",
+      "vendor": "Parrot",
+      "device": "Parrot drone or controller (Wi-Fi)",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "00:12:1C",
+          "00:26:7E",
+          "90:03:B7",
+          "90:3A:E6",
+          "A0:14:3D"
+        ]
+      },
+      "confidence": 0.45,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L blocks registered to Parrot SA (ANAFI, ANAFI USA, Bebop, Skycontroller). Parrot also made car kits and headphones, mostly on the older 00:12:1C and 00:26:7E blocks, so the confidence is modest.",
+      "alone": true
+    },
+    {
+      "id": "parrot-anafi-ssid",
+      "category": "drone",
+      "vendor": "Parrot",
+      "device": "ANAFI drone hotspot",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^(Anafi-[0-9A-Za-z]{4,10}|AnafiUSA-[0-9A-Za-z]{6,10}|ANAFI Ai [0-9A-Za-z]{6,10})$"
+      },
+      "confidence": 0.75,
+      "source": "https://support.parrot.com/assets/s3fs-public/2023-02/ANAFI-USA-user-manual.pdf",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "Factory network names from Parrot's manuals: \"AnafiUSA-X######\" (ANAFI USA, used by US government and police agencies), \"ANAFI Ai ######\" (https://support.parrot.com/assets/s3fs-public/2023-01/ANAFI-Ai-user-manual.pdf) and \"Anafi-xxxxx\" (ANAFI user guide v0.9.2). The pilot can rename the network.",
+      "alone": true
+    },
+    {
+      "id": "tello-ssid",
+      "category": "drone",
+      "vendor": "Ryze / DJI",
+      "device": "Tello or RoboMaster TT drone hotspot",
+      "radio": "wifi",
+      "match": {
+        "ssid_regex": "^(TELLO|RMTT)-[0-9A-Za-z]{1,26}$"
+      },
+      "confidence": 0.6,
+      "source": "https://dl.djicdn.com/downloads/RoboMaster+TT/Tello_SDK_3.0_User_Guide_en.pdf",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "The firmware always prefixes the network name with \"TELLO-\" (or \"RMTT-\" with the open-source controller), even after a rename (SDK 3.0 \"wifi ssid pass\"). A small indoor toy drone; the default name is TELLO- plus 6 hex digits.",
+      "alone": true
+    },
+    {
+      "id": "teal-drones-wifi",
+      "category": "drone",
+      "vendor": "Teal Drones (Red Cat)",
+      "device": "Teal drone or controller",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "B0:30:C8"
+        ]
+      },
+      "confidence": 0.6,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Teal Drones, Inc. (Teal 2 / Black Widow, sold to military and public-safety users).",
+      "alone": true
+    },
+    {
+      "id": "shield-ai-wifi",
+      "category": "drone",
+      "vendor": "Shield AI",
+      "device": "Nova indoor drone or controller",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "14:DD:48"
+        ]
+      },
+      "confidence": 0.5,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Shield AI (Nova quadcopters for building clearance; also V-BAT and software).",
+      "alone": true
+    },
+    {
+      "id": "pdw-wifi",
+      "category": "drone",
+      "vendor": "Performance Drone Works",
+      "device": "PDW drone or controller",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "C8:50:91",
+          "8C:1F:64:52:7"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L C8:50:91 and MA-S 8C:1F:64:52:7 registered to Performance Drone Works (C100 and other sUAS).",
+      "alone": true
+    },
+    {
+      "id": "hoverair-wifi",
+      "category": "drone",
+      "vendor": "Zero Zero Robotics (HoverAir)",
+      "device": "HoverAir / Hover Camera selfie drone",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "84:83:19"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Hangzhou Zero Zero Technology, maker of the HoverAir and Hover Camera drones.",
+      "alone": true
+    },
+    {
+      "id": "freefly-wifi",
+      "category": "drone",
+      "vendor": "Freefly Systems",
+      "device": "Freefly drone (Astro, Alta) or camera gimbal",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "EC:71:5E"
+        ]
+      },
+      "confidence": 0.4,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Freefly Systems. They also make MoVI camera gimbals, so not every hit is a drone.",
+      "alone": true
+    },
+    {
+      "id": "bluemark-wifi",
+      "category": "drone",
+      "vendor": "BlueMark Innovations",
+      "device": "BlueMark db120 / db200 Remote ID broadcast module",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "70:B3:D5:32:5"
+        ]
+      },
+      "confidence": 0.55,
+      "source": "https://standards-oui.ieee.org/oui36/oui36.csv",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-S block registered to BlueMark Innovations BV, maker of the DroneBeacon add-on Remote ID modules. The Remote ID content itself is caught by remote-id-wifi; this names the module when it uses its burned-in address.",
+      "alone": true
+    },
+    {
+      "id": "zipline-wifi",
+      "category": "drone",
+      "vendor": "Zipline",
+      "device": "Zipline delivery drone or dock",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "74:B8:0F"
+        ]
+      },
+      "confidence": 0.5,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to Zipline International (delivery drones and their docks and launch sites).",
+      "alone": true
+    },
+    {
+      "id": "xag-wifi",
+      "category": "drone",
+      "vendor": "XAG",
+      "device": "XAG agricultural drone, controller or ground robot",
+      "radio": "wifi",
+      "match": {
+        "oui": [
+          "A4:51:29"
+        ]
+      },
+      "confidence": 0.45,
+      "source": "https://standards-oui.ieee.org/oui/oui.txt",
+      "added": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "status": "active",
+      "notes": "IEEE MA-L registered to XAG (crop-spraying drones; also ground robots and farm sensors).",
       "alone": true
     },
     {

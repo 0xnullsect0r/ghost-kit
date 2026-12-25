@@ -54,6 +54,29 @@ object Fixtures {
         "12 20 5A 14 00 C0 BF 1E 1B 80 B9 EC B6 00 00 C0 08 34 08 00 00 00 00 00 00")))
     val djiController = wifi("60:60:1F:AA:BB:CC", ssid = "DJI-RC")
 
+    // More Remote ID messages over Bluetooth 4 (one per advert): System (operator at 45.4, -122.5), Self-ID, Operator ID.
+    val ridSystem = ble(sd = mapOf("fffa" to hex("0D 08 42 01 80 7D 0F 1B C0 FB FB B6 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00")))
+    val ridSelfId = ble(sd = mapOf("fffa" to hex("0D 09 32 00 " + "Police search".toByteArray().joinToString(" ") { "%02X".format(it) } + " 00".repeat(10))))
+    val ridOperatorId = ble(sd = mapOf("fffa" to hex("0D 0A 52 00 46 49 4E 38 37 61 73 74 72 64 67 65 31 32 6B 38 00 00 00 00 00 00 00")))
+    // Bluetooth 5 long range / extended advertising: the same service data, but carrying a message pack.
+    val ridLongRange = ble(sd = mapOf("fffa" to hex("0D 0B F2 19 02 " +
+        "02 12 " + "31 35 38 31 46 33 41 42 43 44 45 46 47 48 00 00 00 00 00 00" + " 00 00 00 " +
+        "42 01 80 7D 0F 1B C0 FB FB B6 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00")))
+    // Parrot's pre-standard Remote ID beacon: OUI 90:3A:E6, type 0x0D, counter, pack (Basic ID + Location).
+    val ridWifiParrot = wifi("0A:00:00:00:00:02", ies = listOf(hex("90 3A E6 0D 05 F2 19 02 " +
+        "02 12 " + "50 49 30 34 30 41 42 43 44 45 46 47 48 49 00 00 00 00 00 00" + " 00 00 00 " +
+        "12 20 5A 14 00 C0 BF 1E 1B 80 B9 EC B6 00 00 C0 08 34 08 00 00 00 00 00 00")))
+    // DJI Wi-Fi DroneID (OUI 26:37:12), layout per Kismet: flight registration (0x10) with serial 0K1CF4R0A20000,
+    // state 0x0061 (serial valid, in air, GPS valid), lon/lat in radians x 1e7 (45.5, -122.6); then flight purpose (0x11).
+    val djiDroneId = wifi("60:60:1F:00:00:02", ssid = "Mavic-123456", ies = listOf(hex("26 37 12 58 62 13 10 02 07 00 61 00 " +
+        "30 4B 31 43 46 34 52 30 41 32 30 30 30 30 00 00 17 7F B9 FE 80 2C 79 00" + " 00".repeat(20))))
+    val djiFlightPurpose = wifi("0A:00:00:00:00:03", ies = listOf(hex("26 37 12 58 62 13 11 " +
+        "30 4B 31 43 46 34 52 30 41 32 30 30 30 30 00 00 04 41 42 43 44 00 00 00 00 00 00 0A " +
+        "49 6E 73 70 65 63 74 69 6F 6E 00 00 00 00 00")))
+    val skydio = wifi("38:1D:14:00:00:01", ssid = "Skydio-X10")
+    val tello = wifi("0A:00:00:00:00:04", ssid = "TELLO-B5889D")
+    val anafiUsa = wifi("0A:00:00:00:00:05", ssid = "AnafiUSA-K123456")
+
     val hikvision = wifi("C0:56:E3:01:02:03", ssid = "HIK-DS2CD")
     val cheapCam = wifi("12:34:56:78:9A:BC", ssid = "V380_A1B2C3")
     val tuyaPlug = wifi("D8:1F:12:00:00:01", ssid = "SmartLife-1234")

@@ -87,6 +87,10 @@
     <string name="sheet_remote_id">Remote ID</string>
     <string name="sheet_uas_id">Drone ID: %1$s</string>
     <string name="sheet_drone_pos">Drone at %1$s, %2$d m up</string>
+    <string name="sheet_drone_maker">Maker: %1$s</string>
+    <string name="sheet_operator_pos">Pilot or take-off point at %1$s</string>
+    <string name="sheet_operator_id">Operator ID: %1$s</string>
+    <string name="sheet_drone_note">Says: \"%1$s\"</string>
     <string name="sheet_signal">Signal, last 5 minutes</string>
     <string name="sheet_graph_desc">Signal strength graph, now %1$d dBm</string>
     <string name="sheet_seen">Heard %1$d×, strongest %2$d dBm. Address: %3$s</string>
