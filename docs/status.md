@@ -2,6 +2,18 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Zero-telemetry check (PLAN §10 Privacy, §11): `scripts/check-network.py` in CI and release fails on any URL host in
+  source or in the built APKs/AABs (dex, resources, native libs) that isn't in `scripts/network-allowlist.txt`, on a
+  new file using a network API, on mapbox:// or maptiler:// URLs, and on any analytics/crash/ads SDK package. Release
+  builds of 2026-12-25 pass: no SDKs; app fetch hosts are only the pack server, GitHub releases (and api.github.com in
+  the github build); the rest are inert library strings. PRIVACY.md lists each server and when it is contacted.
+- `scripts/net-audit.sh` (runtime: headless GMS-free emulator with `-tcpdump`, uid-attributed sockets, DNS/SNI names
+  vs the allow-list, plus the DB-encrypted and wipe checks) is written but has **not been run yet**: the emulator run
+  was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
+  machine or Ari's phone (`--serial`).
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

@@ -43,6 +43,13 @@ inert        maplibre.org                           MapLibre attribution/doc str
 inert        demotiles.maplibre.org                 MapLibre's default demo style URL; Ghost Kit always sets its own offline style
 inert        api.mapbox.com                         MapLibre's legacy mapbox:// URL resolver; Ghost Kit's style has no mapbox:// URLs
 inert        www.mapbox.com                         MapLibre legacy attribution string
+inert        api.maptiler.com                       MapLibre's maptiler:// URL resolver; check-network.py fails on any mapbox:// or maptiler:// URL in source
+inert        apps.mapbox.com                        MapLibre's attribution "improve this map" link; GkMap.kt turns the attribution button off
+inert        android.googlesource.com               source links in AndroidX / MapLibre native-library strings
+inert        r.android.com                          change links in Compose error messages
+inert        youtrack.jetbrains.com                 Kotlin issue links in error messages and builtins
+inert        mozilla.org                            licence link in OkHttp's public-suffix NOTICE
+inert        scripts.sil.org                        SIL Open Font License link inside the IBM Plex Mono font files
 inert        publicsuffix.org                       OkHttp's bundled public-suffix list comment
 inert        square.github.io                       OkHttp doc links in error messages
 inert        kotlinlang.org                         Kotlin doc links in error messages

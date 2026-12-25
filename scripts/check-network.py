@@ -99,6 +99,9 @@ def main(artifacts):
                 seen.add(h)
                 if not matches(h, fetch + link + ns):
                     problems.append(f"{rel}: {h} is not an allowed fetch/link host")
+        # MapLibre resolves these schemes to api.mapbox.com / api.maptiler.com; Ghost Kit's styles are offline only.
+        if f.suffix in {".kt", ".java", ".json", ".xml"} and re.search(rb"\b(?:mapbox|maptiler)://", text):
+            problems.append(f"{rel}: uses a mapbox:// or maptiler:// URL (MapLibre would fetch it online)")
         if f.suffix in {".kt", ".java"} and NET_API_RE.search(text.decode("utf-8", "ignore")) and rel not in io:
             problems.append(f"{rel}: uses a network API but isn't an allowed io file")
     for p in io:
@@ -115,7 +118,9 @@ def main(artifacts):
         with zipfile.ZipFile(path) as z:
             for info in z.infolist():
                 name = info.filename
-                if name.endswith("/") or Path(name).name in citations or name.startswith("META-INF/") and name.endswith((".SF", ".RSA", ".EC", ".MF")):
+                # BUNDLE-METADATA is build information for Play (dependency list), never installed on a device.
+                if (name.endswith("/") or Path(name).name in citations or name.startswith("BUNDLE-METADATA/")
+                        or name.startswith("META-INF/") and name.endswith((".SF", ".RSA", ".EC", ".MF"))):
                     continue
                 data = z.read(info)
                 if name.endswith(".dex"):
