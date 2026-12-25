@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
@@ -120,7 +122,7 @@ class MoreStatesScreenshotTest {
     private fun openFrozen(row: String) {
         val node = compose.onNodeWithText(row).performScrollTo()
         compose.mainClock.autoAdvance = false
-        node.performClick()
+        node.performSemanticsAction(SemanticsActions.OnClick) // a touch click needs the clock to run
     }
 
     private fun str(id: Int, vararg args: Any) = ctx.getString(id, *args)
