@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +16,13 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.fragment.app.FragmentActivity
+import dev.nullsect0r.ghostkit.data.PinShare
+import dev.nullsect0r.ghostkit.lock.AppLock
+import dev.nullsect0r.ghostkit.ui.lock.LockScreen
+import dev.nullsect0r.ghostkit.ui.settings.QrSheet
+import dev.nullsect0r.ghostkit.ui.settings.QrShare
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 import dev.nullsect0r.ghostkit.scan.Permissions
@@ -47,7 +53,11 @@ import dev.nullsect0r.ghostkit.ui.map.MapActions
 import dev.nullsect0r.ghostkit.ui.map.MapLayers
 import dev.nullsect0r.ghostkit.ui.map.MapScreen
 
-class MainActivity : ComponentActivity() {
+/**
+ * A FragmentActivity (still a ComponentActivity, so Compose and edge-to-edge are unchanged) because the system
+ * BiometricPrompt behind the optional app lock needs one.
+ */
+class MainActivity : FragmentActivity() {
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         graph.settings.update { it.copy(onboarded = true) }
         startScanning()
@@ -71,6 +81,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A friend's pin file (PLAN §7). Read at most just over the cap: anything bigger is refused unparsed. */
+    private val importPinsFrom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) graph.scope.launch {
+            val bytes = runCatching { contentResolver.openInputStream(uri)!!.use { readCapped(it, PinShare.MAX_BYTES + 1) } }.getOrNull()
+            importPins(bytes)
+        }
+    }
+    private var qr by mutableStateOf<QrShare?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -80,6 +99,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             GhostKitTheme {
                 val s by g.settings.flow.collectAsStateWithLifecycle()
+                val locked by AppLock.locked.collectAsStateWithLifecycle()
+                if (s.appLock && locked) {
+                    // Only the screens are gated: the scanner, its notifications and their actions carry on.
+                    LockScreen(onUnlock = ::unlock)
+                    LaunchedEffect(Unit) { unlock() }
+                    return@GhostKitTheme
+                }
                 if (!s.onboarded) {
                     Onboarding(onAllow = { permissions.launch(Permissions.needed()) }, onNotNow = { g.settings.update { it.copy(onboarded = true) } })
                 } else {
@@ -164,6 +190,14 @@ class MainActivity : ComponentActivity() {
                                 exportBackup = { p -> pendingPass = p; exportTo.launch("ghostkit-${java.time.LocalDate.now()}.gkx") },
                                 importBackup = { p -> pendingPass = p; importFrom.launch(arrayOf("*/*")) },
                                 sharePins = ::sharePins,
+                                showQr = {
+                                    val all = g.memory.pins.value.values
+                                    if (all.isEmpty()) toast(getString(R.string.qr_none))
+                                    else PinShare.compact(all, System.currentTimeMillis()).let { (t, n) -> qr = QrShare(t, n, all.size) }
+                                },
+                                importPins = { importPinsFrom.launch(arrayOf("application/geo+json", "application/json", "text/plain", "*/*")) },
+                                pastePins = ::pastePins,
+                                setAppLock = ::setAppLock,
                                 wipe = ::wipe,
                                 findAddOn = { kind, found, done ->
                                     val svc = if (kind == "radar") dev.nullsect0r.ghostkit.addon.radar.ValentineOneSource.SERVICE else dev.nullsect0r.ghostkit.addon.esp32.Esp32Source.SERVICE
@@ -173,9 +207,16 @@ class MainActivity : ComponentActivity() {
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },
                                 checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
-                            ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated)
+                            ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated, lockAvailable = AppLock.available(this))
                         },
                     )
+                    qr?.let { share ->
+                        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { qr = null },
+                            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                            containerColor = dev.nullsect0r.ghostkit.ui.theme.Tokens.ink2, shape = androidx.compose.ui.graphics.RectangleShape) {
+                            QrSheet(share, onCopy = { copyText(share.text) }, onClose = { qr = null })
+                        }
+                    }
                 }
             }
         }
@@ -185,6 +226,63 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The screen lock was removed since the lock was turned on: there's nothing to unlock with, so it goes off.
+        if (graph.settings.now.appLock && !AppLock.available(this)) graph.settings.update { it.copy(appLock = false) }
+        AppLock.onStart(graph.settings.now.appLock)
+        hideFromRecents(graph.settings.now.appLock)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AppLock.onStop()
+    }
+
+    private fun unlock() = AppLock.unlock(this, getString(R.string.lock_prompt_title), getString(R.string.lock_prompt_sub))
+
+    /** On only after the prompt succeeds, so nobody locks themselves out with a lock that doesn't work. */
+    private fun setAppLock(on: Boolean) {
+        if (!on) { graph.settings.update { it.copy(appLock = false) }; hideFromRecents(false); return }
+        AppLock.prompt(this, getString(R.string.lock_prompt_title), getString(R.string.lock_prompt_on)) { ok ->
+            if (ok) { AppLock.unlockNow(); graph.settings.update { it.copy(appLock = true) }; hideFromRecents(true) }
+        }
+    }
+
+    /** With the lock on, the recent-apps thumbnail doesn't show the app's screens (Android 13+). */
+    private fun hideFromRecents(hide: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!hide)
+    }
+
+    private suspend fun importPins(bytes: ByteArray?) {
+        val r = runCatching { graph.memory.importShared(PinShare.read(bytes!!, System.currentTimeMillis()).pins) }.getOrNull()
+        toast(if (r != null) resources.getQuantityString(R.plurals.data_imported_pins, r.added, r.added, r.duplicates + r.expired) else getString(R.string.data_import_pins_failed))
+    }
+
+    /** The text of a Ghost Kit QR code, copied from any QR reader. */
+    private fun pastePins() {
+        val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        if (text.isNullOrBlank()) { toast(getString(R.string.data_paste_pins_empty)); return }
+        graph.scope.launch { importPins(text.toByteArray()) }
+    }
+
+    private fun copyText(text: String) {
+        getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.qr_title), text))
+        if (android.os.Build.VERSION.SDK_INT < 33) toast(getString(R.string.qr_copied)) // newer Android shows its own
+    }
+
+    private fun readCapped(input: java.io.InputStream, max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < max) {
+            val n = input.read(buf, 0, minOf(buf.size, max - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     override fun onResume() {

@@ -152,6 +152,44 @@
         <item quantity="one">%d pin as a map file (no scan history)</item>
         <item quantity="other">%d pins as a map file (no scan history)</item>
     </plurals>
+    <string name="data_qr_pins">Show pins as a QR code</string>
+    <string name="data_qr_pins_sub">The newest pins, for a friend standing next to you.</string>
+    <string name="data_import_pins">Import pins from a file</string>
+    <string name="data_import_pins_sub">A friend\'s Ghost Kit pin file. Added as shared pins; they expire 7 days after they were seen.</string>
+    <string name="data_paste_pins">Import pins from copied text</string>
+    <string name="data_paste_pins_sub">The text from a Ghost Kit QR code, copied in any QR reader.</string>
+    <plurals name="data_imported_pins">
+        <item quantity="one">Added %1$d shared pin. %2$d already here or expired.</item>
+        <item quantity="other">Added %1$d shared pins. %2$d already here or expired.</item>
+    </plurals>
+    <string name="data_import_pins_failed">That isn\'t a Ghost Kit pin file, or it\'s too big.</string>
+    <string name="data_paste_pins_empty">Nothing copied. Copy the text from the QR code first.</string>
+    <string name="qr_title">Pins as a QR code</string>
+    <plurals name="qr_all">
+        <item quantity="one">%1$d pin in this code.</item>
+        <item quantity="other">All %1$d pins in this code.</item>
+    </plurals>
+    <plurals name="qr_some">
+        <item quantity="one">The newest %1$d of your %2$d pin. That\'s as many as fit in a code that scans easily.</item>
+        <item quantity="other">The newest %1$d of your %2$d pins. That\'s as many as fit in a code that scans easily.</item>
+    </plurals>
+    <string name="qr_desc">QR code holding %1$d pins</string>
+    <string name="qr_body">Category, place and time only, no scan history. Your friend opens it in any QR reader, copies the text, then uses Import pins from copied text in Ghost Kit. For all your pins, share the file instead.</string>
+    <string name="qr_copy">Copy the text</string>
+    <string name="qr_copied">Copied.</string>
+    <string name="qr_none">No pins to share yet.</string>
+    <string name="lock_setting">Lock Ghost Kit</string>
+    <string name="lock_setting_desc">Ask for your fingerprint, face or screen lock to open the app, and again after a minute away. Alerts still arrive while it\'s locked.</string>
+    <string name="lock_setting_unavailable">Needs a screen lock on this phone. Set one in Android settings first.</string>
+    <string name="lock_none_title">No screen lock</string>
+    <string name="lock_none_body">Ghost Kit uses your phone\'s own lock. Set a PIN, pattern or password in Android settings, then turn this on.</string>
+    <string name="lock_title">Ghost Kit is locked</string>
+    <string name="lock_body">Unlock with your fingerprint, face or screen lock. Alerts keep coming while it\'s locked.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock Ghost Kit</string>
+    <string name="lock_prompt_on">Confirm it\'s you to turn on the lock</string>
+    <string name="lock_prompt_sub">Use your fingerprint, face or screen lock</string>
+    <string name="action_ok">OK</string>
     <string name="data_export">Back up (encrypted)</string>
     <string name="data_export_sub">Pins, learned spots and watchlist in a .gkx file locked with a passphrase.</string>
     <string name="data_import">Restore a backup</string>

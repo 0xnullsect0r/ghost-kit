@@ -141,6 +141,21 @@ class StatesScreenshotTest {
     @Config(qualifiers = PHONE_TALL)
     @Test fun droneSheet() = shot("drone-sheet") { DeviceSheet(devices[2], now) {} }
 
+    @Test fun lockScreen() = shot("lock") { dev.nullsect0r.ghostkit.ui.lock.LockScreen({}) }
+
+    @Config(qualifiers = PHONE_TALL)
+    @Test fun qrSheet() = shot("qr-sheet") {
+        val pins = (0 until 40).map { i ->
+            val cat = Category.entries[i % Category.entries.size]
+            dev.nullsect0r.ghostkit.core.memory.Pin("gk:$i", cat, dev.nullsect0r.ghostkit.core.memory.PinRules.kindFor(cat),
+                45.5 + i * 0.0137, -122.6 - i * 0.0091, 100.0, now - i * 3_600_000L, now - i * 3_600_000L, null)
+        }
+        val (text, n) = dev.nullsect0r.ghostkit.data.PinShare.compact(pins, now)
+        Box(Modifier.background(Tokens.ink2)) {
+            dev.nullsect0r.ghostkit.ui.settings.QrSheet(dev.nullsect0r.ghostkit.ui.settings.QrShare(text, n, pins.size), {}, {})
+        }
+    }
+
     @Config(qualifiers = PHONE_XTALL)
     @Test fun settings() = shot("settings") {
         val spots = listOf(
@@ -150,7 +165,7 @@ class StatesScreenshotTest {
                 state = SpotState.CONFIRMED, origin = SpotOrigin.MANUAL, lastPass = now),
         )
         val watch = listOf(WatchlistEntry("w", "Apple · AirTag (mine)", WatchlistEntry.Matcher(address = "D1:22:33:44:55:66"), WatchlistEntry.Action.IGNORE))
-        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon"), false, "0.1.0", SettingsActions(),
+        SettingsScreen(Settings(onboarded = true, carAddress = "00:11:22:33:44:55", carName = "Yukon", appLock = true), false, "0.1.0", SettingsActions(),
             watchlist = watch, spots = spots, pins = 7)
     }
 }

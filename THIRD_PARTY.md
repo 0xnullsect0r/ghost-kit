@@ -13,6 +13,8 @@ has one) is kept with the code that uses it. This file is updated whenever third
 | [Valentine Research ESP library](https://github.com/ValentineResearch/AndroidESPLibrary2) and ESP Specification | MIT / published spec | The Valentine One BLE service, characteristic UUIDs and ESP packet layout (reference only; no code copied) | `apps/android/core/addon/Esp.kt`, `sources-radar` |
 | [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) | Apache-2.0 | BLE stack in the ghostsensor firmware | `firmware/ghostsensor` |
 | [IBM Plex](https://github.com/IBM/plex) | SIL OFL 1.1 | Fonts | `apps/android/app/src/main/res/font` |
+| [ZXing](https://github.com/zxing/zxing) core | Apache-2.0 | QR code encoder for sharing pins (pure Java, no Google services) | `apps/android/app` (`ui/settings/QrSheet.kt`) |
+| [AndroidX Biometric](https://developer.android.com/jetpack/androidx/releases/biometric) | Apache-2.0 | The system unlock prompt for the optional app lock (no Google services) | `apps/android/app` (`lock/AppLock.kt`) |
 | OpenStreetMap / [DeFlock](https://deflock.me) | ODbL 1.0 | ALPR camera locations (through the Blindspot engine) | downloaded at run time |
 | IEEE OUI registry | public registry | Vendor prefixes in signatures | cited per signature |
 | Bluetooth SIG assigned numbers | public registry | Company identifiers and service UUIDs | cited per signature |
