@@ -15,7 +15,7 @@ import android.util.Log
 import dev.nullsect0r.ghostkit.core.Radio
 import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.scan.BleScan
-import dev.nullsect0r.ghostkit.core.scan.RateBudget
+import dev.nullsect0r.ghostkit.core.scan.BleStartGate
 import dev.nullsect0r.ghostkit.core.scan.ScanPolicy
 import dev.nullsect0r.ghostkit.core.sig.SignatureDb
 import java.util.UUID
@@ -30,16 +30,14 @@ import java.util.UUID
 class BleSource(private val ctx: Context, private val db: SignatureDb, private val sink: AdvertSink) : RadioSource {
     override val name = "ble"
     private val manager = ctx.getSystemService(BluetoothManager::class.java)
-    private val starts = RateBudget.bleStarts()
-    private var running: ScanPolicy? = null
-    private var pending: ScanPolicy? = null
+    private val gate = BleStartGate()
 
     private val callback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) { toAdvert(result)?.let(sink::onAdvert) }
         override fun onBatchScanResults(results: MutableList<ScanResult>) { results.forEach { onScanResult(0, it) } }
         override fun onScanFailed(errorCode: Int) {
             Log.w(TAG, "BLE scan failed: $errorCode")
-            running = null
+            gate.failed(gate.running) // retried by retryPending() within the start budget
         }
     }
 
@@ -50,16 +48,16 @@ class BleSource(private val ctx: Context, private val db: SignatureDb, private v
         return null
     }
 
-    override fun apply(policy: ScanPolicy) {
-        if (policy == running) return
+    // apply() comes from the main thread (mode, screen), retryPending() from the scan thread: one at a time.
+    @Synchronized override fun apply(policy: ScanPolicy) {
         if (unavailable() != null) { stop(); return }
         val scanner = manager.adapter.bluetoothLeScanner ?: return
-        if (!starts.tryAcquire(SystemClock.elapsedRealtime())) { pending = policy; return } // retried by retryPending()
+        val start = gate.request(policy, SystemClock.elapsedRealtime()) ?: return // running, or held back for retryPending()
         runCatching { scanner.stopScan(callback) }
-        if (policy.ble == BleScan.OFF) { running = policy; return }
+        if (start.ble == BleScan.OFF) { gate.started(start); return }
         val settings = ScanSettings.Builder()
             .setScanMode(
-                when (policy.ble) {
+                when (start.ble) {
                     BleScan.OPPORTUNISTIC -> ScanSettings.SCAN_MODE_OPPORTUNISTIC
                     BleScan.LOW_POWER -> ScanSettings.SCAN_MODE_LOW_POWER
                     BleScan.BALANCED -> ScanSettings.SCAN_MODE_BALANCED
@@ -76,18 +74,18 @@ class BleSource(private val ctx: Context, private val db: SignatureDb, private v
                 }
             }
             .build()
-        val filters = if (policy.bleUnfiltered) null else filters
+        val filters = if (start.bleUnfiltered) null else filters
         runCatching { scanner.startScan(filters, settings, callback) }
-            .onSuccess { running = policy; pending = null }
-            .onFailure { Log.w(TAG, "startScan: $it"); running = null }
+            .onSuccess { gate.started(start) }
+            .onFailure { Log.w(TAG, "startScan: $it"); gate.failed(start) }
     }
 
-    /** Called periodically by the service: applies a policy change the start budget held back. */
-    fun retryPending() { pending?.let { apply(it) } }
+    /** Called once a second by the controller: applies a change (or a failed start) the start budget held back. */
+    @Synchronized fun retryPending() { gate.pending?.let { apply(it) } }
 
-    override fun stop() {
+    @Synchronized override fun stop() {
         runCatching { manager?.adapter?.bluetoothLeScanner?.stopScan(callback) }
-        running = null; pending = null
+        gate.stopped()
     }
 
     /** One filter per company ID, service UUID and service-data UUID the database uses (deduplicated). */

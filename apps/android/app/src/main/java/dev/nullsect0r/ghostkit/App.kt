@@ -61,7 +61,7 @@ class Graph(val app: Application, memoryOverride: Memory? = null) {
     }
     val notifier by lazy { Notifier(app) }
     val guides by lazy { dev.nullsect0r.ghostkit.guides.GuideBundle.bundled() }
-    val drive = DriveTrigger()
+    val drive = DriveTrigger(app)
     val addOns by lazy { dev.nullsect0r.ghostkit.service.AddOns(app) }
     val http by lazy { dev.nullsect0r.ghostkit.packs.Http() }
     val packs by lazy { dev.nullsect0r.ghostkit.packs.PackStore(app) }

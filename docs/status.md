@@ -2,6 +2,13 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- M13 prep: `docs/field-test.md` (printable sheet for the 10 field checks) and `scripts/battery-report.sh` (batterystats
+  over adb: %/h, Ghost Kit's share, BLE/Wi-Fi/GPS, wakelocks, alarms, jobs; parser tested on a fixture).
+- Battery fixes: Drive's 5-minute grace now counts real time (it stalled while the phone slept), Walk uses the network
+  location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched
