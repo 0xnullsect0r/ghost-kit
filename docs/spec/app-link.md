@@ -42,3 +42,63 @@ offers a one-tap resume.)
 `Intent(ACTION_VIEW, geo:<lat>,<lon>?q=<lat>,<lon>(<label>))` with `setPackage("dev.nullsect0r.blindspot")` and
 the boolean extra `dev.nullsect0r.ghostkit.AVOID_PINS = true` (route with Ghost Kit's mobile pins as soft zones).
 Without Blindspot, Ghost Kit opens blindspot.aricummings.com.
+
+## 5. Map packs (Blindspot → Ghost Kit)
+
+Ghost Kit's map uses two files of each Blindspot region pack, `basemap.pmtiles` and `cameras.geojson.gz` (Blindspot
+`docs/spec/packs.md`). When Blindspot already has a state, Ghost Kit takes the files from it over the link instead of
+downloading them again; otherwise it downloads them from the pack server as before. The link saves the network
+transfer, not the disk space: Ghost Kit keeps its own copy, because MapLibre needs a file path and Blindspot's files sit
+in its private external-files directory.
+
+**Provider.** Authority `dev.nullsect0r.blindspot.packs`, exported, read-only, in Blindspot. Its `readPermission`
+and `writePermission` are `dev.nullsect0r.ghostkit.permission.LINK` (so Android refuses to hand the provider to any
+other caller), and `call` and `openFile` check the permission again themselves and throw `SecurityException`
+without it. Without Ghost Kit installed the permission is undefined and nobody gets in. Install order doesn't matter
+for this direction: the caller is Ghost Kit, which defines and holds the permission.
+
+- `call(Uri.parse("content://dev.nullsect0r.blindspot.packs"), "packs", null, null)` returns a Bundle whose string
+  `packs` is:
+
+  ```json
+  { "schema": "blindspot-shared-packs/1",
+    "packs": [ { "region": "oregon", "build": "2026-12-01",
+                 "manifest": "<manifest.json, its exact bytes as UTF-8>",
+                 "signature": "<manifest.json.sig, base64>",
+                 "files": { "basemap.pmtiles": { "size": 1, "sha256": "…" },
+                            "cameras.geojson.gz": { "size": 1, "sha256": "…" } } } ] }
+  ```
+
+  Only installed packs (Blindspot's `.installed` marker; a pack being updated drops out until it is done). `files`
+  lists the manifest's files that are on disk with the right size and that Blindspot verified when it downloaded
+  them (`<name>.ok` holds the manifest's sha256). `signature` is absent for packs Blindspot downloaded before it
+  started keeping `manifest.json.sig`. No packs gives `"packs": []`. Any other method returns `null`.
+- `openFile(content://dev.nullsect0r.blindspot.packs/<region>/<file>, "r")` returns a read-only
+  `ParcelFileDescriptor` for a file in that region's `files`. Any other mode, region or name (anything with a `/` or
+  `..`, `.part` files, files not listed) throws `FileNotFoundException` or `SecurityException`. `query`, `insert`,
+  `update` and `delete` do nothing.
+
+**Ghost Kit doesn't trust Blindspot.** The link is a cache, not a trust root.
+
+1. It uses the provider only if it belongs to package `dev.nullsect0r.blindspot` (`resolveContentProvider`), so an
+   app that claims the authority while Blindspot is absent is ignored. (Ghost Kit's existing
+   `<queries><package android:name="dev.nullsect0r.blindspot" /></queries>` makes the provider visible to it.)
+2. It checks `signature` against `manifest`'s exact bytes with **its own** pinned Ed25519 key (`pack-key.pub`, the
+   same key Blindspot pins) and requires `region` to match. If that passes and Blindspot has every wanted file with
+   the manifest's size and sha256, that manifest is used and no network is needed (the download can then run
+   offline). Otherwise Ghost Kit fetches and checks the signed manifest from the pack server as before, and still
+   takes from Blindspot any file whose size and sha256 match that manifest.
+3. Every file is copied (copy-on-read) into Ghost Kit's own `packs/<region>/<file>.part` while hashing it, and is
+   kept only if its size and sha256 equal the trusted manifest's; then it is renamed into place exactly like a
+   download. A file that doesn't match is deleted and downloaded from the server instead.
+
+**Changes on Blindspot's side while Ghost Kit reads.** Blindspot replaces pack files by renaming a finished `.part`
+over them and deletes packs with `deleteRecursively`; an open descriptor keeps reading the old file, so Ghost Kit sees
+either the whole old file or (if it opened after the swap) the whole new one. A new build's file has a different hash,
+fails step 3 and is downloaded instead. If Blindspot is uninstalled or killed mid-copy, the read fails or the provider
+vanishes; Ghost Kit drops the `.part` and downloads. Because Ghost Kit owns its copies, nothing it has installed
+changes when Blindspot later updates, deletes or uninstalls.
+
+**Fallback.** Blindspot not installed, too old to have the provider (`call` returns `null` or throws), the
+permission refused (different signing keys), a malformed answer: all mean "no shared packs", silently, and Ghost Kit
+downloads as it always did.

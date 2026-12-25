@@ -23,6 +23,10 @@ One short entry per milestone (PLAN §9), newest first.
   location provider instead of GPS, and a held-back BLE restart can no longer apply a stale screen policy.
 - F-Droid submission ready in `store/fdroid/` (yml, MR text, steps); waits on 6 months of public history.
 - Spanish (es, neutral Latin American) for the phone app, car POI screen and watch, per-app language on Android 13+, es-419 store listing; guides stay English for now.
+- Map packs: when Blindspot already has a state, Ghost Kit copies its `basemap.pmtiles` and `cameras.geojson.gz`
+  over the link instead of downloading them (app-link.md §5), still checking the manifest signature with its own key
+  and every file's sha256; without Blindspot (or an older one) it downloads as before. Needs Blindspot's pack provider
+  (0xnullsect0r/blindspot#3); tested with Robolectric, not yet on a phone.
 
 ## 0.2.1: field captures (2026-12-24)
 
