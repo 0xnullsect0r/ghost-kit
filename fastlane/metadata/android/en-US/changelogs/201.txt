@@ -1,0 +1,1 @@
+Export a field capture: share what unrecognised devices nearby broadcast (vendor prefixes only, nothing personal) to help add a new signature.
