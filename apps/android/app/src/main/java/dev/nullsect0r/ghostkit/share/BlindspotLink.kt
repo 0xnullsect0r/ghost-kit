@@ -55,8 +55,11 @@ class PinProvider : ContentProvider() {
 
     private fun feed(): String = context!!.graph.memory.pins.value.values.let { PinFeed.write(it, System.currentTimeMillis()) }
 
-    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? =
-        if (method == "pins") Bundle().apply { putString("geojson", feed()) } else null
+    // The framework doesn't apply read/writePermission to call(): check LINK here too (Android's ContentProvider docs).
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        context!!.enforceCallingOrSelfPermission(BlindspotLink.PERMISSION, "pins need ${BlindspotLink.PERMISSION}")
+        return if (method == "pins") Bundle().apply { putString("geojson", feed()) } else null
+    }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor =
         MatrixCursor(arrayOf("geojson")).apply { addRow(arrayOf(feed())) }.also { it.setNotificationUri(context!!.contentResolver, BlindspotLink.PINS_URI) }

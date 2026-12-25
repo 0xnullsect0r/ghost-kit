@@ -6,8 +6,8 @@ import dev.nullsect0r.ghostkit.core.detect.isLocallyAdministered
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
 
 /**
  * The ghostsensor ESP32 link (docs/spec/esp32-link.md): newline-separated JSON lines, possibly split across BLE
@@ -34,13 +34,15 @@ class GhostsensorLines {
     }
 
     fun parse(line: String, nowMs: Long): Advert? {
-        val o = runCatching { json.parseToJsonElement(line).jsonObject }.getOrNull() ?: return null
-        if (o["radio"]?.jsonPrimitive?.content != "wifi") return null
-        val mac = o["mac"]?.jsonPrimitive?.content?.uppercase() ?: return null
-        val rssi = o["rssi"]?.jsonPrimitive?.intOrNull ?: -100
+        // Anything the sensor sends is untrusted: a field of the wrong JSON type is "missing", never a throw.
+        val o = runCatching { json.parseToJsonElement(line) }.getOrNull() as? JsonObject ?: return null
+        fun str(k: String): String? = (o[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+        if (str("radio") != "wifi") return null
+        val mac = str("mac")?.uppercase() ?: return null
+        val rssi = (o["rssi"] as? JsonPrimitive)?.intOrNull ?: -100
         val ssid = (o["ssid"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
-        return when (o["frame"]?.jsonPrimitive?.content) {
-            "probe" -> Advert(Radio.ESP32, mac, !isLocallyAdministered(mac), rssi, nowMs, ssid = ssid, probeFingerprint = o["ie"]?.jsonPrimitive?.content)
+        return when (str("frame")) {
+            "probe" -> Advert(Radio.ESP32, mac, !isLocallyAdministered(mac), rssi, nowMs, ssid = ssid, probeFingerprint = str("ie"))
             "beacon" -> Advert(Radio.WIFI, mac, !isLocallyAdministered(mac), rssi, nowMs, ssid = ssid)
             else -> null
         }

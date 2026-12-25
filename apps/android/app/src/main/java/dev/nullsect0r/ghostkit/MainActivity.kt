@@ -78,7 +78,7 @@ class MainActivity : FragmentActivity() {
     private val importFrom = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val p = pendingPass ?: return@registerForActivityResult; pendingPass = null
         if (uri != null) graph.scope.launch {
-            val n = runCatching { graph.memory.restore(Gkx.decrypt(contentResolver.openInputStream(uri)!!.use { it.readBytes() }, p)) }.getOrNull()
+            val n = runCatching { graph.memory.restore(Gkx.decrypt(contentResolver.openInputStream(uri)!!.use { readCapped(it, Gkx.MAX_BYTES + 1) }, p)) }.getOrNull()
             p.fill(' ')
             toast(if (n != null) getString(R.string.data_done_import, n) else getString(R.string.data_failed_import))
         }

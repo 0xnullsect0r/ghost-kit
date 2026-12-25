@@ -121,7 +121,7 @@ dependencies {
     implementation("org.maplibre.gl:android-sdk:13.8.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Pack manifest signatures (Ed25519), as Blindspot verifies them.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Markdown for the offline guides (BSD-2).
     implementation("org.commonmark:commonmark:0.24.0")
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")

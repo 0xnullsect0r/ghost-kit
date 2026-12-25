@@ -47,6 +47,7 @@ object Esp {
             if (dest and 0xF0 != 0xD0 || orig and 0xF0 != 0xE0) { i++; continue }
             val origin = orig and 0x0F
             val checksum = origin == V1_CHECKSUM
+            if (checksum && len == 0) { i++; continue } // no room for the checksum byte
             val payloadEnd = if (checksum) end - 1 else end
             if (checksum) {
                 val sum = (i until end - 1).fold(0) { a, k -> a + data[k] }.toByte()

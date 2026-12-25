@@ -36,6 +36,8 @@ data class BackupContent(
 object Gkx {
     private val MAGIC = "GKX1".toByteArray()
     private const val ROUNDS = 310_000
+    /** Refuse bigger files before reading them: a backup of pins, spots and a watchlist is far smaller. */
+    const val MAX_BYTES = 32 * 1024 * 1024
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     fun encrypt(content: BackupContent, passphrase: CharArray, rounds: Int = ROUNDS): ByteArray {
@@ -49,7 +51,7 @@ object Gkx {
     }
 
     fun decrypt(file: ByteArray, passphrase: CharArray, rounds: Int = ROUNDS): BackupContent {
-        require(file.size > 4 + 16 + 12 + 16 && file.copyOfRange(0, 4).contentEquals(MAGIC)) { "not a Ghost Kit backup" }
+        require(file.size > 4 + 16 + 12 + 16 && file.size <= MAX_BYTES && file.copyOfRange(0, 4).contentEquals(MAGIC)) { "not a Ghost Kit backup" }
         val salt = file.copyOfRange(4, 20); val iv = file.copyOfRange(20, 32)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(passphrase, salt, rounds), GCMParameterSpec(128, iv))
