@@ -1261,7 +1261,7 @@
       "id": "remote-id-wifi",
       "category": "drone",
       "vendor": "ASTM F3411 Remote ID",
-      "device": "Drone broadcasting Remote ID (Wi-Fi beacon)",
+      "device": "Drone broadcasting Remote ID (Wi-Fi beacon or NaN)",
       "radio": "wifi",
       "match": {
         "wifi_ie": "FA0BBC0D"
@@ -1269,9 +1269,9 @@
       "confidence": 0.95,
       "source": "https://github.com/opendroneid/receiver-android/blob/master/Android/app/src/main/java/org/opendroneid/android/bluetooth/WiFiBeaconScanner.java",
       "added": "2026-12-17",
-      "last_verified": "2026-12-17",
+      "last_verified": "2026-12-24",
       "status": "active",
-      "notes": "Vendor-specific element with the ASD-STAN/ASTM OUI FA:0B:BC and type 0x0D in a Wi-Fi beacon.",
+      "notes": "Vendor-specific element with the ASD-STAN/ASTM OUI FA:0B:BC and type 0x0D in a Wi-Fi beacon. Remote ID over Wi-Fi NaN (Wi-Fi Aware service \"org.opendroneid.remoteid\", service-specific info = counter + message pack, see opendroneid-core-c odid_wifi.h and receiver-android WiFiNaNScanner.java) is handed to the classifier wrapped in the same element, so it matches here too.",
       "alone": true
     },
     {

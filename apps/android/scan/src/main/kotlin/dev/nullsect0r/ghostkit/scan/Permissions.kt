@@ -17,6 +17,13 @@ object Permissions {
 
     fun wifiScan(ctx: Context) = has(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
 
+    /**
+     * Wi-Fi Aware (NaN Remote ID): Nearby Wi-Fi devices on Android 13+, plus fine location because we don't declare
+     * it "neverForLocation" (detections go on the map at your location); fine location alone before 13.
+     */
+    fun wifiAware(ctx: Context) = has(ctx, Manifest.permission.ACCESS_FINE_LOCATION) &&
+        (Build.VERSION.SDK_INT < 33 || has(ctx, Manifest.permission.NEARBY_WIFI_DEVICES))
+
     fun location(ctx: Context) = has(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
 
     fun backgroundLocation(ctx: Context) = has(ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
@@ -36,6 +43,7 @@ object Permissions {
         add(Manifest.permission.ACCESS_FINE_LOCATION)
         add(Manifest.permission.ACCESS_COARSE_LOCATION)
         if (Build.VERSION.SDK_INT >= 31) { add(Manifest.permission.BLUETOOTH_SCAN); add(Manifest.permission.BLUETOOTH_CONNECT) }
-        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        // Same "Nearby devices" group as Bluetooth scan, so no extra prompt; used only on phones with Wi-Fi Aware.
+        if (Build.VERSION.SDK_INT >= 33) { add(Manifest.permission.NEARBY_WIFI_DEVICES); add(Manifest.permission.POST_NOTIFICATIONS) }
     }.toTypedArray()
 }

@@ -29,7 +29,7 @@ data class DroneInfo(
  */
 object RemoteId {
     const val MESSAGE_SIZE = 25
-    private val WIFI_PREFIX = byteArrayOf(0xFA.toByte(), 0x0B, 0xBC.toByte(), 0x0D)
+    internal val WIFI_PREFIX = byteArrayOf(0xFA.toByte(), 0x0B, 0xBC.toByte(), 0x0D)
 
     fun decode(a: Advert): DroneInfo? = when (a.radio) {
         Radio.BLE, Radio.RID -> a.serviceData["fffa"]?.let { d ->

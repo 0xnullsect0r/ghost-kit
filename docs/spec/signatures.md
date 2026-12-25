@@ -38,7 +38,7 @@ sourced work) and extended from public sources only.
 | `payload_ascii` | ble | this ASCII text appears in any manufacturer or service data |
 | `payload_regex` | ble | the manufacturer data, read as Latin-1, contains a match |
 | `ssid_regex` | wifi, esp32 | the network name matches (anchored `^`) |
-| `wifi_ie` | wifi | a vendor-specific information element starts with these bytes (OUI + type + ...) |
+| `wifi_ie` | wifi | a vendor-specific information element starts with these bytes (OUI + type + ...); Remote ID heard over Wi-Fi Aware (NaN) arrives wrapped in the beacon's FA:0B:BC 0x0D element, so `remote-id-wifi` covers both (see below) |
 | `probe_ie_prefix` | esp32 | the probe-request element fingerprint starts with this (`2,12,127,221:506f9a16...`) |
 
 Regexes must be anchored where noted, at most 200 characters, with no nested quantifiers, no back-references and
@@ -56,6 +56,17 @@ logged and can support a patrol-vehicle inference, but it never alerts.
 `camera-ssid-hint` matches setup hotspots of cheap Wi-Fi cameras by the app or model name they broadcast (V380,
 LookCam, Yoosee, CamHi, "ipcam", "spycam", ...). These names come from the cameras' own manuals and app listings.
 It is used by the hidden-camera sweep only (cameras don't alert by default) and is never proof.
+
+## Remote ID over Wi-Fi Aware (NaN)
+
+ASTM F3411 / ASD-STAN Remote ID has a third Wi-Fi transport besides the beacon: a drone publishes the Wi-Fi Aware
+(NAN) service `org.opendroneid.remoteid` (service ID = the first 6 bytes of its SHA-256, `88:69:19:9D:92:09`) and
+puts `[message counter][message or message pack]` in the service-specific info (public sources: opendroneid-core-c
+`odid_wifi.h`, opendroneid receiver-android `WiFiNaNScanner`). On phones with Wi-Fi Aware, `scan/WifiAwareSource`
+holds a passive subscription (never transmits) in Drive, and in Walk with the screen on. `core/detect/RemoteIdNan`
+turns each discovery into a Wi-Fi advert carrying `FA:0B:BC 0D` + the service info, so the `remote-id-wifi` signature
+and the Remote ID decoder handle it unchanged. Android hides the peer's MAC, so the advert's address is a locally
+administered stand-in (`02:4E:` + the peer handle) and there is no signal strength.
 
 ## Contributing a signature
 

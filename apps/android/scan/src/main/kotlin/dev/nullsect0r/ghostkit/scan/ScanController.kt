@@ -47,7 +47,7 @@ class ScanController(
     private val worker = Handler(thread.looper)
     private val sink = AdvertSink { a -> worker.post { handle(a) } }
     private val ble = BleSource(ctx, db, sink)
-    private val sources: List<RadioSource> = listOf(ble, WifiSource(ctx, sink), BtClassicSource(ctx, sink))
+    private val sources: List<RadioSource> = listOf(ble, WifiSource(ctx, sink), WifiAwareSource(ctx, sink), BtClassicSource(ctx, sink))
     val location = LocationTracker(ctx)
 
     private val _state = MutableStateFlow(LiveState())
