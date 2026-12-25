@@ -32,6 +32,8 @@ data class Pin(
     val vendor: String = "",
     val note: String? = null,
     val shared: Boolean = false,
+    /** The OpenStreetMap node this pin was submitted as (docs/spec/osm.md); null if never submitted. */
+    val osmNodeId: Long? = null,
 ) {
     val pos: LatLon get() = LatLon(lat, lon)
 }

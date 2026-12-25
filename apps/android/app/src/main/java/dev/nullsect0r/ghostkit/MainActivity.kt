@@ -119,6 +119,18 @@ class MainActivity : FragmentActivity() {
                     var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(Tab.DETECTOR) }
                     var focus by remember { androidx.compose.runtime.mutableStateOf<MapFocus?>(null) }
                     val score = remember(s.guideDone) { GhostScore.overall(g.guides, s.guideDone) }
+                    val osmSignedIn by g.osm.signedIn.collectAsStateWithLifecycle()
+                    val osmResult by g.osm.lastSignIn.collectAsStateWithLifecycle()
+                    LaunchedEffect(osmResult) {
+                        osmResult?.let { r ->
+                            toast(getString(when (r) {
+                                dev.nullsect0r.ghostkit.osm.Osm.SignIn.OK -> R.string.osm_signed_in
+                                dev.nullsect0r.ghostkit.osm.Osm.SignIn.DENIED -> R.string.osm_sign_in_denied
+                                dev.nullsect0r.ghostkit.osm.Osm.SignIn.FAILED -> R.string.osm_sign_in_failed
+                            }))
+                            g.osm.lastSignIn.value = null
+                        }
+                    }
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
                     LaunchedEffect(Unit) { StoreUpdates.onLaunch(this@MainActivity) }
@@ -180,6 +192,14 @@ class MainActivity : FragmentActivity() {
                                     showTrips = { on -> g.settings.update { it.copy(mapTrips = on) } },
                                 ), m, blindspotInstalled = Blindspot.installed(this),
                                 focus = focus, onFocused = { focus = null },
+                                osm = dev.nullsect0r.ghostkit.ui.map.OsmHooks(
+                                    enabled = s.osmSubmit && dev.nullsect0r.ghostkit.osm.Osm.available,
+                                    signedIn = osmSignedIn,
+                                    signIn = { g.osm.signIn(this) },
+                                    nearby = { p -> g.osm.nearby(p) },
+                                    submit = { p, t, c -> g.osm.submit(p, t, c) },
+                                    openNode = { id -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(dev.nullsect0r.ghostkit.osm.Osm.nodeUrl(id)))) } },
+                                ),
                                 startAt = installed.firstOrNull()?.box?.let { b -> dev.nullsect0r.blindspot.core.geo.LatLon((b.south + b.north) / 2, (b.west + b.east) / 2) },
                             )
                         },
@@ -227,7 +247,10 @@ class MainActivity : FragmentActivity() {
                                 requestBackgroundLocation = { backgroundLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                                 openSource = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) },
                                 checkUpdates = { g.scope.launch { StoreUpdates.checkNow(this@MainActivity) } },
-                            ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated, lockAvailable = AppLock.available(this))
+                                osmSignIn = { g.osm.signIn(this) },
+                                osmSignOut = { g.osm.signOut() },
+                            ), m, watch, spots.values.toList(), pins.size, updText?.first, g.signatures.updated, lockAvailable = AppLock.available(this),
+                                osmAvailable = dev.nullsect0r.ghostkit.osm.Osm.available, osmSignedIn = osmSignedIn)
                         },
                         tab = tab, onTab = { tab = it },
                     )
@@ -313,6 +336,12 @@ class MainActivity : FragmentActivity() {
 
     private fun handle(i: Intent?) {
         if (i?.action == ACTION_RESUME_SCAN) { Resume.dismiss(this); startScanning() }
+        // The OpenStreetMap sign-in coming back from the browser (docs/spec/osm.md).
+        val data = i?.data
+        if (i != null && data != null && i.action == Intent.ACTION_VIEW && graph.osm.isRedirect(data)) {
+            i.data = null // handled once, not again on recreation
+            graph.scope.launch { graph.osm.onRedirect(data) }
+        }
     }
 
     /** From the foreground, where Android allows starting a location/connected-device service. */
@@ -384,6 +413,7 @@ class MainActivity : FragmentActivity() {
         runCatching { graph.memory.close() }
         deleteDatabase(Db.NAME)
         DbKey.delete(this)
+        dev.nullsect0r.ghostkit.data.OsmToken.delete(this)
         java.io.File(filesDir, "datastore").deleteRecursively()
         cacheDir.deleteRecursively()
         androidx.work.WorkManager.getInstance(this).cancelAllWork()

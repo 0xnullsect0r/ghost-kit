@@ -44,6 +44,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- OpenStreetMap sign-in redirect (docs/spec/osm.md); PKCE + state make a hijacked redirect useless. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dev.nullsect0r.ghostkit" android:host="osm-callback" />
+            </intent-filter>
         </activity>
 
         <service

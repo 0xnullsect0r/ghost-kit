@@ -154,6 +154,8 @@ class Memory(private val db: Db, private val clock: () -> Long = System::current
     suspend fun removeSpot(id: String) = lock.withLock { dao.deleteSpot(id); _spots.value = _spots.value - id }
     suspend fun removePin(id: String) = lock.withLock { deletePin(id) }
     suspend fun setPinNote(id: String, note: String?) = lock.withLock { _pins.value[id]?.let { savePin(it.copy(note = note)) } }
+    /** After a successful OpenStreetMap upload (docs/spec/osm.md): the pin can't be offered again. */
+    suspend fun setPinOsmNode(id: String, nodeId: Long) = lock.withLock { _pins.value[id]?.let { savePin(it.copy(osmNodeId = nodeId)) } }
 
     suspend fun addWatch(w: WatchlistEntry) = lock.withLock { dao.watch(WatchRow(w.id, json.encodeToString(WatchlistEntry.serializer(), w))); _watchlist.value = _watchlist.value + w }
     suspend fun removeWatch(id: String) = lock.withLock { dao.deleteWatch(id); _watchlist.value = _watchlist.value.filter { it.id != id } }

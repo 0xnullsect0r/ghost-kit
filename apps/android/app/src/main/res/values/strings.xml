@@ -332,4 +332,42 @@
     <string name="update_install">Update now</string>
     <string name="set_sig_updates">Signature updates</string>
     <string name="set_sig_updates_desc">Weekly, on Wi-Fi, from Ghost Kit\'s public repository, checked against the app\'s own signing key. Database from %1$s.</string>
+
+    <!-- OpenStreetMap submission (docs/spec/osm.md) -->
+    <string name="set_osm">OpenStreetMap</string>
+    <string name="osm_setting">Submit cameras to OpenStreetMap</string>
+    <string name="osm_setting_desc">Off by default. Lets you add a confirmed fixed camera to OpenStreetMap, one at a time, after you review exactly what is sent: that one point and its tags, publicly, under your OpenStreetMap account (ODbL licence). It then shows up on DeFlock and in Blindspot. Never your trips or scan history.</string>
+    <string name="osm_unavailable">Not available in this build (no OpenStreetMap app registration).</string>
+    <string name="osm_sign_in">Sign in to OpenStreetMap</string>
+    <string name="osm_sign_in_sub">Opens openstreetmap.org in your browser. Ghost Kit asks only to modify the map; it never sees your password.</string>
+    <string name="osm_sign_out">Sign out of OpenStreetMap</string>
+    <string name="osm_sign_out_sub">Deletes the access token from this phone. You can also revoke it on openstreetmap.org under My Settings, OAuth 2 applications.</string>
+    <string name="osm_signed_in">Signed in to OpenStreetMap.</string>
+    <string name="osm_sign_in_denied">OpenStreetMap sign-in was cancelled.</string>
+    <string name="osm_sign_in_failed">OpenStreetMap sign-in failed. Try again.</string>
+    <string name="osm_submit">Submit to OpenStreetMap</string>
+    <string name="osm_pin_submitted">On OpenStreetMap as node %1$d.</string>
+    <string name="osm_view">View on OpenStreetMap</string>
+    <string name="osm_review_label">OpenStreetMap</string>
+    <string name="osm_review_title">Review before sending</string>
+    <string name="osm_review_body">Only this point and these tags are sent, in one changeset under your OpenStreetMap account. Edits on OpenStreetMap are public and permanent in its history. Check the place on the map first: it is where Ghost Kit placed the camera, which can be a few metres off.</string>
+    <string name="osm_position">Position</string>
+    <string name="osm_tags">Tags</string>
+    <string name="osm_key">Key</string>
+    <string name="osm_value">Value</string>
+    <string name="osm_remove_tag">Remove tag %1$s</string>
+    <string name="osm_add_tag">Add a tag</string>
+    <string name="osm_comment">Changeset comment</string>
+    <string name="osm_fix_tags">Every tag needs a key and a value (at most 255 characters, no key twice), man_made=surveillance must stay, and the comment can\'t be empty.</string>
+    <string name="osm_dupes_checking">Checking OpenStreetMap for cameras already mapped here…</string>
+    <string name="osm_dupes_none">No surveillance camera is mapped within 30 m.</string>
+    <string name="osm_dupes_failed">Couldn\'t check for cameras already mapped here. Look on openstreetmap.org before uploading.</string>
+    <plurals name="osm_dupes_found">
+        <item quantity="one">%1$d surveillance camera is already mapped within 30 m (nearest %2$d m). If it\'s the same one, don\'t upload.</item>
+        <item quantity="other">%1$d surveillance cameras are already mapped within 30 m (nearest %2$d m). If one is the same, don\'t upload.</item>
+    </plurals>
+    <string name="osm_upload">Upload</string>
+    <string name="osm_upload_anyway">It\'s a different camera: upload</string>
+    <string name="osm_uploading">Uploading…</string>
+    <string name="osm_done">Added to OpenStreetMap as node %1$d. Thank you.</string>
 </resources>

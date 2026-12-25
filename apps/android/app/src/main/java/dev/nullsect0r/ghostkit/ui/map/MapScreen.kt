@@ -44,6 +44,7 @@ import dev.nullsect0r.ghostkit.core.memory.Pin
 import dev.nullsect0r.ghostkit.core.memory.PinKind
 import dev.nullsect0r.ghostkit.core.memory.SpotOrigin
 import dev.nullsect0r.ghostkit.core.memory.SpotState
+import dev.nullsect0r.ghostkit.core.osm.OsmTags
 import dev.nullsect0r.ghostkit.packs.RegionInfo
 import dev.nullsect0r.ghostkit.ui.label
 import dev.nullsect0r.ghostkit.ui.theme.ButtonKind
@@ -92,7 +93,9 @@ fun MapScreen(
     startAt: LatLon? = null,
     focus: MapFocus? = null,
     onFocused: () -> Unit = {},
+    osm: OsmHooks = OsmHooks(),
 ) {
+    var review by remember { mutableStateOf<Pin?>(null) }
     var cams by rememberSaveable { mutableStateOf(true) }
     var pinsOn by rememberSaveable { mutableStateOf(true) }
     var spotsOn by rememberSaveable { mutableStateOf(true) }
@@ -161,13 +164,15 @@ fun MapScreen(
     }
     val s = sel
     if (s != null) {
-        ModalBottomSheet(onDismissRequest = { sel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ModalBottomSheet(onDismissRequest = { sel = null; review = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Tokens.ink2, shape = RectangleShape) {
-            Column(Modifier.fillMaxWidth().padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
-                when (s) {
-                    is Pin -> PinSheet(s, nowMs, blindspotInstalled, actions) { sel = null }
-                    is Camera -> CameraSheet(s, blindspotInstalled, actions) { sel = null }
-                    is LearnedSpot -> SpotSheet(s, actions) { sel = null }
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Tokens.space3), verticalArrangement = Arrangement.spacedBy(Tokens.space2)) {
+                val r = review
+                when {
+                    r != null && s is Pin && r.id == s.id -> OsmReviewSheet(r, osm) { review = null; sel = null }
+                    s is Pin -> PinSheet(s, nowMs, blindspotInstalled, actions, osm, onSubmit = { review = s }) { sel = null }
+                    s is Camera -> CameraSheet(s, blindspotInstalled, actions) { sel = null }
+                    s is LearnedSpot -> SpotSheet(s, actions) { sel = null }
                 }
                 Spacer(Modifier.height(Tokens.space4))
             }
@@ -189,7 +194,7 @@ fun MapChips(layers: MapLayers, onToggle: (MapLayer) -> Unit, onStates: () -> Un
 }
 
 @Composable
-private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, close: () -> Unit) {
+private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, osm: OsmHooks, onSubmit: () -> Unit, close: () -> Unit) {
     val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
     Text(stringResource(p.category.label()).uppercase(), style = Type.label, color = Tokens.label)
     Text(p.vendor.ifEmpty { stringResource(p.category.label()) }, style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
@@ -204,6 +209,12 @@ private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, clo
         GkButton(stringResource(R.string.mark_false), { a.markPin(p, false); close() }, Modifier.weight(1f), kind = ButtonKind.SECONDARY, dense = true)
     }
     GkButton(stringResource(if (blindspot) R.string.route_around else R.string.get_blindspot), { a.routeAround(p.pos, p.vendor); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+    p.osmNodeId?.let { id ->
+        Text(stringResource(R.string.osm_pin_submitted, id), style = Type.small, color = Tokens.paper)
+        GkButton(stringResource(R.string.osm_view), { osm.openNode(id) }, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
+    }
+    // Only a confirmed fixed camera, only with sharing on, and only after the review sheet (docs/spec/osm.md).
+    if (osm.enabled && OsmTags.canSubmit(p)) GkButton(stringResource(R.string.osm_submit), onSubmit, Modifier.fillMaxWidth(), kind = ButtonKind.SECONDARY)
     GkButton(stringResource(R.string.pin_delete), { a.deletePin(p); close() }, Modifier.fillMaxWidth(), kind = ButtonKind.DANGER)
 }
 

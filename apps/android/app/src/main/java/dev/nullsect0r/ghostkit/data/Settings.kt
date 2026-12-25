@@ -41,6 +41,8 @@ data class Settings(
     val guideDone: Set<String> = emptySet(),
     /** The map's "Your trips" layer (PLAN §5.2; off by default). */
     val mapTrips: Boolean = false,
+    /** Submit confirmed fixed cameras to OpenStreetMap, one at a time after a review (PLAN §1 Sharing; off by default). */
+    val osmSubmit: Boolean = false,
 )
 
 internal val Context.store by preferencesDataStore("settings")

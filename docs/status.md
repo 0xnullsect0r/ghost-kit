@@ -2,6 +2,13 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Per-item OpenStreetMap submission of confirmed fixed cameras (off by default; review sheet, editable DeFlock tags,
+  30 m duplicate check, OAuth 2 + PKCE): `docs/spec/osm.md`. **Needs the OSM OAuth app registered** (values in that
+  spec; redirect `dev.nullsect0r.ghostkit://osm-callback`) and its client id set as the `OSM_CLIENT_ID` Actions
+  variable; until then Settings shows it as unavailable.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

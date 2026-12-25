@@ -39,6 +39,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # OpenStreetMap OAuth client id (docs/spec/osm.md); public, unset means the feature shows as unavailable.
+          OSM_CLIENT_ID: ${{ vars.OSM_CLIENT_ID }}
         run: |
           v="${GITHUB_REF_NAME#v}"
           base="${v%%-*}"
