@@ -2,6 +2,11 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Unreleased
+
+- Remote ID over Wi-Fi Aware (NaN): passive subscribe to `org.opendroneid.remoteid` on phones with Wi-Fi Aware
+  (Drive, screen-on Walk), classified by the existing `remote-id-wifi` signature. Unit-tested; not yet on hardware.
+
 ## 0.2.1: field captures (2026-12-24)
 
 - Settings → "Export a field capture" (PLAN §6, §10 item 10): the devices heard in the last five minutes that matched

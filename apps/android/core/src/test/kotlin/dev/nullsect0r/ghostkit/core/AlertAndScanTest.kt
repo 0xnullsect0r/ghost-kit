@@ -108,10 +108,13 @@ class AlertAndScanTest {
         val walkOff = ScanPolicy.of(ScanMode.WALK, screenOn = false)
         assertFalse(walkOff.bleUnfiltered) // unfiltered scans are suspended screen-off anyway
         assertNull(walkOff.wifiIntervalMs)
+        assertFalse(walkOff.wifiAware)
+        assertTrue(ScanPolicy.of(ScanMode.WALK, screenOn = true).wifiAware)
+        assertFalse(ScanPolicy.of(ScanMode.LOW_POWER, screenOn = true).wifiAware)
         val drive = ScanPolicy.of(ScanMode.DRIVE, screenOn = false)
         assertEquals(BleScan.LOW_LATENCY, drive.ble)
         assertEquals(30_000L, drive.wifiIntervalMs)
-        assertTrue(drive.btClassicIntervalMs != null && drive.addOns)
+        assertTrue(drive.btClassicIntervalMs != null && drive.addOns && drive.wifiAware)
         assertEquals(drive, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false, alwaysOnFull = true))
         assertEquals(BleScan.OPPORTUNISTIC, ScanPolicy.of(ScanMode.LOW_POWER, screenOn = false).ble)
     }

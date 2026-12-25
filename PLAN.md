@@ -272,6 +272,7 @@ Room entities (all in the encrypted DB):
 | Wi-Fi scan throttling (4 per 2 min foreground, 1 per 30 min background) | Spend the budget in Drive mode; listen passively to other apps' scans; explain the developer-option toggle |
 | BLE: unfiltered scans pause with the screen off; >5 scan starts per 30 s silently throttled | ScanFilters for screen-off (UUIDs, company IDs, OUI-irrelevant); one long-running scan, not restarts; opportunistic mode in Low power; a scheduler with a start-rate guard |
 | MAC randomisation | Classify on payload, company IDs, UUIDs, names; follower identity from payload windows (AirGuard method) |
+| Wi-Fi Aware (NaN Remote ID) only on some phones; it pauses while a hotspot or Wi-Fi Direct is in use, hides the peer's MAC and gives no RSSI | Optional source: only where `FEATURE_WIFI_AWARE` and `isAvailable`, re-attached on `ACTION_WIFI_AWARE_STATE_CHANGED`; passive subscribe in Drive and screen-on Walk only; BLE and beacon Remote ID cover every phone |
 | No monitor mode → Flock probe requests invisible | Say so; rely on the map; optional ESP32 |
 | Flock/vendors change firmware; signatures die | `status` + `last_verified` per signature; DB updates out of band from app releases |
 | False positives (Espressif/generic chip OUIs, phones) | Confidence weighting, co-occurrence, learned spots, user marks; generic chip OUIs never alert alone |

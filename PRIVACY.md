@@ -24,6 +24,10 @@ Full MAC addresses are never stored. Location is used only to place pins and lea
 app, and again after a minute away. It is Android's system prompt: Ghost Kit never sees your biometrics or PIN.
 Alerts and their Real/False buttons keep working while it's locked.
 
+**Wi-Fi Aware.** On phones that support it, Ghost Kit listens passively for drones' Remote ID over Wi-Fi Aware
+(Android's "Nearby Wi-Fi devices" permission). It never publishes a service or transmits to the drone, and a drone
+heard this way is stored like any other detection.
+
 ## Network
 
 The only network requests Ghost Kit makes:

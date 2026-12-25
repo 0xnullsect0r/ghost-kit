@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The radios (PLAN §5.1): BLE, Wi-Fi, Bluetooth Classic. Each source turns what Android reports into core Adverts;
+// The radios (PLAN §5.1): BLE, Wi-Fi, Wi-Fi Aware (NaN Remote ID), Bluetooth Classic. Each source turns what Android reports into core Adverts;
 // the classifying, alerting and scheduling logic lives in core.
 android {
     namespace = "dev.nullsect0r.ghostkit.scan"
