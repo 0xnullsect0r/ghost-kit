@@ -110,7 +110,10 @@ class MoreStatesScreenshotTest {
         compose.setContent { GhostKitTheme { Box(Modifier.fillMaxSize().background(Tokens.ink)) { content() } } }
         compose.waitForIdle()
         open()
-        if (frozenClock) compose.mainClock.advanceTimeBy(1_000) else compose.waitForIdle()
+        if (frozenClock) {
+            // The dialog's window is attached by a main-looper task, which the frozen compose clock doesn't run.
+            repeat(3) { compose.mainClock.advanceTimeBy(500); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        } else compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/$name.png", roborazziOptions = options)
         compose.onNode(isDialog()).checkRoboAccessibility(a11y, options)
     }

@@ -320,7 +320,8 @@ fun GkTextField(
                     keyboardOptions = KeyboardOptions(imeAction = imeAction, keyboardType = if (password) androidx.compose.ui.text.input.KeyboardType.Password else androidx.compose.ui.text.input.KeyboardType.Text),
                     visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
                     keyboardActions = KeyboardActions(onAny = { onIme() }),
-                    modifier = Modifier.fillMaxWidth().semantics { if (label == null) contentDescription = placeholder },
+                    // TalkBack names the field by its label (the Label above isn't tied to it), else by the placeholder.
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label ?: placeholder },
                 )
             }
             if (value.isNotEmpty()) GkIconButton(Icons.Outlined.Close, stringResource(R.string.common_clear), { onChange("") }, filled = false, tint = T.paper)
