@@ -14,9 +14,11 @@ One short entry per milestone (PLAN §9), newest first.
   builds of 2026-12-25 pass: no SDKs; app fetch hosts are only the pack server, GitHub releases (and api.github.com in
   the github build); the rest are inert library strings. PRIVACY.md lists each server and when it is contacted.
 - `scripts/net-audit.sh` (runtime: headless GMS-free emulator with `-tcpdump`, uid-attributed sockets, DNS/SNI names
-  vs the allow-list, plus the DB-encrypted and wipe checks) is written but has **not been run yet**: the emulator run
-  was stopped by the shared memory cap. Its report parser is tested on synthetic captures only. Run it once on a free
-  machine or Ari's phone (`--serial`).
+  vs the allow-list, plus the DB-encrypted and wipe checks). Run 2026-12-25 on the GMS-free `ghostkit` AVD with the
+  github debug build: the app's only connection was blindspot.aricummings.com (the DC map pack); everything else in the
+  capture was Android itself (connectivity check, time, remote provisioning). The database file is encrypted. The
+  wipe step was skipped (the script couldn't reach Settings -> Wipe everything on screen); wipe was last verified by
+  hand on the emulator in M4.
 - Fixes: the app lock now hides the Recents thumbnail on Android 10-12; field captures drop more personal names, names spelling out an address, and probed network names; no "getting closer" re-alert after one weak first packet; forged QR pin times are refused.
 - M13 prep: `docs/field-test.md` (printable sheet for the 10 field checks) and `scripts/battery-report.sh` (batterystats
   over adb: %/h, Ghost Kit's share, BLE/Wi-Fi/GPS, wakelocks, alarms, jobs; parser tested on a fixture).
