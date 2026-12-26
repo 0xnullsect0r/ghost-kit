@@ -2,6 +2,12 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## 0.3.1: OpenStreetMap submission switched on (2026-12-25)
+
+- The OSM OAuth app is registered (docs/spec/osm.md) and release builds carry its client id, so Settings → "Submit
+  cameras to OpenStreetMap" is available. Sign-in and upload are unit-tested against a mock server; not yet tried
+  against openstreetmap.org from a phone.
+
 ## 0.3.0: signatures, Spanish, Wi-Fi Aware drones, OSM submission (2026-12-25)
 
 - Screenshot + accessibility (ATF) tests now cover every designed state: each detection kind, radio problems, map sheets, settings dialogs, QR edge cases, the watch's alert/status screens and tile, and the car's POI list; TalkBack fixes for scores, chips, the map and the signal graph.

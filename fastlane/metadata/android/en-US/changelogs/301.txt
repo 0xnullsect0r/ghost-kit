@@ -1,0 +1,1 @@
+OpenStreetMap camera submission is now available: in Settings, sign in with your OSM account, then submit a confirmed fixed camera from its pin after a review.

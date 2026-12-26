@@ -10,6 +10,11 @@ OkHttp), `app/osm/Osm.kt` (sign-in, token, submit), `data/OsmToken.kt` (encrypte
 
 ## Registering the OAuth 2 application (Ari, once)
 
+**Done 2026-12-25:** registered on openstreetmap.org as application 15450 ("Ghost Kit", owned by Ari's OSM account),
+public client, `write_api` only, redirect `dev.nullsect0r.ghostkit://osm-callback`. Client ID
+`VNT2axrhGEYQJm4rU8WZ82cUTEdnRJf1R60J1uAk23I` (public: it ships in every APK) is the repository variable `OSM_CLIENT_ID`;
+OSM also shows a client secret, which PKCE doesn't use; it is kept in the Aetheris Pass vault, not in the repo.
+
 On openstreetmap.org, signed in as the account that will own the app: My Settings → OAuth 2 applications → Register
 new application.
 

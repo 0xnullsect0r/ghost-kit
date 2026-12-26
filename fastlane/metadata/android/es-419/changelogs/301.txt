@@ -1,0 +1,1 @@
+Ya puedes enviar cámaras a OpenStreetMap: en Ajustes, inicia sesión con tu cuenta de OSM y envía una cámara fija confirmada desde su marcador, tras revisarla.
