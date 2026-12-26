@@ -154,14 +154,21 @@ fun Panel(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(
     Column(modifier.background(T.ink2).border(1.dp, border).padding(padding), content = content)
 }
 
-/** A bordered status chip: a mono label, an optional icon. */
+/**
+ * A bordered status chip: a mono label, an optional icon. With [selected] it is a toggle (a filter, a map layer) and
+ * TalkBack says checked / not checked, since the lit colour alone doesn't.
+ */
 @Composable
-fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = T.paper, onClick: (() -> Unit)? = null) {
+fun Chip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = T.paper, onClick: (() -> Unit)? = null, selected: Boolean? = null) {
     Row(
         modifier
             .background(T.ink2)
             .border(1.dp, T.line)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(when {
+                onClick == null -> Modifier
+                selected != null -> Modifier.toggleable(selected, role = Role.Checkbox) { onClick() }
+                else -> Modifier.clickable(role = Role.Button, onClick = onClick)
+            })
             .heightIn(min = 32.dp)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -313,7 +320,8 @@ fun GkTextField(
                     keyboardOptions = KeyboardOptions(imeAction = imeAction, keyboardType = if (password) androidx.compose.ui.text.input.KeyboardType.Password else androidx.compose.ui.text.input.KeyboardType.Text),
                     visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
                     keyboardActions = KeyboardActions(onAny = { onIme() }),
-                    modifier = Modifier.fillMaxWidth().semantics { if (label == null) contentDescription = placeholder },
+                    // TalkBack names the field by its label (the Label above isn't tied to it), else by the placeholder.
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label ?: placeholder },
                 )
             }
             if (value.isNotEmpty()) GkIconButton(Icons.Outlined.Close, stringResource(R.string.common_clear), { onChange("") }, filled = false, tint = T.paper)

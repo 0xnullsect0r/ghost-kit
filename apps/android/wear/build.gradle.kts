@@ -5,6 +5,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("io.github.takahirom.roborazzi")
 }
 
 // The watch build's versionCode is WEAR_OFFSET + the phone's (the Aetheris scheme): both APKs share one listing.
@@ -51,8 +52,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+    }
 }
+
+// Screenshot tests of the watch's designed states (PLAN §10), as the phone app: record / verifyRoborazziDebug.
+roborazzi { outputDir.set(layout.projectDirectory.dir("src/test/screenshots")) }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
@@ -76,4 +83,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    val roborazzi = "1.82.0"
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:$roborazzi")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:$roborazzi")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-accessibility-check:$roborazzi")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

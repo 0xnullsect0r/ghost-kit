@@ -15,6 +15,7 @@ import androidx.car.app.model.CarLocation
 import androidx.car.app.model.Distance
 import androidx.car.app.model.DistanceSpan
 import androidx.car.app.model.ItemList
+import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Metadata
 import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
@@ -63,12 +64,21 @@ class PinsScreen(car: CarContext) : Screen(car) {
             .take(6)
         val list = ItemList.Builder().setNoItemsMessage(carContext.getString(R.string.car_no_pins))
         pins.forEach { p -> list.addItem(row(p, here)) }
+        val strip = ActionStrip.Builder().addAction(Action.Builder().setTitle(carContext.getString(R.string.car_refresh)).setOnClickListener { invalidate() }.build()).build()
+        // The map template insists on a distance for every place row; with no location fix there is none, so the
+        // pins are a plain list until one arrives (building the map template then would crash the car screen).
+        if (here == null && pins.isNotEmpty()) return ListTemplate.Builder()
+            .setTitle(carContext.getString(R.string.app_name))
+            .setHeaderAction(Action.APP_ICON)
+            .setSingleList(list.build())
+            .setActionStrip(strip)
+            .build()
         return PlaceListMapTemplate.Builder()
             .setTitle(carContext.getString(R.string.app_name))
             .setHeaderAction(Action.APP_ICON)
             .setItemList(list.build())
             .setCurrentLocationEnabled(here != null)
-            .setActionStrip(ActionStrip.Builder().addAction(Action.Builder().setTitle(carContext.getString(R.string.car_refresh)).setOnClickListener { invalidate() }.build()).build())
+            .setActionStrip(strip)
             .build()
     }
 
@@ -79,12 +89,12 @@ class PinsScreen(car: CarContext) : Screen(car) {
             title.setSpan(DistanceSpan.create(Distance.create(if (m >= 1000) m / 1000 else m, if (m >= 1000) Distance.UNIT_KILOMETERS else Distance.UNIT_METERS)), 0, 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         }
         val ago = ((System.currentTimeMillis() - p.lastSeen) / 60_000).toInt()
-        return Row.Builder()
+        val row = Row.Builder()
             .setTitle(title)
             .addText(carContext.getString(if (p.kind == PinKind.FIXED) R.string.car_fixed else R.string.car_sighting, carContext.getString(Notifier.categoryName(p.category)), ago))
-            .setMetadata(Metadata.Builder().setPlace(Place.Builder(CarLocation.create(p.lat, p.lon)).setMarker(PlaceMarker.Builder().build()).build()).build())
             .setOnClickListener { screenManager.push(PinDetail(carContext, p)) }
-            .build()
+        if (here != null) row.setMetadata(Metadata.Builder().setPlace(Place.Builder(CarLocation.create(p.lat, p.lon)).setMarker(PlaceMarker.Builder().build()).build()).build())
+        return row.build()
     }
 }
 

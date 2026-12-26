@@ -4,6 +4,7 @@ One short entry per milestone (PLAN §9), newest first.
 
 ## Unreleased
 
+- Screenshot + accessibility (ATF) tests now cover every designed state: each detection kind, radio problems, map sheets, settings dialogs, QR edge cases, the watch's alert/status screens and tile, and the car's POI list; TalkBack fixes for scores, chips, the map and the signal graph.
 - Remote ID over Wi-Fi Aware (NaN): passive subscribe to `org.opendroneid.remoteid` on phones with Wi-Fi Aware
   (Drive, screen-on Walk), classified by the existing `remote-id-wifi` signature. Unit-tested; not yet on hardware.
 - Fixes: an ignored ("my own") tracker no longer raises "following you"; a follower alert after a MAC rotation names the right tracker; a clock set back no longer silences alerts; an expired pin is not revived before the daily cleanup; an auto-muted spot you keep passing no longer unmutes after 90 days.

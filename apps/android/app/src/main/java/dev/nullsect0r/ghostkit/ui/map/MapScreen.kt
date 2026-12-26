@@ -34,6 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import dev.nullsect0r.blindspot.core.geo.LatLon
@@ -134,10 +137,12 @@ fun MapScreen(
                             r.id in installed -> stringResource(R.string.map_installed)
                             else -> null
                         }) {
+                            // TalkBack: every row's button says which state it acts on, not a list of identical "Get"s.
+                            fun named(d: String) = Modifier.semantics { contentDescription = d }
                             when {
-                                p != null -> GkButton(stringResource(R.string.action_cancel), { actions.cancel(r) }, kind = ButtonKind.GHOST, dense = true)
-                                r.id in installed -> GkButton(stringResource(R.string.action_remove), { actions.delete(r) }, kind = ButtonKind.GHOST, dense = true)
-                                else -> GkButton(stringResource(R.string.action_get), { actions.download(r) }, kind = ButtonKind.GHOST, dense = true)
+                                p != null -> GkButton(stringResource(R.string.action_cancel), { actions.cancel(r) }, named(stringResource(R.string.map_cancel_state, r.name)), kind = ButtonKind.GHOST, dense = true)
+                                r.id in installed -> GkButton(stringResource(R.string.action_remove), { actions.delete(r) }, named(stringResource(R.string.map_remove_state, r.name)), kind = ButtonKind.GHOST, dense = true)
+                                else -> GkButton(stringResource(R.string.action_get), { actions.download(r) }, named(stringResource(R.string.map_get_state, r.name)), kind = ButtonKind.GHOST, dense = true)
                             }
                         }
                         Rule()
@@ -146,7 +151,12 @@ fun MapScreen(
             }
         } else {
             val shown = layers.copy(showCameras = cams, showPins = pinsOn, showSpots = spotsOn)
-            GkMap(shown, move, nowMs, Modifier.fillMaxSize(),
+            // TalkBack can't see what MapLibre draws: say what's on the map, and give the newest pins as actions.
+            val mapDesc = stringResource(R.string.map_desc, if (pinsOn) layers.pins.size else 0, if (cams) layers.cameras.size else 0)
+            val pinActions = if (!pinsOn) emptyList() else layers.pins.sortedByDescending { it.lastSeen }.take(MAX_PIN_ACTIONS).map { p ->
+                CustomAccessibilityAction(stringResource(R.string.map_open_pin, p.vendor.ifEmpty { stringResource(p.category.label()) })) { sel = p; true }
+            }
+            GkMap(shown, move, nowMs, Modifier.fillMaxSize().semantics { contentDescription = mapDesc; customActions = pinActions },
                 onPin = { sel = it }, onCamera = { sel = it }, onSpot = { sel = it })
             MapChips(shown, onToggle = { l ->
                 when (l) {
@@ -180,21 +190,23 @@ fun MapScreen(
     }
 }
 
+private const val MAX_PIN_ACTIONS = 20
+
 /** The layer chips over the map: lit when the layer is on. */
 @Composable
 fun MapChips(layers: MapLayers, onToggle: (MapLayer) -> Unit, onStates: () -> Unit, modifier: Modifier = Modifier) {
     fun tint(on: Boolean) = if (on) Tokens.accentBright else Tokens.label
     Row(modifier.horizontalScroll(rememberScrollState()).padding(Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
-        Chip(pluralStringResource(R.plurals.map_layer_cameras, layers.cameras.size, layers.cameras.size), color = tint(layers.showCameras), onClick = { onToggle(MapLayer.CAMERAS) })
-        Chip(pluralStringResource(R.plurals.map_layer_pins, layers.pins.size, layers.pins.size), color = tint(layers.showPins), onClick = { onToggle(MapLayer.PINS) })
-        Chip(stringResource(R.string.map_layer_spots), color = tint(layers.showSpots), onClick = { onToggle(MapLayer.SPOTS) })
-        Chip(stringResource(R.string.map_layer_trips), color = tint(layers.showTrips), onClick = { onToggle(MapLayer.TRIPS) })
+        Chip(pluralStringResource(R.plurals.map_layer_cameras, layers.cameras.size, layers.cameras.size), color = tint(layers.showCameras), onClick = { onToggle(MapLayer.CAMERAS) }, selected = layers.showCameras)
+        Chip(pluralStringResource(R.plurals.map_layer_pins, layers.pins.size, layers.pins.size), color = tint(layers.showPins), onClick = { onToggle(MapLayer.PINS) }, selected = layers.showPins)
+        Chip(stringResource(R.string.map_layer_spots), color = tint(layers.showSpots), onClick = { onToggle(MapLayer.SPOTS) }, selected = layers.showSpots)
+        Chip(stringResource(R.string.map_layer_trips), color = tint(layers.showTrips), onClick = { onToggle(MapLayer.TRIPS) }, selected = layers.showTrips)
         Chip(stringResource(R.string.map_states), onClick = onStates)
     }
 }
 
 @Composable
-private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, osm: OsmHooks, onSubmit: () -> Unit, close: () -> Unit) {
+internal fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, osm: OsmHooks, onSubmit: () -> Unit, close: () -> Unit) {
     val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
     Text(stringResource(p.category.label()).uppercase(), style = Type.label, color = Tokens.label)
     Text(p.vendor.ifEmpty { stringResource(p.category.label()) }, style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
@@ -219,7 +231,7 @@ private fun PinSheet(p: Pin, nowMs: Long, blindspot: Boolean, a: MapActions, osm
 }
 
 @Composable
-private fun CameraSheet(c: Camera, blindspot: Boolean, a: MapActions, close: () -> Unit) {
+internal fun CameraSheet(c: Camera, blindspot: Boolean, a: MapActions, close: () -> Unit) {
     Text(stringResource(R.string.cat_alpr).uppercase(), style = Type.label, color = Tokens.label)
     Text(c.brand ?: stringResource(R.string.camera_unknown_brand), style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
     c.operator?.let { Text(stringResource(R.string.camera_operator, it), style = Type.body, color = Tokens.bone) }
@@ -228,7 +240,7 @@ private fun CameraSheet(c: Camera, blindspot: Boolean, a: MapActions, close: () 
 }
 
 @Composable
-private fun SpotSheet(s: LearnedSpot, a: MapActions, close: () -> Unit) {
+internal fun SpotSheet(s: LearnedSpot, a: MapActions, close: () -> Unit) {
     Text(stringResource(R.string.set_spots).uppercase(), style = Type.label, color = Tokens.label)
     Text(s.label.ifEmpty { s.signalKey }, style = Type.h3, color = Tokens.bone, modifier = Modifier.semantics { heading() })
     Text(when {

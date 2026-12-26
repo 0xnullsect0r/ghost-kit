@@ -96,7 +96,7 @@
     <string name="sheet_uas_id">ID del dron: %1$s</string>
     <string name="sheet_drone_pos">Dron en %1$s, a %2$d m de altura</string>
     <string name="sheet_signal">Señal, últimos 5 minutos</string>
-    <string name="sheet_graph_desc">Gráfica de intensidad de señal, ahora %1$d dBm</string>
+    <string name="sheet_graph_desc">Intensidad de señal en los últimos 5 minutos: ahora %1$d dBm, máxima %2$d dBm</string>
     <string name="sheet_seen">Captado %1$d×, máximo %2$d dBm. Dirección: %3$s</string>
     <string name="sheet_private_address">privada (cambia con el tiempo)</string>
     <string name="sheet_watchlist">Lista de vigilancia</string>
@@ -251,6 +251,10 @@
     <string name="map_no_pack_title">Aún no hay mapa</string>
     <string name="map_no_pack_body">Los pines y el mapa de cámaras necesitan un mapa del estado: el mismo mapa sin conexión que usa Blindspot, más su lista de cámaras (OpenStreetMap / DeFlock). Se descarga una vez y luego todo funciona sin conexión. Tu ubicación nunca se envía.</string>
     <string name="map_get_state">Obtener %1$s</string>
+    <string name="map_remove_state">Quitar %1$s</string>
+    <string name="map_cancel_state">Dejar de descargar %1$s</string>
+    <string name="map_desc">Mapa: %1$d marcadores y %2$d cámaras. Usa las acciones para abrir un marcador.</string>
+    <string name="map_open_pin">Abrir marcador: %1$s</string>
     <string name="map_pick_state">Elige un estado</string>
     <string name="map_states">Estados</string>
     <string name="map_states_body">Solo se descargan el mapa y las cámaras (sin datos de rutas). Cada archivo se verifica con la lista firmada de Blindspot.</string>
@@ -292,6 +296,7 @@
     <string name="live_score_sub">Abre las guías para subirlo</string>
     <string name="guides_score_body">Cuánto del sistema tienes en marcha, ponderado según cuánto ayuda de verdad cada paso. Se guarda solo en este teléfono.</string>
     <string name="guides_layers">Cinco capas</string>
+    <string name="score_desc">%1$d de 100</string>
     <string name="guides_read">Lectura</string>
     <string name="guides_living">El sistema de vida</string>
     <string name="guides_ratings">Cada medida, calificada</string>

@@ -41,13 +41,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('apps/android/app/build.gradle.kts') }}
+          key: robolectric-${{ hashFiles('apps/android/app/build.gradle.kts', 'apps/android/wear/build.gradle.kts') }}
           restore-keys: robolectric-
       - run: ./gradlew --no-daemon --console=plain :core:test :scan:testDebugUnitTest :data:testDebugUnitTest :guides:testDebugUnitTest :app:testGithubDebugUnitTest :app:lintGithubDebug :wear:lintDebug
       - name: Android Auto POI app (play build)
         run: ./gradlew --no-daemon --console=plain :app:testPlayDebugUnitTest --tests 'dev.nullsect0r.ghostkit.car.*'
-      - name: Screenshot tests of the designed states (Roborazzi; PNGs in app/src/test/screenshots)
-        run: ./gradlew --no-daemon --console=plain :app:verifyRoborazziGithubDebug
+      - name: Screenshot tests of the designed states (Roborazzi; PNGs in app/ and wear/src/test/screenshots)
+        run: ./gradlew --no-daemon --console=plain :app:verifyRoborazziGithubDebug :wear:verifyRoborazziDebug
       - run: ./gradlew --no-daemon --console=plain :app:assembleGithubRelease :app:bundlePlayRelease :wear:assembleRelease
       - name: No-GMS guard (github flavour)
         working-directory: .
@@ -64,6 +64,7 @@ jobs:
           path: |
             apps/android/**/build/reports/tests/
             apps/android/app/build/outputs/roborazzi/
+            apps/android/wear/build/outputs/roborazzi/
           if-no-files-found: ignore
 
   firmware:

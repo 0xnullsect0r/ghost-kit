@@ -290,7 +290,7 @@ private fun PassphraseDialog(confirm: Boolean, onDone: (CharArray) -> Unit, onCa
                 if (confirm) GkTextField(b, { b = it }, label = stringResource(R.string.pass_again), password = true)
             }
         },
-        confirmButton = { TextButton({ onDone(a.toCharArray()) }, enabled = ok) { Text(stringResource(R.string.action_continue), style = Type.control, color = if (ok) Tokens.accentBright else Tokens.muted) } },
+        confirmButton = { TextButton({ onDone(a.toCharArray()) }, enabled = ok) { Text(stringResource(R.string.action_continue), style = Type.control, color = if (ok) Tokens.accentBright else Tokens.label) } }, // muted is under 4.5:1 on the dialog
         dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.action_cancel), style = Type.control, color = Tokens.paper) } },
     )
 }

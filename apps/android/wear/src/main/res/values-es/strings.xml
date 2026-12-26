@@ -16,5 +16,6 @@
     <string name="channel_alerts">Alertas</string>
     <string name="complication_title">GHOST</string>
     <string name="complication_desc">Alertas de Ghost Kit hoy: %1$d</string>
+    <string name="switch_to">Cambiar a %1$s</string>
     <string name="tile_desc">Ghost Kit: modo %1$s, %2$s</string>
 </resources>

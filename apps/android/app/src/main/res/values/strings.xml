@@ -92,7 +92,7 @@
     <string name="sheet_operator_id">Operator ID: %1$s</string>
     <string name="sheet_drone_note">Says: \"%1$s\"</string>
     <string name="sheet_signal">Signal, last 5 minutes</string>
-    <string name="sheet_graph_desc">Signal strength graph, now %1$d dBm</string>
+    <string name="sheet_graph_desc">Signal strength over the last 5 minutes: now %1$d dBm, strongest %2$d dBm</string>
     <string name="sheet_seen">Heard %1$d×, strongest %2$d dBm. Address: %3$s</string>
     <string name="sheet_private_address">private (changes over time)</string>
     <string name="sheet_watchlist">Watchlist</string>
@@ -238,6 +238,8 @@
     <string name="map_no_pack_title">No map yet</string>
     <string name="map_no_pack_body">Pins and the camera map need a state map: the same offline map Blindspot uses, plus its camera list (OpenStreetMap / DeFlock). Downloaded once, then everything works offline. Your location is never sent.</string>
     <string name="map_get_state">Get %1$s</string>
+    <string name="map_remove_state">Remove %1$s</string>
+    <string name="map_cancel_state">Stop downloading %1$s</string>
     <string name="map_pick_state">Choose a state</string>
     <string name="map_states">States</string>
     <string name="map_states_body">Only the map and the cameras are downloaded (no routing data). Each file is checked against Blindspot\'s signed list.</string>
@@ -254,6 +256,9 @@
     <string name="map_layer_spots">Learned spots</string>
     <string name="map_layer_trips">Your trips</string>
     <string name="map_my_location">Go to my location</string>
+    <!-- TalkBack: the map itself, and one action per pin so pins are reachable without seeing the map. -->
+    <string name="map_desc">Map: %1$d pins and %2$d cameras shown. Use actions to open a pin.</string>
+    <string name="map_open_pin">Open pin: %1$s</string>
     <plurals name="pin_count">
         <item quantity="one">Detected %1$d time: %2$s</item>
         <item quantity="other">Detected %1$d times, %2$s to %3$s</item>
@@ -275,6 +280,8 @@
     <string name="live_score_sub">Open the guides to raise it</string>
     <string name="guides_score_body">How much of the system you have in place, weighted by how much each step really helps. Stored only on this phone.</string>
     <string name="guides_layers">Five layers</string>
+    <!-- TalkBack: a score is read as one phrase, not "42" then "slash 100". -->
+    <string name="score_desc">%1$d out of 100</string>
     <string name="guides_read">Read</string>
     <string name="guides_living">The system of living</string>
     <string name="guides_ratings">Every measure, rated</string>
