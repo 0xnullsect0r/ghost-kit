@@ -15,9 +15,9 @@ Repo: https://github.com/0xnullsect0r/ghost-kit.git
 Binaries: https://github.com/0xnullsect0r/ghost-kit/releases/download/v%v/GhostKit-%v-fdroid.apk
 
 Builds:
-  - versionName: 0.2.1
-    versionCode: 201
-    commit: dea398439ac12e8208efd28f1e359a478f3d7fa4
+  - versionName: 0.3.0
+    versionCode: 300
+    commit: 0f69acb74a0b62b331934db92418b35336cc592a
     subdir: apps/android/app
     submodules: true
     gradle:
@@ -39,5 +39,5 @@ AllowedAPKSigningKeys: 92c0da99ead52ae063398766e373246f88d6285594309ffb102882089
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
 UpdateCheckData: apps/android/release.properties|versionCode=(\d+)|.|version=(.+)
-CurrentVersion: 0.2.1
-CurrentVersionCode: 201
+CurrentVersion: 0.3.0
+CurrentVersionCode: 300

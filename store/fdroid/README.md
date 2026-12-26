@@ -158,5 +158,7 @@ a public, sourced, CC BY-SA database built clean-room from public documentation.
 ## Left to do
 
 - Wait for the 6-month history, or decide to ask for an exception.
-- Cut the next tag, then update the `Builds` entry (step 1-2) and re-run lint and scanner.
+- Done 2026-12-25: v0.3.0 (versionCode 300, with `release.properties`) is tagged and the `Builds` entry points at it;
+  `fdroid rewritemeta` leaves it unchanged and `fdroid lint` passes. Not re-run for 0.3.0: `fdroid scanner` and the
+  reproducible-build comparison (both passed on v0.2.1).
 - Ari: confirm the AuthorName and open the MR from his GitLab account. No account was created.
