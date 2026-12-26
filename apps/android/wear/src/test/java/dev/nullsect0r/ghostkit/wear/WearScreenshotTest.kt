@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
@@ -39,7 +37,8 @@ class WearScreenshotTest {
     private val now = 1_700_000_000_000L
 
     private fun shot(name: String, content: @Composable () -> Unit) {
-        compose.setContent { GkWearTheme { Box(Modifier.fillMaxSize().background(WearTokens.ink)) { AppScaffold { ScreenScaffold { content() } } } } }
+        // No AppScaffold: its TimeText shows the wall clock, which would change every golden on every run.
+        compose.setContent { GkWearTheme { Box(Modifier.fillMaxSize().background(WearTokens.ink)) { content() } } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = options)
         compose.onRoot().checkRoboAccessibility(a11y, options)

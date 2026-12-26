@@ -24,11 +24,15 @@ class TileTest {
     @Before fun clear() {
         ctx.getSharedPreferences("state", 0).edit().clear().commit()
         WearState::class.java.getDeclaredField("_state").apply { isAccessible = true }
-            .let { (it.get(WearState) as kotlinx.coroutines.flow.MutableStateFlow<*>).value = null }
+            .let { @Suppress("UNCHECKED_CAST") (it.get(WearState) as kotlinx.coroutines.flow.MutableStateFlow<WearProtocol.State?>).value = null }
     }
 
     private fun root(): LayoutElementBuilders.Box {
-        val tile = Robolectric.setupService(GhostTileService::class.java).onTileRequest(RequestBuilders.TileRequest.Builder().build()).get()
+        // onTileRequest is protected (the tile host calls it): reach it the way the host does, by reflection here.
+        val svc = Robolectric.setupService(GhostTileService::class.java)
+        val m = GhostTileService::class.java.getDeclaredMethod("onTileRequest", RequestBuilders.TileRequest::class.java).apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val tile = (m.invoke(svc, RequestBuilders.TileRequest.Builder().build()) as com.google.common.util.concurrent.ListenableFuture<androidx.wear.tiles.TileBuilders.Tile>).get()
         return tile.tileTimeline!!.timelineEntries.single().layout!!.root as LayoutElementBuilders.Box
     }
 
