@@ -158,7 +158,11 @@ a public, sourced, CC BY-SA database built clean-room from public documentation.
 ## Left to do
 
 - Wait for the 6-month history, or decide to ask for an exception.
-- Done 2026-12-25: v0.3.0 (versionCode 300, with `release.properties`) is tagged and the `Builds` entry points at it;
-  `fdroid rewritemeta` leaves it unchanged and `fdroid lint` passes. Not re-run for 0.3.0: `fdroid scanner` and the
+- Done 2026-12-25: v0.3.1 (versionCode 301, with `release.properties`) is tagged and the `Builds` entry points at it;
+  `fdroid rewritemeta` leaves it unchanged and `fdroid lint` passes. Not re-run for 0.3.x: `fdroid scanner` and the
   reproducible-build comparison (both passed on v0.2.1).
-- Ari: confirm the AuthorName and open the MR from his GitLab account. No account was created.
+- AuthorName `nullsect0r` confirmed (Ari's public handle).
+- Prepared 2026-12-25: fork `gitlab.com/ariplayz/fdroiddata`, branch `dev.nullsect0r.ghostkit` (commit 1615f9c5) adds
+  `metadata/dev.nullsect0r.ghostkit.yml` for v0.3.1. **The MR is held until the 6-month mark (about 2027-06-17)**; no
+  exception requested. Then: rebase the branch on fdroiddata master, point the build entry at the latest tag, re-run
+  `fdroid lint` / `fdroid scanner`, and open the MR with the text below.
