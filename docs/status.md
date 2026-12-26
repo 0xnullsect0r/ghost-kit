@@ -2,7 +2,7 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
-## Unreleased
+## 0.3.0: signatures, Spanish, Wi-Fi Aware drones, OSM submission (2026-12-25)
 
 - Screenshot + accessibility (ATF) tests now cover every designed state: each detection kind, radio problems, map sheets, settings dialogs, QR edge cases, the watch's alert/status screens and tile, and the car's POI list; TalkBack fixes for scores, chips, the map and the signal graph.
 - Remote ID over Wi-Fi Aware (NaN): passive subscribe to `org.opendroneid.remoteid` on phones with Wi-Fi Aware
