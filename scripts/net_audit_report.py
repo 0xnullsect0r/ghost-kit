@@ -12,9 +12,11 @@ the capture names any host that is neither an allowed fetch host nor known "syst
 import argparse
 import fnmatch
 import ipaddress
+import json
 import socket
 import struct
 import sys
+import urllib.request
 from pathlib import Path
 
 ALLOW = Path(__file__).resolve().parent / "network-allowlist.txt"
@@ -169,6 +171,33 @@ def m(host, pats):
     return any(fnmatch.fnmatchcase(host, p) for p in pats)
 
 
+EMULATOR_DNS = {"10.0.2.3", "fec0::3"}  # the emulator's built-in resolver
+
+
+def host_side_names(fetch):
+    """Fallback names for addresses the capture didn't name (newer emulators leave the app's Wi-Fi traffic out of
+    -tcpdump): each allowed fetch host resolved on this machine, plus GitHub's published web/api ranges when GitHub
+    hosts are allowed (github.com and its release CDN rotate addresses)."""
+    names, ranges = {}, []
+    for host in fetch:
+        if "*" in host:
+            continue
+        try:
+            for info in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP):
+                names.setdefault(info[4][0], set()).add(host + " (resolved here)")
+        except OSError:
+            pass
+    if any(h == "github.com" or h.endswith(".github.com") or h.endswith(".githubusercontent.com") for h in fetch):
+        try:
+            with urllib.request.urlopen("https://api.github.com/meta", timeout=20) as r:
+                meta = json.load(r)
+            for kind in ("web", "api"):
+                ranges += [(ipaddress.ip_network(c), kind) for c in meta.get(kind, [])]
+        except (OSError, ValueError):
+            pass
+    return names, ranges
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--uid", type=int, required=True)
@@ -187,8 +216,19 @@ def main():
     print(f"App (uid {a.uid}) connections:")
     if not remotes:
         print("  none")
+    fallback = None
     for ip, ports in sorted(remotes.items()):
         names = sorted(ip_names.get(ip, set()) | {n for n in flows.get(ip, set()) if n != "ntp"})
+        if not names and ip in EMULATOR_DNS and ports == {53}:
+            print(f"  ok   {ip}:53  the emulator's DNS resolver")
+            continue
+        if not names:
+            fallback = fallback or host_side_names(fetch)
+            names = sorted(fallback[0].get(ip, set()))
+            addr = ipaddress.ip_address(ip)
+            if not names and any(addr in net for net, _ in fallback[1]):
+                kind = next(k for net, k in fallback[1] if addr in net)
+                names = [("api.github.com" if kind == "api" else "github.com") + f" (GitHub's published {kind} range)"]
         if not names:
             try:
                 names = [socket.gethostbyaddr(ip)[0] + " (reverse DNS)"]

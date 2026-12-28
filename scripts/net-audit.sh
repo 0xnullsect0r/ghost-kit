@@ -83,14 +83,14 @@ echo "   uid $UID_APP"
 A shell 'while true; do cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6; sleep 0.5; done' >"$OUT/sockets.txt" 2>/dev/null &
 POLL_PID=$!
 
-tap_text() { # tap the first node whose text is exactly $1; returns 1 if not on screen
+tap_text() { # tap the first node whose text is $1, ignoring case (buttons render upper case); returns 1 if not on screen
   A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 1
   A shell cat /sdcard/ui.xml | tr -d '\r' | python3 -c '
 import re,sys
 x=sys.stdin.read(); t=sys.argv[1]
 for m in re.finditer(r"<node [^>]*>", x):
   n=m.group(0)
-  if re.search(r"(text|content-desc)=\"%s\"" % re.escape(t), n):
+  if re.search(r"(text|content-desc)=\"%s\"" % re.escape(t), n, re.I):
       a,b,c,d=map(int,re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"",n).groups()); print((a+c)//2,(b+d)//2); sys.exit(0)
 sys.exit(1)' "$1" >"$OUT/xy" || return 1
   A shell input tap $(cat "$OUT/xy")
@@ -100,7 +100,11 @@ echo "== exercising the app"
 A shell am start -W -n "$PKG/.MainActivity" >/dev/null
 sleep 5
 # First run: get past onboarding (permissions were granted at install, so "Allow scanning" just starts the scan).
-tap_text "Allow scanning" || tap_text "Not now" || true
+# The button sits below the fold on a phone-sized screen, so scroll until it shows.
+for _ in $(seq 8); do
+  tap_text "Allow scanning" && break
+  A shell input swipe 540 1800 540 600 300; sleep 1
+done
 sleep 5
 A shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true  # a leftover system dialog, if any
 A shell am start -n "$PKG/.MainActivity" >/dev/null; sleep 3
@@ -146,7 +150,8 @@ if [ "$WIPE" = 1 ]; then
   if [ "$wiped" = 1 ]; then
     sleep 6
     listing >"$OUT/after-wipe.txt"
-    survivors=$(awk 'NR==FNR{after[$1" "$2]=1; next} (($1" "$2) in after){print $2}' "$OUT/after-wipe.txt" "$OUT/before-wipe.txt" \
+    # Empty files (sha256 e3b0c442…, e.g. WorkManager's lock file) hold no data, so they don't count.
+    survivors=$(awk 'NR==FNR{after[$1" "$2]=1; next} (($1" "$2) in after) && $1 !~ /^e3b0c442/ {print $2}' "$OUT/after-wipe.txt" "$OUT/before-wipe.txt" \
       | grep -vE '^\./(shared_prefs/WebViewChromiumPrefs|files/profileinstaller)' || true)
     if [ -n "$survivors" ]; then
       echo "   FAIL these files are unchanged after the wipe:"; echo "$survivors" | sed 's/^/        /'; status=1
@@ -154,7 +159,8 @@ if [ "$WIPE" = 1 ]; then
       echo "   ok   wipe: none of the $(wc -l <"$OUT/before-wipe.txt") files from before survived unchanged (the restarted app made $(wc -l <"$OUT/after-wipe.txt") fresh ones)"
     fi
   else
-    echo "   SKIP wipe: couldn't reach Settings -> Wipe everything on screen (onboarding or the lock in the way?)"
+    A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && A shell cat /sdcard/ui.xml >"$OUT/wipe-skip-ui.xml" 2>/dev/null
+    echo "   SKIP wipe: couldn't reach Settings -> Wipe everything on screen (screen at that point: $OUT/wipe-skip-ui.xml)"
   fi
 fi
 

@@ -355,18 +355,18 @@ Safety: the driver never handles the phone while moving. Only Android Auto and t
 
 ## 11. Acceptance checks (v1.0)
 
-- [ ] Public repo is clean: no APK, decompiled code or original-app data in any commit (CI guard + manual `git log --all` audit).
+- [x] Public repo is clean: no APK, decompiled code or original-app data in any commit (CI guard + manual `git log --all` audit). *(2026-12-27: guard ok; all 388 paths in history audited, none under re/ or binary)*
 - [ ] Detects an AirTag, Tile and SmartTag, and raises a follower alert within 15 min of co-travel.
 - [ ] Detects a Remote ID drone (BT4 legacy) on Ari's phone.
-- [ ] Classifier unit tests cover every signature category; every signature has a source.
-- [ ] Pins: a 7-day expiry with renewal on re-detection, verified by test and in the field.
-- [ ] Learned spots: manual Real/False plus auto-mute after 3 distinct trips, with undo.
+- [x] Classifier unit tests cover every signature category; every signature has a source. *(ClassifierTest: everyCategoryWithSignaturesIsCoveredByAFixture, everySignatureHasAPublicSourceAndDates; build-signatures.py)*
+- [ ] Pins: a 7-day expiry with renewal on re-detection, verified by test and in the field. *(test: done in MemoryTest/MemoryDbTest; field: M13)*
+- [x] Learned spots: manual Real/False plus auto-mute after 3 distinct trips, with undo. *(MemoryTest, MemoryDbTest.autoLearnAcrossThreeTripsWithUndo, falseMutesTheSpotAndRemovesThePin)*
 - [ ] Blindspot shows Ghost Kit pins on its map and avoids mobile pins softly; Android Auto shows Ghost Kit alerts through Blindspot.
 - [ ] Watch: haptics, tile, complication, Real/False, working on the Pixel Watch 4.
 - [ ] Guides: all five layers with checklists, ratings and scores, offline; identical on the website.
-- [ ] Zero telemetry verified; DB encrypted; wipe works; 30-day raw retention runs.
+- [x] Zero telemetry verified; DB encrypted; wipe works; 30-day raw retention runs. *(2026-12-27 `scripts/net-audit.sh`: only allowed hosts, DB encrypted, wipe ok; MemoryDbTest.rawObservationsGoAfterThirtyDaysAndHoldNoMac)*
 - [ ] Walk mode ≤ ~4%/h battery on Ari's phone.
-- [ ] ghostkit.aricummings.com live; GitHub release with updater; Play closed test approved.
+- [x] ghostkit.aricummings.com live; GitHub release with updater; Play closed test approved. *(site serves 0.3.1; v0.3.1 release; Play review of the closed test passed)*
 
 ## 12. Clean-room spec summary (from `re/SPEC.md`)
 

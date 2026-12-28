@@ -2,6 +2,19 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Audit follow-up (2026-12-27)
+
+- `scripts/net-audit.sh` runs end to end again on the `ghostkit` AVD, wipe included: none of the 10 files from before
+  the wipe survived unchanged, the DB is encrypted, and every app connection went to an allowed fetch host (the pack
+  server, github.com / api.github.com and the release CDN). Fixes in the script: button labels render upper case, so
+  taps match case-insensitively; an empty lock file no longer counts as a wipe survivor; the screen is saved when the
+  wipe can't be reached. The current emulator leaves the app's own traffic out of `-tcpdump`, so the report now names
+  unnamed addresses from the allowed hosts resolved on the host and GitHub's published web/api ranges.
+- PLAN §11 ticked where tests or audits prove it (clean history, signature tests, learned spots, privacy, site and
+  release). Still open: field checks in M13 (trackers, drones, pins, watch, battery), Blindspot and Android Auto on a car.
+- Old `wip/closer-score`, `wip/lock-share` and `wip/map-trips` were superseded by 0.2.0; their heads are kept as
+  `archive/wip-*` tags.
+
 ## 0.3.1: OpenStreetMap submission switched on (2026-12-25)
 
 - The OSM OAuth app is registered (docs/spec/osm.md) and release builds carry its client id, so Settings → "Submit
