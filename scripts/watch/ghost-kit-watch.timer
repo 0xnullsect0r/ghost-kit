@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the Ghost Kit watch every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:23
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Ghost Kit watch: CI on main (app and research), security alerts, issues and PRs, site, F-Droid date
+
+[Service]
+Type=oneshot
+Nice=15
+ExecStart=%h/Projects/ghost-kit-app/scripts/watch/ghost-kit-watch.sh
