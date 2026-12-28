@@ -363,7 +363,7 @@ Safety: the driver never handles the phone while moving. Only Android Auto and t
 - [x] Learned spots: manual Real/False plus auto-mute after 3 distinct trips, with undo. *(MemoryTest, MemoryDbTest.autoLearnAcrossThreeTripsWithUndo, falseMutesTheSpotAndRemovesThePin)*
 - [ ] Blindspot shows Ghost Kit pins on its map and avoids mobile pins softly; Android Auto shows Ghost Kit alerts through Blindspot.
 - [ ] Watch: haptics, tile, complication, Real/False, working on the Pixel Watch 4.
-- [ ] Guides: all five layers with checklists, ratings and scores, offline; identical on the website.
+- [x] Guides: all five layers with checklists, ratings and scores, offline; identical on the website. *(2026-12-27: `build-guides.py --check` ok, 6 checklists / 73 items bundled in the app; all 73 items found on ghostkit.aricummings.com/guides/<layer>)*
 - [x] Zero telemetry verified; DB encrypted; wipe works; 30-day raw retention runs. *(2026-12-27 `scripts/net-audit.sh`: only allowed hosts, DB encrypted, wipe ok; MemoryDbTest.rawObservationsGoAfterThirtyDaysAndHoldNoMac)*
 - [ ] Walk mode ≤ ~4%/h battery on Ari's phone.
 - [x] ghostkit.aricummings.com live; GitHub release with updater; Play closed test approved. *(site serves 0.3.1; v0.3.1 release; Play review of the closed test passed)*
