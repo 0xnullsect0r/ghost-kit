@@ -1119,7 +1119,7 @@ signatures:
     notes: >-
       IEEE MA-L block registered to Ubicquia LLC. Its UbiHub streetlight node offers public Wi-Fi and powers plate
       readers (Flock, Genetec), e.g. San Diego's smart streetlights
-      (https://www.businesswire.com/news/home/20220726005865/en/). Many nodes only control the light, so low
+      (https://web.archive.org/web/20220802225523/https://www.businesswire.com/news/home/20220726005865/en/, archived press release). Many nodes only control the light, so low
       confidence; the auto-learn mutes fixed ones.
 
   # ---- Drones -------------------------------------------------------------------------------------------------
@@ -1878,7 +1878,7 @@ signatures:
     status: active
     notes: >-
       Yoosee cameras keep broadcasting GW_AP_<id> (example GW_AP_2661480; some models GW_IPC...) until joined to a
-      router (also https://help.zetronix.com/hc/en-us/articles/9254306223885-How-to-Setup-Device-on-Yoosee-App).
+      router (also https://web.archive.org/web/20250709163748/https://help.zetronix.com/hc/en-us/articles/9254306223885-How-to-Setup-Device-on-Yoosee-App, archived: the live page now refuses automated requests).
 
   - id: tapo-cam-setup
     category: camera
