@@ -24,8 +24,8 @@ Where Ghost Kit stands and what it is waiting on. The plan is `PLAN.md`; the mil
 - **Play production access:** needs 12 testers opted in to the closed test for 14 days, then an application.
   **1 of 12 on 2026-12-28**, so the 14 days haven't started. Needs 11 more people to join at
   https://play.google.com/apps/testing/dev.nullsect0r.ghostkit (their accounts must be on a tester list first).
-  The count is on the app's Play Console dashboard; an agent can read it in the owner's signed-in browser. The
-  watcher can't.
+  The count is on the app's Play Console dashboard; the watcher reads it once
+  a day.
 - **F-Droid:** the MR waits for six months of public history. Open it on or after **2027-06-17** from
   gitlab.com/ariplayz/fdroiddata branch `dev.nullsect0r.ghostkit`, with the text in `store/fdroid/`.
 
@@ -34,7 +34,10 @@ Where Ghost Kit stands and what it is waiting on. The plan is `PLAN.md`; the mil
 `scripts/watch/ghost-kit-watch.sh`, run every 6 hours by the systemd user timer `ghost-kit-watch.timer` (units in
 `scripts/watch/`, copied to `~/.config/systemd/user/`). It checks the latest run of every workflow on main in both
 repos, open Dependabot alerts (security alerts and automated security fixes are on for both), open issues and PRs,
-the site, the latest release and the F-Droid date. Output: `~/.local/state/ghost-kit-watch/STATUS.md`, changes in
+the site, the latest release and the F-Droid date. It also flags any change to Blindspot's sighting link or route planner
+(the fix above), and reads the Play tester count once a day through a background tab in the owner's signed-in browser
+(only if it is already running with its DevTools port; the page address is in
+`~/.config/ghost-kit-watch/play-dashboard-url`). Output: `~/.local/state/ghost-kit-watch/STATUS.md`, changes in
 `watch.log` plus a desktop notification.
 
 ## Rules that bite
