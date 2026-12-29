@@ -2,6 +2,20 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Blindspot link on released builds (2026-12-28)
+
+Ghost Kit 0.3.1 and Blindspot 0.1.24 (the GitHub x86_64 APKs, same signing certificate) on the `ghostkit` emulator:
+
+- Permission: Blindspot is granted `permission.LINK`; `adb shell content call` is refused with a SecurityException.
+- Pins (app-link.md §1): two imported test pins, one fixed and one mobile. Blindspot counted the fixed one (472 cameras,
+  471 without it). Wiping Ghost Kit made the running Blindspot drop it and redraw its map without a restart. The
+  screenshots compared were with both pins and with none, so the mobile sighting's marker wasn't checked on its own.
+- Map packs (§5): with D.C. installed in Blindspot and the emulator offline, Ghost Kit installed it over the link
+  (471 cameras on its map).
+- "Wipe everything" works in the release build too.
+- Not covered: a planned route around a sighting (Blindspot has a unit test for it), live alerts while navigating,
+  Android Auto. The last two are on the field-test sheet.
+
 ## Audit follow-up (2026-12-27)
 
 - `scripts/net-audit.sh` runs end to end again on the `ghostkit` AVD, wipe included: none of the 10 files from before
@@ -48,7 +62,7 @@ One short entry per milestone (PLAN §9), newest first.
 - Map packs: when Blindspot already has a state, Ghost Kit copies its `basemap.pmtiles` and `cameras.geojson.gz`
   over the link instead of downloading them (app-link.md §5), still checking the manifest signature with its own key
   and every file's sha256; without Blindspot (or an older one) it downloads as before. Needs Blindspot's pack provider
-  (0xnullsect0r/blindspot#3); tested with Robolectric, not yet on a phone.
+  (0xnullsect0r/blindspot#3); tested with Robolectric, and on an emulator on 2026-12-28.
 - Per-item OpenStreetMap submission of confirmed fixed cameras (off by default; review sheet, editable DeFlock tags,
   30 m duplicate check, OAuth 2 + PKCE): `docs/spec/osm.md`. **Needs the OSM OAuth app registered** (values in that
   spec; redirect `dev.nullsect0r.ghostkit://osm-callback`) and its client id set as the `OSM_CLIENT_ID` Actions
