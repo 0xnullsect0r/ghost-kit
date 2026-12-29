@@ -10,6 +10,12 @@ Where Ghost Kit stands and what it is waiting on. The plan is `PLAN.md`; the mil
 - GitLab mirrors: `0xnullsect0r/ghost-kit` (this app) and `0xnullsect0r/ghost-kit-research`. The archived
   `ghost-kit-research-old` (project 169) is the pre-split research history; don't unarchive it.
 
+## Waiting on Blindspot
+
+- Routes don't go around mobile sightings (evidence, cause and suggested fix: `docs/status.md`, 2026-12-28). The app's
+  "Route around with Blindspot" button and the site's "feed its avoidance" both promise it. Once Blindspot ships a
+  fix, repeat the K St test, then remove the known-gap note in `docs/spec/app-link.md`.
+
 ## Waiting on the owner
 
 - **Yukon field test (M13):** `docs/field-test.md`. Covers trackers, Remote ID drones, pins in the field,

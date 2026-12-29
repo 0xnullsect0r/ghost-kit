@@ -8,13 +8,18 @@ Ghost Kit 0.3.1 and Blindspot 0.1.24 (the GitHub x86_64 APKs, same signing certi
 
 - Permission: Blindspot is granted `permission.LINK`; `adb shell content call` is refused with a SecurityException.
 - Pins (app-link.md §1): two imported test pins, one fixed and one mobile. Blindspot counted the fixed one (472 cameras,
-  471 without it). Wiping Ghost Kit made the running Blindspot drop it and redraw its map without a restart. The
-  screenshots compared were with both pins and with none, so the mobile sighting's marker wasn't checked on its own.
+  471 without it). Wiping Ghost Kit made the running Blindspot drop it and redraw its map without a restart. A mobile
+  sighting on its own draws as a dashed 200 m ring.
 - Map packs (§5): with D.C. installed in Blindspot and the emulator offline, Ghost Kit installed it over the link
   (471 cameras on its map).
 - "Wipe everything" works in the release build too.
-- Not covered: a planned route around a sighting (Blindspot has a unit test for it), live alerts while navigating,
-  Android Auto. The last two are on the field-test sheet.
+- **Soft avoidance fails (open, Blindspot side).** With a police sighting at K and 16th St NW, a plan from K St at
+  -77.0465 to -77.0265 went straight through its centre: one option, 3 min, 1.1 mi, the same as without the pin.
+  Cause: Blindspot builds its routes from cameras only, and `GhostKitLink.preferAround` can only re-pick among routes
+  already in the plan that cross no more cameras. With no camera to avoid there is one route, so nothing to pick.
+  Its unit test hands it two ready-made routes, so it passes. Fix: when the chosen route passes a sighting, have
+  the planner also request a route around it, then apply the existing penalty and camera rules.
+- Not covered: live alerts while navigating, Android Auto (both on the field-test sheet).
 
 ## Audit follow-up (2026-12-27)
 

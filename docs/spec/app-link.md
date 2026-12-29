@@ -20,6 +20,9 @@ Blindspot parses it with its own `CameraFeed.parse` (unknown fields ignored): `k
 cameras by the merge rule; `kind = mobile` pins form a "sighting" layer and soft avoidance zones (penalty, not a
 block) until `expires_at`.
 
+**Known gap (Blindspot 0.1.24):** sightings are drawn, but rarely change a route, because the planner never requests
+one around them (`docs/status.md`, 2026-12-28).
+
 ## 2. Live alerts (Ghost Kit → Blindspot)
 
 Broadcast `dev.nullsect0r.ghostkit.ALERT`, sent only to package `dev.nullsect0r.blindspot` and only to holders of
