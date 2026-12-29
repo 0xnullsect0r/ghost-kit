@@ -21,7 +21,11 @@ Where Ghost Kit stands and what it is waiting on. The plan is `PLAN.md`; the mil
 - **Yukon field test (M13):** `docs/field-test.md`. Covers trackers, Remote ID drones, pins in the field,
   Blindspot and Android Auto in the car, the Pixel Watch 4 and Walk-mode battery (`scripts/battery-report.sh`).
   Reports and field captures turn into signature or tuning fixes.
-- **Play production access:** Google grants it after the closed test has 12 testers for 14 days.
+- **Play production access:** needs 12 testers opted in to the closed test for 14 days, then an application.
+  **1 of 12 on 2026-12-28**, so the 14 days haven't started. Needs 11 more people to join at
+  https://play.google.com/apps/testing/dev.nullsect0r.ghostkit (their accounts must be on a tester list first).
+  The count is on the app's Play Console dashboard; an agent can read it in the owner's signed-in browser. The
+  watcher can't.
 - **F-Droid:** the MR waits for six months of public history. Open it on or after **2027-06-17** from
   gitlab.com/ariplayz/fdroiddata branch `dev.nullsect0r.ghostkit`, with the text in `store/fdroid/`.
 
