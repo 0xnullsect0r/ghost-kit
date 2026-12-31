@@ -151,14 +151,18 @@ class DetectionPipeline(
         others.values.removeAll { nowMs - it.latest.timeMs > keepMs }
     }
 
-    /** The live list: alertable first, then category priority, then likely over unlikely, then the strongest signal. */
+    /**
+     * The live list: consumer trackers last, then alertable first, then category priority (police, drones,
+     * surveillance), then likely over unlikely, then the strongest signal.
+     */
     fun snapshot(nowMs: Long): List<LiveDevice> {
         prune(nowMs)
         return devices.values.map {
             LiveDevice(it.key, it.latest, it.first, it.last, it.best, it.history.toList(), it.trend, it.seen)
         }.sortedWith(
-            compareByDescending<LiveDevice> { it.latest.alertable }
-                .thenBy { it.latest.category.ordinal }
+            compareBy<LiveDevice> { it.latest.category.consumer }
+                .thenByDescending { it.latest.alertable }
+                .thenBy { it.latest.category.priority }
                 .thenByDescending { it.latest.confidence >= 0.5 }
                 .thenByDescending { it.latest.advert.rssi },
         )

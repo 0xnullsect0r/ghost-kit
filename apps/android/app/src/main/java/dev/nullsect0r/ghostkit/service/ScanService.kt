@@ -8,9 +8,11 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import dev.nullsect0r.ghostkit.core.alert.AlertGate
 import dev.nullsect0r.ghostkit.core.alert.Decision
 import dev.nullsect0r.ghostkit.core.detect.PipelineEvent
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
@@ -21,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -85,6 +88,9 @@ class ScanService : Service() {
                 g.scanner.state.map { it.devices.count { d -> d.latest.alertable } }.distinctUntilChanged().collect { refreshNotification() }
             },
             scope.launch {
+                while (true) { delay(1_000); postSummary(SystemClock.elapsedRealtime()) }
+            },
+            scope.launch {
                 g.scanner.events.collect { e ->
                     when (e) {
                         is PipelineEvent.Detected -> {
@@ -98,9 +104,15 @@ class ScanService : Service() {
                                 val day = java.time.LocalDate.now().toEpochDay()
                                 if (day != alertsDay) { alertsDay = day; alertsToday = 0 }
                                 alertsToday++
-                                lastAlertTitle = "${e.classification.vendor} · ${e.classification.device}"; lastAlertAt = e.classification.advert.timeMs
-                                g.notifier.alert(e.key, e.classification, it)
-                                refreshNotification()
+                                // One notification per category per minute and a couple a second at most; the rest
+                                // go into one summary (a first scan on a busy street can decide hundreds at once).
+                                val now = SystemClock.elapsedRealtime()
+                                if (gate.offer(e.classification.category, now, it.forced) == AlertGate.Out.Post) {
+                                    lastAlertTitle = "${e.classification.vendor} · ${e.classification.device}"; lastAlertAt = e.classification.advert.timeMs
+                                    g.notifier.alert(e.key, e.classification, it)
+                                    refreshNotification()
+                                }
+                                postSummary(now)
                                 BlindspotLink.sendAlert(this@ScanService, e.classification, it, e.at?.lat, e.at?.lon)
                             }
                         }
@@ -110,6 +122,12 @@ class ScanService : Service() {
                 }
             },
         )
+    }
+
+    private val gate = AlertGate()
+
+    private fun postSummary(now: Long) {
+        gate.summaryDue(now)?.let { graph.notifier.summary(it); refreshNotification() }
     }
 
     private var lastAlertTitle: String? = null

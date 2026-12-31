@@ -5,9 +5,15 @@ import dev.nullsect0r.ghostkit.core.detect.Classification
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
-/** Per-category alert settings (PLAN §5.1). */
+/** What the app does with one category: announce it, log it quietly, or keep it off the live list as well. */
+enum class CategoryMode { ALERT, SILENT, HIDDEN }
+
+/** Per-category alert settings (PLAN §5.1). [hidden] also keeps the category off the live list (still logged). */
 @Serializable
-data class CategoryAlert(val enabled: Boolean, val sound: Boolean = true, val haptic: Boolean = true)
+data class CategoryAlert(val enabled: Boolean, val sound: Boolean = true, val haptic: Boolean = true, val hidden: Boolean = false) {
+    val mode: CategoryMode get() = when { hidden -> CategoryMode.HIDDEN; enabled -> CategoryMode.ALERT; else -> CategoryMode.SILENT }
+    fun withMode(m: CategoryMode) = copy(enabled = m == CategoryMode.ALERT, hidden = m == CategoryMode.HIDDEN)
+}
 
 @Serializable
 data class AlertSettings(
@@ -16,8 +22,23 @@ data class AlertSettings(
     val minConfidence: Double = 0.5,
     /** Alert once more inside the cooldown when the device is clearly getting closer (PLAN §5.1 RSSI trend). */
     val alertWhenCloser: Boolean = true,
+    /** Collapse consumer trackers into one expandable row on the live list. */
+    val groupTrackers: Boolean = true,
+    /** Set once the tracker default (alerts off, 2026-12) has been applied to settings saved before it. */
+    val trackersQuietApplied: Boolean = false,
 ) {
     fun of(c: Category) = categories[c] ?: CategoryAlert(c.alertsByDefault)
+    fun mode(c: Category) = of(c).mode
+    fun withMode(c: Category, m: CategoryMode) = copy(categories = categories + (c to of(c).withMode(m)))
+
+    /**
+     * Settings saved before trackers went quiet by default still say "alert" for them (that was the default, not a
+     * choice), which is what flooded the notification shade with every AirTag on the street. Apply the new default once.
+     */
+    fun migrated(): AlertSettings = if (trackersQuietApplied) this else {
+        val t = of(Category.TRACKER)
+        copy(categories = categories + (Category.TRACKER to t.copy(enabled = false)), trackersQuietApplied = true)
+    }
 }
 
 enum class Trend { CLOSER, STEADY, FARTHER, UNKNOWN }
@@ -25,7 +46,7 @@ enum class Trend { CLOSER, STEADY, FARTHER, UNKNOWN }
 /** What to do with one classified advert. */
 sealed interface Decision {
     /** Show it as an alert: a notification with sound/haptic per settings. */
-    data class Alert(val reason: String, val sound: Boolean, val haptic: Boolean, val trend: Trend, val closer: Boolean = false) : Decision
+    data class Alert(val reason: String, val sound: Boolean, val haptic: Boolean, val trend: Trend, val closer: Boolean = false, val forced: Boolean = false) : Decision
     /** Record it (live list, history) without announcing: the reason says why it was quiet. */
     data class Quiet(val why: QuietReason) : Decision
 }
@@ -69,7 +90,7 @@ class AlertPolicy(
         if (!forced) {
             if (!c.alertable) return Decision.Quiet(QuietReason.NOT_ALERTABLE)
             if (mutedHere) return Decision.Quiet(QuietReason.MUTED_SPOT)
-            if (!cat.enabled) return Decision.Quiet(QuietReason.CATEGORY_OFF)
+            if (!cat.enabled || cat.hidden) return Decision.Quiet(QuietReason.CATEGORY_OFF)
             if (c.confidence < settings.minConfidence) return Decision.Quiet(QuietReason.LOW_CONFIDENCE)
         }
         val watch = if (forced) "On your watchlist (${w.label}). " else ""
@@ -89,13 +110,13 @@ class AlertPolicy(
             alertRssi[key] = smoothed
             baselineN[key] = n
             val why = "Getting closer: the signal is ${rise.roundToInt()} dB stronger than at the last alert. " + watch + c.reason
-            return Decision.Alert(why, cat.sound, cat.haptic, trend, closer = true)
+            return Decision.Alert(why, cat.sound, cat.haptic, trend, closer = true, forced = forced)
         }
         lastAlert[key] = now
         alertRssi[key] = smoothed
         baselineN[key] = rssi[key].orEmpty().size.coerceAtMost(SMOOTH_N)
         closerSent -= key
-        return Decision.Alert(watch + c.reason, cat.sound, cat.haptic, trend)
+        return Decision.Alert(watch + c.reason, cat.sound, cat.haptic, trend, forced = forced)
     }
 
     /** The mean of the last few readings, so one strong packet doesn't count as an approach. */

@@ -410,4 +410,32 @@
     <string name="osm_upload_anyway">Es otra cámara: subir</string>
     <string name="osm_uploading">Subiendo…</string>
     <string name="osm_done">Se agregó a OpenStreetMap como nodo %1$d. ¡Gracias!</string>
+    <string name="set_alerts_desc">Cada tipo puede avisar, registrarse en silencio (en la lista y el historial, sin notificación) u ocultarse. Las detecciones por Bluetooth y wifi siguen el mismo ajuste.</string>
+    <string name="set_mode_alert">Avisar</string>
+    <string name="set_mode_silent">Solo registrar</string>
+    <string name="set_mode_hidden">Oculto</string>
+    <string name="set_mode_silent_desc">En la lista y el registro, sin notificación</string>
+    <string name="set_mode_hidden_desc">Ni en la lista ni avisos; se sigue registrando</string>
+    <string name="set_hide_trackers">Ocultar localizadores de consumo</string>
+    <string name="set_hide_trackers_desc">Los AirTag, Tile, Chipolo y SmartTag no aparecen en la lista en vivo. Un localizador que viaja contigo sigue avisando.</string>
+    <string name="set_group_trackers">Agrupar localizadores de consumo</string>
+    <string name="set_group_trackers_desc">Una sola fila en la lista en vivo, debajo del equipo policial, los drones y la vigilancia. Tócala para verlos.</string>
+    <plurals name="live_trackers_group">
+        <item quantity="one">%d localizador de consumo</item>
+        <item quantity="many">%d localizadores de consumo</item>
+        <item quantity="other">%d localizadores de consumo</item>
+    </plurals>
+    <string name="live_trackers_show">AirTag, Tile, Chipolo, SmartTag… Toca para verlos.</string>
+    <string name="live_trackers_hide">Toca para plegarlos.</string>
+    <plurals name="live_hidden">
+        <item quantity="one">%d más ocultos por tus ajustes de avisos</item>
+        <item quantity="many">%d más ocultos por tus ajustes de avisos</item>
+        <item quantity="other">%d más ocultos por tus ajustes de avisos</item>
+    </plurals>
+    <string name="channel_summary">Resúmenes</string>
+    <plurals name="notif_summary_title">
+        <item quantity="one">%d dispositivo nuevo cerca</item>
+        <item quantity="many">%d dispositivos nuevos cerca</item>
+        <item quantity="other">%d dispositivos nuevos cerca</item>
+    </plurals>
 </resources>

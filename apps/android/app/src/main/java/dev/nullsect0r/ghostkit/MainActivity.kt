@@ -161,7 +161,7 @@ class MainActivity : FragmentActivity() {
                                 canShowOnMap = { d -> placeOf(d.key) != null },
                                 showOnMap = { d -> placeOf(d.key)?.let { focus = it; tab = Tab.MAP } },
                                 openGuides = { guidePage = GuidePage.Home; tab = Tab.GUIDES },
-                            ), m, updateText = updText?.takeIf { it.second }?.first, score = score)
+                            ), m, updateText = updText?.takeIf { it.second }?.first, score = score, alerts = s.alerts)
                         },
                         map = { m ->
                             val pins by g.memory.pins.collectAsStateWithLifecycle()

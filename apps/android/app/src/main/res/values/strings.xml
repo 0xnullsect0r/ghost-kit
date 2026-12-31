@@ -392,4 +392,29 @@
     <string name="osm_upload_anyway">It\'s a different camera: upload</string>
     <string name="osm_uploading">Uploading…</string>
     <string name="osm_done">Added to OpenStreetMap as node %1$d. Thank you.</string>
+    <string name="set_alerts_desc">Each kind can alert, be logged quietly (in the list and history, no notification) or be hidden. Bluetooth and Wi-Fi detections follow the same setting.</string>
+    <string name="set_mode_alert">Alert</string>
+    <string name="set_mode_silent">Log only</string>
+    <string name="set_mode_hidden">Hidden</string>
+    <string name="set_mode_silent_desc">Listed and logged, no notification</string>
+    <string name="set_mode_hidden_desc">Not listed or announced, still logged</string>
+    <string name="set_hide_trackers">Hide consumer trackers</string>
+    <string name="set_hide_trackers_desc">AirTags, Tiles, Chipolos and SmartTags stay off the live list. A tracker that travels with you still alerts.</string>
+    <string name="set_group_trackers">Group consumer trackers</string>
+    <string name="set_group_trackers_desc">One row on the live list, below police gear, drones and surveillance. Tap it to see them.</string>
+    <plurals name="live_trackers_group">
+        <item quantity="one">%d consumer tracker</item>
+        <item quantity="other">%d consumer trackers</item>
+    </plurals>
+    <string name="live_trackers_show">AirTag, Tile, Chipolo, SmartTag… Tap to show.</string>
+    <string name="live_trackers_hide">Tap to fold them away.</string>
+    <plurals name="live_hidden">
+        <item quantity="one">%d more hidden by your alert settings</item>
+        <item quantity="other">%d more hidden by your alert settings</item>
+    </plurals>
+    <string name="channel_summary">Summaries</string>
+    <plurals name="notif_summary_title">
+        <item quantity="one">%d new device nearby</item>
+        <item quantity="other">%d new devices nearby</item>
+    </plurals>
 </resources>

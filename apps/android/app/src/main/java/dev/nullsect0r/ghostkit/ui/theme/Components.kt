@@ -53,6 +53,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -258,9 +259,9 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, subt
     }
 }
 
-/** Segmented control: square cells, the chosen one filled. */
+/** Segmented control: square cells, the chosen one filled. [group] names the cells for screen readers when several repeat ("Police: Alert"). */
 @Composable
-fun <T0> Segmented(options: List<Pair<T0, String>>, selected: T0, onSelect: (T0) -> Unit, modifier: Modifier = Modifier) {
+fun <T0> Segmented(options: List<Pair<T0, String>>, selected: T0, onSelect: (T0) -> Unit, modifier: Modifier = Modifier, group: String? = null) {
     Row(modifier.border(1.dp, T.lineStrong).selectableGroup()) {
         options.forEachIndexed { i, (v, label) ->
             val on = v == selected
@@ -269,6 +270,7 @@ fun <T0> Segmented(options: List<Pair<T0, String>>, selected: T0, onSelect: (T0)
                     .heightIn(min = 48.dp)
                     .background(if (on) T.accent else Color.Transparent)
                     .selectable(on, role = Role.RadioButton) { onSelect(v) }
+                    .then(if (group != null) Modifier.clearAndSetSemantics { contentDescription = "$group: $label" } else Modifier)
                     .drawBehind { if (i > 0) drawLine(T.lineStrong, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) },
                 contentAlignment = Alignment.Center,
             ) { Text(label.uppercase(), style = Type.control, color = if (on) T.ink else T.bone, maxLines = 1) }

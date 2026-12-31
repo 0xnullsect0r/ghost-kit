@@ -57,7 +57,7 @@ class SettingsRepo(private val ctx: Context, private val scope: CoroutineScope) 
 
     private suspend fun load(): Settings = ctx.store.data.map { p ->
         p[KEY]?.let { runCatching { json.decodeFromString(Settings.serializer(), it) }.getOrNull() } ?: Settings()
-    }.first()
+    }.first().let { it.copy(alerts = it.alerts.migrated()) }
 
     fun update(f: (Settings) -> Settings) {
         val next = f(_flow.value)

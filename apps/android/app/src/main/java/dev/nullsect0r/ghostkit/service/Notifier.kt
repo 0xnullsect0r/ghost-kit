@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import dev.nullsect0r.ghostkit.MainActivity
 import dev.nullsect0r.ghostkit.R
 import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.alert.AlertGate
 import dev.nullsect0r.ghostkit.core.alert.Decision
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.detect.Classification
@@ -40,6 +41,7 @@ class Notifier(private val ctx: Context) {
             })
         }
         nm.createNotificationChannel(NotificationChannel(CH_FOLLOW, ctx.getString(R.string.channel_following), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(true); vibrationPattern = pattern(Category.TRACKER) })
+        nm.createNotificationChannel(NotificationChannel(CH_SUMMARY, ctx.getString(R.string.channel_summary), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP })
         nm.createNotificationChannel(NotificationChannel(CH_PATROL, ctx.getString(R.string.channel_patrol), NotificationManager.IMPORTANCE_HIGH).apply { group = GROUP; enableVibration(true); vibrationPattern = pattern(Category.POLICE) })
     }
 
@@ -80,10 +82,17 @@ class Notifier(private val ctx: Context) {
         post(PATROL_ID, CH_PATROL, ctx.getString(R.string.alert_patrol_title, (p.confidence * 100).roundToInt()), p.reason, sound = true)
     }
 
+    /** "12 new devices nearby": the alerts [AlertGate] folded. Updated in place; it sounds once, not on every update. */
+    fun summary(sm: AlertGate.Summary) {
+        val title = ctx.resources.getQuantityString(R.plurals.notif_summary_title, sm.count, sm.count)
+        val body = sm.byCategory.entries.sortedBy { it.key.priority }.joinToString(" · ") { (c, n) -> "${ctx.getString(categoryName(c))} $n" }
+        post(SUMMARY_ID, CH_SUMMARY, title, body, sound = true, onlyAlertOnce = true)
+    }
+
     fun cancel(id: Int) = nm.cancel(id)
 
     @SuppressLint("MissingPermission")
-    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean, markKey: String? = null, localOnly: Boolean = false) {
+    private fun post(id: Int, channel: String, title: String, body: String, sound: Boolean, markKey: String? = null, localOnly: Boolean = false, onlyAlertOnce: Boolean = false) {
         if (!Permissions.notifications(ctx)) return
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(id, NotificationCompat.Builder(ctx, channel)
@@ -91,7 +100,7 @@ class Notifier(private val ctx: Context) {
             .setContentTitle(title).setContentText(body.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setSilent(!sound).setAutoCancel(true).setContentIntent(open)
+            .setSilent(!sound).setOnlyAlertOnce(onlyAlertOnce).setAutoCancel(true).setContentIntent(open)
             // The watch app shows it itself (play build with Ghost Kit on the watch); otherwise Android bridges it.
             .setLocalOnly(localOnly)
             .apply {
@@ -108,9 +117,11 @@ class Notifier(private val ctx: Context) {
         const val CH_SCAN = "scanning"
         const val CH_FOLLOW = "following2"
         const val CH_PATROL = "patrol2"
+        const val CH_SUMMARY = "summary"
         const val GROUP = "alerts"
         const val SCAN_ID = 1
         const val PATROL_ID = 2
+        const val SUMMARY_ID = 4
 
         fun channel(c: Category) = "alert2_" + c.name.lowercase()
 

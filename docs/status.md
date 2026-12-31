@@ -2,6 +2,36 @@
 
 One short entry per milestone (PLAN §9), newest first.
 
+## Alert flood fix, tracker grouping, per-category modes (2026-12-31)
+
+- **Cause of the flood** (about 800 notifications in the first second): `AlertPolicy`'s cooldown is per device key,
+  and the key is the address. On a busy street every AirTag and SmartTag is its own key (and gets a new one at each
+  rotation). Trackers alerted by default, and `Notifier` posted one notification per key, so each one alerted. Every
+  alert also re-posted the scanning notification.
+- **Fix:** consumer trackers are "log only" by default (`Category.TRACKER` no longer alerts by default, and saved
+  settings get this once through `AlertSettings.migrated()`). The "following you" check still alerts. A new
+  `AlertGate` sits between the pipeline and the notifications: at most one notification per category per minute
+  (watchlist "always alert" skips this), at most 2 a second overall, and the rest go into one summary
+  ("12 new devices nearby", updated at most once a second, sounds once). Tests: `AlertAndScanTest` (805 alert
+  decisions in the first second → 2 notifications + 1 summary of 803).
+- **Live list:** priority gear first (police, drones, ALPR, audio sensors, radar, cameras), consumer trackers last
+  and folded into one expandable "N consumer trackers" row (Settings → Alerts → Group consumer trackers, on by
+  default). "Hide consumer trackers" keeps them off the list.
+- **Settings → Alerts:** each category is Alert, Log only or Hidden. Hidden categories are still logged, never
+  announced and not listed. This applies to Bluetooth and Wi-Fi detections alike (one pipeline, one list).
+
+### Wi-Fi compared with the Sophia spec (re/SPEC.md), still open
+
+- Unmatched access points aren't listed. Sophia lists every AP in residential, commercial, fleet and priority
+  buckets. Ghost Kit only counts unmatched devices ("N other devices") and keeps them in memory for field
+  captures. Large: it needs a list UI and a bucket rule that doesn't flag ordinary routers.
+- Band/frequency and security capabilities aren't carried in `Advert` (`WifiSource.kt` drops `ScanResult.frequency`
+  and `capabilities`). Small, but nothing matches on them yet, so it waits for a signature that needs them.
+- No scan-health panel (fresh, cached or throttled results; scan request counters). Sophia's diagnostics card has one.
+  Small to medium.
+- ESP32 beacons carry no vendor elements (`Ghostsensor.kt`), so `wifi_ie` signatures can't match ESP32 beacons.
+  This needs a firmware field first.
+
 ## Blindspot link on released builds (2026-12-28)
 
 Ghost Kit 0.3.1 and Blindspot 0.1.24 (the GitHub x86_64 APKs, same signing certificate) on the `ghostkit` emulator:

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.nullsect0r.ghostkit.R
 import dev.nullsect0r.ghostkit.core.Category
 import dev.nullsect0r.ghostkit.core.alert.CategoryAlert
+import dev.nullsect0r.ghostkit.core.alert.CategoryMode
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 import dev.nullsect0r.ghostkit.data.Settings
@@ -120,11 +121,28 @@ fun SettingsScreen(
         Rule()
 
         LabelRule(stringResource(R.string.set_alerts), Modifier.padding(horizontal = Tokens.space3))
-        Category.entries.forEach { c ->
+        Text(stringResource(R.string.set_alerts_desc), style = Type.small, color = Tokens.paper, modifier = Modifier.padding(horizontal = Tokens.space3))
+        val trackers = s.alerts.mode(Category.TRACKER)
+        ToggleRow(stringResource(R.string.set_hide_trackers), trackers == CategoryMode.HIDDEN,
+            { v -> up { it.copy(alerts = it.alerts.withMode(Category.TRACKER, if (v) CategoryMode.HIDDEN else CategoryMode.SILENT)) } },
+            stringResource(R.string.set_hide_trackers_desc), Category.TRACKER.icon())
+        if (trackers != CategoryMode.HIDDEN) {
+            ToggleRow(stringResource(R.string.set_group_trackers), s.alerts.groupTrackers, { v -> up { it.copy(alerts = it.alerts.copy(groupTrackers = v)) } },
+                stringResource(R.string.set_group_trackers_desc))
+        }
+        Rule()
+        // The categories in live-list order: Alert, Log only (in the list and history, no notification) or Hidden.
+        Category.entries.sortedBy { it.priority }.forEach { c ->
             val a = s.alerts.of(c)
             fun set(n: CategoryAlert) = up { it.copy(alerts = it.alerts.copy(categories = it.alerts.categories + (c to n))) }
-            ToggleRow(stringResource(c.label()), a.enabled, { set(a.copy(enabled = it)) }, icon = c.icon(),
-                subtitle = if (a.enabled) stringResource(R.string.set_alert_sub, onOff(a.sound), onOff(a.haptic)) else null)
+            ListRow(stringResource(c.label()), icon = c.icon(),
+                subtitle = if (a.enabled) stringResource(R.string.set_alert_sub, onOff(a.sound), onOff(a.haptic)) else stringResource(modeDesc(a.mode)))
+            Segmented(
+                listOf(CategoryMode.ALERT to stringResource(R.string.set_mode_alert), CategoryMode.SILENT to stringResource(R.string.set_mode_silent),
+                    CategoryMode.HIDDEN to stringResource(R.string.set_mode_hidden)),
+                a.mode, { m -> set(a.withMode(m)) }, Modifier.fillMaxWidth().padding(start = 54.dp(), end = Tokens.space3, bottom = Tokens.space2),
+                group = stringResource(c.label()),
+            )
             if (a.enabled) {
                 if (expanded == c) {
                     ToggleRow(stringResource(R.string.set_sound), a.sound, { set(a.copy(sound = it)) })
@@ -297,3 +315,9 @@ private fun PassphraseDialog(confirm: Boolean, onDone: (CharArray) -> Unit, onCa
 
 @Composable private fun onOff(b: Boolean) = stringResource(if (b) R.string.common_on else R.string.common_off)
 private fun Int.dp() = androidx.compose.ui.unit.Dp(this.toFloat())
+
+private fun modeDesc(m: CategoryMode) = when (m) {
+    CategoryMode.ALERT -> R.string.set_mode_alert
+    CategoryMode.SILENT -> R.string.set_mode_silent_desc
+    CategoryMode.HIDDEN -> R.string.set_mode_hidden_desc
+}

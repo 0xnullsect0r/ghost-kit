@@ -54,9 +54,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.nullsect0r.ghostkit.R
 import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.alert.AlertSettings
+import dev.nullsect0r.ghostkit.core.alert.CategoryMode
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
 import dev.nullsect0r.ghostkit.core.detect.LiveDevice
+import dev.nullsect0r.ghostkit.core.detect.LiveList
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 import dev.nullsect0r.ghostkit.scan.LiveState
 import dev.nullsect0r.ghostkit.ui.icon
@@ -96,10 +99,15 @@ data class LiveActions(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier, updateText: String? = null, score: Int? = null) {
+fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: Long, actions: LiveActions, modifier: Modifier = Modifier, updateText: String? = null, score: Int? = null,
+               alerts: AlertSettings = AlertSettings()) {
     var filter by rememberSaveable { mutableStateOf<Category?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
-    val devices = state.devices.filter { filter == null || it.latest.category == filter }
+    var trackersOpen by rememberSaveable { mutableStateOf(false) }
+    // Bluetooth and Wi-Fi detections in one list; consumer trackers collapse into one row (or stay hidden).
+    val view = LiveList.arrange(state.devices.filter { filter == null || it.latest.category == filter },
+        if (filter == null) alerts else alerts.copy(groupTrackers = false))
+    val devices = view.top
     Column(modifier.fillMaxSize().background(Tokens.ink)) {
         Column(Modifier.padding(horizontal = Tokens.space3).padding(top = Tokens.space3)) {
             Segmented(
@@ -127,7 +135,7 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
                 Text(stringResource(R.string.live_no_location), style = Type.small, color = Tokens.label, modifier = Modifier.padding(top = Tokens.space1))
             }
         }
-        val present = state.devices.map { it.latest.category }.toSet()
+        val present = state.devices.map { it.latest.category }.filter { alerts.mode(it) != CategoryMode.HIDDEN }.toSet()
         if (present.size > 1) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Tokens.space3, vertical = Tokens.space2), horizontalArrangement = Arrangement.spacedBy(Tokens.space2)) {
                 Chip(stringResource(R.string.filter_all), color = if (filter == null) Tokens.accentBright else Tokens.paper, onClick = { filter = null }, selected = filter == null)
@@ -136,8 +144,8 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
                 }
             }
         }
-        LabelRule(pluralStringResource(R.plurals.live_count, devices.size, devices.size), Modifier.padding(horizontal = Tokens.space3))
-        if (devices.isEmpty()) {
+        LabelRule(pluralStringResource(R.plurals.live_count, view.shown, view.shown), Modifier.padding(horizontal = Tokens.space3))
+        if (view.shown == 0) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 StateView(Icons.Outlined.Sensors, stringResource(R.string.live_empty_title),
                     if (state.running) pluralStringResource(R.plurals.live_empty_body, state.unmatched.toInt(), state.unmatched.toInt())
@@ -147,6 +155,14 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(devices, key = { it.key }) { d -> DeviceRow(d, nowMs) { open = d.key }; Rule() }
+                if (view.trackers.isNotEmpty()) {
+                    item(key = "trackers") { TrackerGroupRow(view.trackers.size, trackersOpen) { trackersOpen = !trackersOpen }; Rule() }
+                    if (trackersOpen) items(view.trackers, key = { it.key }) { d -> DeviceRow(d, nowMs) { open = d.key }; Rule() }
+                }
+                if (view.hidden > 0) item(key = "hidden") {
+                    Text(pluralStringResource(R.plurals.live_hidden, view.hidden, view.hidden), style = Type.small, color = Tokens.label,
+                        modifier = Modifier.padding(horizontal = Tokens.space3, vertical = Tokens.space2))
+                }
                 score?.let { item(key = "score") { ScoreRow(it, actions.openGuides); Rule() } }
             }
         }
@@ -158,6 +174,16 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
             DeviceSheet(sel, nowMs, onWatch = { a -> actions.watch(sel, a); open = null }, onMark = { r -> actions.mark(sel, r); open = null },
                 onShowOnMap = if (actions.canShowOnMap(sel)) ({ open = null; actions.showOnMap(sel) }) else null)
         }
+    }
+}
+
+/** Consumer trackers (AirTag, Tile, Chipolo, SmartTag...) folded into one row; tap to show or fold them. */
+@Composable
+private fun TrackerGroupRow(count: Int, expanded: Boolean, onClick: () -> Unit) {
+    ListRow(pluralStringResource(R.plurals.live_trackers_group, count, count),
+        subtitle = stringResource(if (expanded) R.string.live_trackers_hide else R.string.live_trackers_show),
+        icon = Category.TRACKER.icon(), onClick = onClick) {
+        Text("$count", style = Type.num(16.sp), color = Tokens.label)
     }
 }
 
