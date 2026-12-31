@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.LocationOff
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -58,9 +59,11 @@ import dev.nullsect0r.ghostkit.core.alert.AlertSettings
 import dev.nullsect0r.ghostkit.core.alert.CategoryMode
 import dev.nullsect0r.ghostkit.core.alert.Trend
 import dev.nullsect0r.ghostkit.core.alert.WatchlistEntry
+import dev.nullsect0r.ghostkit.core.detect.AccessPoint
 import dev.nullsect0r.ghostkit.core.detect.LiveDevice
 import dev.nullsect0r.ghostkit.core.detect.LiveList
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
+import dev.nullsect0r.ghostkit.core.scan.WifiHealth
 import dev.nullsect0r.ghostkit.scan.LiveState
 import dev.nullsect0r.ghostkit.ui.icon
 import dev.nullsect0r.ghostkit.ui.label
@@ -104,6 +107,7 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
     var filter by rememberSaveable { mutableStateOf<Category?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
     var trackersOpen by rememberSaveable { mutableStateOf(false) }
+    var wifiOpen by rememberSaveable { mutableStateOf(false) }
     // Bluetooth and Wi-Fi detections in one list; consumer trackers collapse into one row (or stay hidden).
     val view = LiveList.arrange(state.devices.filter { filter == null || it.latest.category == filter },
         if (filter == null) alerts else alerts.copy(groupTrackers = false))
@@ -145,7 +149,7 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
             }
         }
         LabelRule(pluralStringResource(R.plurals.live_count, view.shown, view.shown), Modifier.padding(horizontal = Tokens.space3))
-        if (view.shown == 0) {
+        if (view.shown == 0 && state.accessPoints.isEmpty()) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 StateView(Icons.Outlined.Sensors, stringResource(R.string.live_empty_title),
                     if (state.running) pluralStringResource(R.plurals.live_empty_body, state.unmatched.toInt(), state.unmatched.toInt())
@@ -158,6 +162,10 @@ fun LiveScreen(state: LiveState, chosenMode: ScanMode, paused: Boolean, nowMs: L
                 if (view.trackers.isNotEmpty()) {
                     item(key = "trackers") { TrackerGroupRow(view.trackers.size, trackersOpen) { trackersOpen = !trackersOpen }; Rule() }
                     if (trackersOpen) items(view.trackers, key = { it.key }) { d -> DeviceRow(d, nowMs) { open = d.key }; Rule() }
+                }
+                if (filter == null && state.accessPoints.isNotEmpty()) {
+                    item(key = "wifi") { WifiGroupRow(state.accessPoints.size, state.wifiHealth, wifiOpen) { wifiOpen = !wifiOpen }; Rule() }
+                    if (wifiOpen) items(state.accessPoints, key = { "ap:" + it.bssid }) { ap -> AccessPointRow(ap); Rule() }
                 }
                 if (view.hidden > 0) item(key = "hidden") {
                     Text(pluralStringResource(R.plurals.live_hidden, view.hidden, view.hidden), style = Type.small, color = Tokens.label,
@@ -185,6 +193,34 @@ private fun TrackerGroupRow(count: Int, expanded: Boolean, onClick: () -> Unit) 
         icon = Category.TRACKER.icon(), onClick = onClick) {
         Text("$count", style = Type.num(16.sp), color = Tokens.label)
     }
+}
+
+/** Every other Wi-Fi network nearby (matched nothing), folded into one row with the Wi-Fi scan health under it. */
+@Composable
+private fun WifiGroupRow(count: Int, health: WifiHealth.Snapshot?, expanded: Boolean, onClick: () -> Unit) {
+    ListRow(pluralStringResource(R.plurals.live_wifi_group, count, count), subtitle = health?.let { wifiHealthText(it) },
+        icon = Icons.Outlined.Wifi, onClick = onClick) {
+        Text(stringResource(if (expanded) R.string.live_group_fold else R.string.live_group_show), style = Type.small, color = Tokens.label)
+    }
+}
+
+@Composable
+private fun wifiHealthText(h: WifiHealth.Snapshot): String {
+    val state = stringResource(when (h.state) {
+        WifiHealth.State.IDLE -> R.string.wifi_health_idle
+        WifiHealth.State.HEALTHY -> R.string.wifi_health_healthy
+        WifiHealth.State.THROTTLED -> R.string.wifi_health_throttled
+        WifiHealth.State.STALE -> R.string.wifi_health_stale
+    })
+    val ago = h.freshAgoMs?.let { " · " + stringResource(R.string.wifi_health_ago, it / 1000) } ?: ""
+    return stringResource(R.string.wifi_health_line, state, h.fresh, h.cached, h.refused) + ago
+}
+
+/** One unrecognised access point: its name (or hidden), address, band, security and signal. */
+@Composable
+private fun AccessPointRow(ap: AccessPoint) {
+    val parts = listOfNotNull(ap.bssid, ap.band, ap.security, "${ap.rssi} dBm")
+    ListRow(ap.ssid ?: stringResource(R.string.live_wifi_hidden), subtitle = parts.joinToString(" · "))
 }
 
 /** The overall ghost score in one calm row; tap for the Guides tab. */

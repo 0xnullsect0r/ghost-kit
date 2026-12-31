@@ -7,13 +7,16 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import dev.nullsect0r.ghostkit.core.detect.AccessPoint
 import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.DetectionPipeline
 import dev.nullsect0r.ghostkit.core.detect.LiveDevice
 import dev.nullsect0r.ghostkit.core.detect.PipelineEvent
 import dev.nullsect0r.ghostkit.core.scan.ScanMode
 import dev.nullsect0r.ghostkit.core.scan.ScanPolicy
+import dev.nullsect0r.ghostkit.core.scan.WifiHealth
 import dev.nullsect0r.ghostkit.core.sig.SignatureDb
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +34,9 @@ data class LiveState(
     /** Radio name -> why it isn't running ("permission", "bluetooth_off", "location_off", "unsupported"). */
     val problems: Map<String, String> = emptyMap(),
     val hasLocation: Boolean = false,
+    /** Unrecognised Wi-Fi access points nearby (memory only), strongest first. */
+    val accessPoints: List<AccessPoint> = emptyList(),
+    val wifiHealth: WifiHealth.Snapshot? = null,
 )
 
 /**
@@ -47,7 +53,8 @@ class ScanController(
     private val worker = Handler(thread.looper)
     private val sink = AdvertSink { a -> worker.post { handle(a) } }
     private val ble = BleSource(ctx, db, sink)
-    private val sources: List<RadioSource> = listOf(ble, WifiSource(ctx, sink), WifiAwareSource(ctx, sink), BtClassicSource(ctx, sink))
+    private val wifi = WifiSource(ctx, sink)
+    private val sources: List<RadioSource> = listOf(ble, wifi, WifiAwareSource(ctx, sink), BtClassicSource(ctx, sink))
     val location = LocationTracker(ctx)
 
     private val _state = MutableStateFlow(LiveState())
@@ -71,6 +78,8 @@ class ScanController(
             _state.value = _state.value.copy(
                 devices = pipeline.snapshot(System.currentTimeMillis()),
                 unmatched = pipeline.unmatched,
+                accessPoints = pipeline.accessPoints(System.currentTimeMillis()),
+                wifiHealth = wifi.health.snapshot(SystemClock.elapsedRealtime()),
                 problems = problems(),
                 hasLocation = location.here != null,
             )

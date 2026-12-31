@@ -25,6 +25,10 @@ class Advert(
     val vendorIes: List<ByteArray> = emptyList(),
     /** ESP32 probe-request fingerprint, e.g. "2,12,127,221:506f9a16030103,45,...". */
     val probeFingerprint: String? = null,
+    /** Wi-Fi channel centre frequency in MHz (2412, 5180, 5955...). */
+    val frequencyMhz: Int? = null,
+    /** Wi-Fi security as Android reports it ("[WPA2-PSK-CCMP][RSN-SAE-CCMP][ESS]"); see [WifiInfo.security]. */
+    val capabilities: String? = null,
 ) {
     val serviceUuids: List<String> = serviceUuids.map(Uuids::short)
     val serviceData: Map<String, ByteArray> = serviceData.mapKeys { Uuids.short(it.key) }

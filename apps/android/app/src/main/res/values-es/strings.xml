@@ -438,4 +438,18 @@
         <item quantity="many">%d dispositivos nuevos cerca</item>
         <item quantity="other">%d dispositivos nuevos cerca</item>
     </plurals>
+    <plurals name="live_wifi_group">
+        <item quantity="one">%d red wifi más</item>
+        <item quantity="many">%d redes wifi más</item>
+        <item quantity="other">%d redes wifi más</item>
+    </plurals>
+    <string name="live_wifi_hidden">(red oculta)</string>
+    <string name="live_group_show">Ver</string>
+    <string name="live_group_fold">Plegar</string>
+    <string name="wifi_health_line">Escaneos %1$s: %2$d nuevos, %3$d en caché, %4$d rechazados</string>
+    <string name="wifi_health_ago">nuevos hace %1$d s</string>
+    <string name="wifi_health_idle">en espera</string>
+    <string name="wifi_health_healthy">al día</string>
+    <string name="wifi_health_throttled">limitados por Android</string>
+    <string name="wifi_health_stale">desactualizados</string>
 </resources>

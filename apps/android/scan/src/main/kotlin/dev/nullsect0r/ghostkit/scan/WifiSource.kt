@@ -17,6 +17,7 @@ import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.isLocallyAdministered
 import dev.nullsect0r.ghostkit.core.scan.RateBudget
 import dev.nullsect0r.ghostkit.core.scan.ScanPolicy
+import dev.nullsect0r.ghostkit.core.scan.WifiHealth
 
 /**
  * Wi-Fi access points (PLAN §5.1, §8). Always listens to scan results that the system or other apps trigger (free,
@@ -32,16 +33,21 @@ class WifiSource(private val ctx: Context, private val sink: AdvertSink) : Radio
     private var interval: Long? = null
     private var listening = false
     private val seenAt = HashMap<String, Long>() // BSSID -> scan timestamp (µs) already reported
+    /** Requests, refusals, fresh and cached result sets: the live screen's Wi-Fi health line. */
+    val health = WifiHealth()
 
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { deliver() }
+        override fun onReceive(c: Context, i: Intent) {
+            health.onResults(i.getBooleanExtra(WifiManager.EXTRA_RESULTS_UPDATED, false), SystemClock.elapsedRealtime())
+            deliver()
+        }
     }
 
     private val tick = object : Runnable {
         override fun run() {
             val iv = interval ?: return
             if (budget.tryAcquire(SystemClock.elapsedRealtime())) {
-                @Suppress("DEPRECATION") runCatching { wifi?.startScan() }
+                @Suppress("DEPRECATION") health.onRequest(runCatching { wifi?.startScan() == true }.getOrDefault(false))
             }
             main.postDelayed(this, iv)
         }
@@ -95,6 +101,7 @@ class WifiSource(private val ctx: Context, private val sink: AdvertSink) : Radio
                 val b = e.bytes; ByteArray(b.remaining()).also { b.duplicate().get(it) }
             }
         } else emptyList()
-        return Advert(Radio.WIFI, bssid, !isLocallyAdministered(bssid), r.level, now, ssid = ssid?.takeIf { it.isNotEmpty() && it != "<unknown ssid>" }, vendorIes = ies)
+        return Advert(Radio.WIFI, bssid, !isLocallyAdministered(bssid), r.level, now, ssid = ssid?.takeIf { it.isNotEmpty() && it != "<unknown ssid>" }, vendorIes = ies,
+            frequencyMhz = r.frequency, capabilities = r.capabilities)
     }
 }

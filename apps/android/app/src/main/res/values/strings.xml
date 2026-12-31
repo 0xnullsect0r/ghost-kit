@@ -417,4 +417,17 @@
         <item quantity="one">%d new device nearby</item>
         <item quantity="other">%d new devices nearby</item>
     </plurals>
+    <plurals name="live_wifi_group">
+        <item quantity="one">%d other Wi-Fi network</item>
+        <item quantity="other">%d other Wi-Fi networks</item>
+    </plurals>
+    <string name="live_wifi_hidden">(hidden network)</string>
+    <string name="live_group_show">Show</string>
+    <string name="live_group_fold">Fold</string>
+    <string name="wifi_health_line">Scans %1$s: %2$d fresh, %3$d cached, %4$d refused</string>
+    <string name="wifi_health_ago">fresh %1$d s ago</string>
+    <string name="wifi_health_idle">idle</string>
+    <string name="wifi_health_healthy">healthy</string>
+    <string name="wifi_health_throttled">throttled by Android</string>
+    <string name="wifi_health_stale">stale</string>
 </resources>

@@ -31,11 +31,13 @@ import dev.nullsect0r.ghostkit.R
 import dev.nullsect0r.ghostkit.core.Category
 import dev.nullsect0r.ghostkit.core.Radio
 import dev.nullsect0r.ghostkit.core.alert.Trend
+import dev.nullsect0r.ghostkit.core.detect.AccessPoint
 import dev.nullsect0r.ghostkit.core.detect.Advert
 import dev.nullsect0r.ghostkit.core.detect.Classification
 import dev.nullsect0r.ghostkit.core.detect.Hit
 import dev.nullsect0r.ghostkit.core.detect.LiveDevice
 import dev.nullsect0r.ghostkit.core.memory.LearnedSpot
+import dev.nullsect0r.ghostkit.core.scan.WifiHealth
 import dev.nullsect0r.ghostkit.core.memory.Pin
 import dev.nullsect0r.ghostkit.core.memory.PinRules
 import dev.nullsect0r.ghostkit.core.memory.SpotOrigin
@@ -170,6 +172,15 @@ class MoreStatesScreenshotTest {
     @Config(qualifiers = PHONE_TALL)
     @Test fun liveEveryKind() = shot("live-every-kind") {
         LiveScreen(LiveState(running = true, devices = everyKind, unmatched = 88, hasLocation = true), ScanMode.WALK, false, now, LiveActions(), score = 0)
+    }
+
+    @Test fun liveWifiNetworks() = shot("live-wifi-networks") {
+        val aps = listOf(
+            AccessPoint("F0:9F:C2:00:00:02", null, -41, -38, "2.4 GHz", "Open", 6, now - 4_000),
+            AccessPoint("F0:9F:C2:00:00:01", "Home-5G", -60, -55, "5 GHz", "WPA2", 9, now - 4_000),
+        )
+        LiveScreen(LiveState(running = true, devices = everyKind.take(2), unmatched = 2, hasLocation = true, accessPoints = aps,
+            wifiHealth = WifiHealth.Snapshot(WifiHealth.State.HEALTHY, 12, 3, 9, 4, 20_000)), ScanMode.WALK, false, now, LiveActions())
     }
 
     @Test fun liveLocationOff() = shot("live-location-off") {

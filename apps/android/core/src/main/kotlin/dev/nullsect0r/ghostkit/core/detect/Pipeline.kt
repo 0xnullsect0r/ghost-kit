@@ -2,6 +2,7 @@ package dev.nullsect0r.ghostkit.core.detect
 
 import dev.nullsect0r.blindspot.core.geo.LatLon
 import dev.nullsect0r.ghostkit.core.Category
+import dev.nullsect0r.ghostkit.core.Radio
 import dev.nullsect0r.ghostkit.core.capture.FieldCapture
 import dev.nullsect0r.ghostkit.core.alert.AlertPolicy
 import dev.nullsect0r.ghostkit.core.alert.AlertSettings
@@ -88,6 +89,15 @@ class DetectionPipeline(
     fun unmatchedHeard(nowMs: Long): List<FieldCapture.Heard> {
         prune(nowMs)
         return others.values.map { FieldCapture.Heard(it.latest, it.count, it.rssiMin, it.rssiMax) }
+    }
+
+    /** Unrecognised Wi-Fi access points heard in the last [keepMs], strongest first. */
+    fun accessPoints(nowMs: Long): List<AccessPoint> {
+        prune(nowMs)
+        return others.values.filter { it.latest.radio == Radio.WIFI && it.latest.address != null }.map {
+            val a = it.latest
+            AccessPoint(a.address!!, a.ssid, a.rssi, it.rssiMax, WifiInfo.band(a.frequencyMhz), WifiInfo.security(a.capabilities), it.count, a.timeMs)
+        }.sortedByDescending { it.rssi }
     }
 
     /** Something an add-on classified itself (a radar detector's alert), through the same rules. */

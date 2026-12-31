@@ -20,17 +20,17 @@ One short entry per milestone (PLAN §9), newest first.
 - **Settings → Alerts:** each category is Alert, Log only or Hidden. Hidden categories are still logged, never
   announced and not listed. This applies to Bluetooth and Wi-Fi detections alike (one pipeline, one list).
 
-### Wi-Fi compared with the Sophia spec (re/SPEC.md), still open
+### Wi-Fi compared with the Sophia spec (re/SPEC.md)
 
-- Unmatched access points aren't listed. Sophia lists every AP in residential, commercial, fleet and priority
-  buckets. Ghost Kit only counts unmatched devices ("N other devices") and keeps them in memory for field
-  captures. Large: it needs a list UI and a bucket rule that doesn't flag ordinary routers.
-- Band/frequency and security capabilities aren't carried in `Advert` (`WifiSource.kt` drops `ScanResult.frequency`
-  and `capabilities`). Small, but nothing matches on them yet, so it waits for a signature that needs them.
-- No scan-health panel (fresh, cached or throttled results; scan request counters). Sophia's diagnostics card has one.
-  Small to medium.
-- ESP32 beacons carry no vendor elements (`Ghostsensor.kt`), so `wifi_ie` signatures can't match ESP32 beacons.
-  This needs a firmware field first.
+- Done (same day, after 0d09fa0): every unmatched access point heard in the last 5 minutes is listed under one
+  folded "N other Wi-Fi networks" row on the live list, strongest first, each with name (or hidden), address, band
+  and security (`DetectionPipeline.accessPoints`, `WifiInfo`). They stay in memory only, like every unmatched device.
+  `Advert` now carries `frequencyMhz` and `capabilities`. The row's subtitle is the Wi-Fi scan health (`WifiHealth`):
+  healthy, throttled by Android, stale or idle, with fresh, cached and refused counts and the age of the last fresh
+  result. Tests: `WifiParityTest`.
+- Still open: Sophia's residential and commercial buckets for ordinary networks (needs a rule that doesn't
+  mislabel; the list is flat for now). BLE callback rates and adverts per minute in a diagnostics panel. ESP32 beacons
+  carry no vendor elements (`Ghostsensor.kt`), so `wifi_ie` signatures can't match them until the firmware sends them.
 
 ## Blindspot link on released builds (2026-12-28)
 
