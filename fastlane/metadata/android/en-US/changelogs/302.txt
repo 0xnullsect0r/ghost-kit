@@ -1,0 +1,1 @@
+Far fewer notifications: AirTags and other consumer trackers are logged quietly and grouped into one row, alerts are limited per category with one summary for the rest, and each kind can be set to Alert, Log only or Hidden in Settings.

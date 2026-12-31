@@ -1,0 +1,1 @@
+Muchas menos notificaciones: los AirTag y otros localizadores de consumo se registran en silencio y se agrupan en una fila, los avisos se limitan por tipo con un resumen para el resto, y cada tipo puede ponerse en Avisar, Solo registrar u Oculto en Ajustes.
